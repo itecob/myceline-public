@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "bundle_id": "myceline-build-evidence-20261216",
-  "generated_at_utc": "2026-12-16T18:59:28Z",
+  "generated_at_utc": "2026-12-16T19:20:36Z",
   "public_repository": "https://github.com/itecob/myceline-public",
   "private_archive": "private; available to organizers on request or via private submission channel",
   "purpose": "Hash-only commitment to the private evidence bundle. Raw native exports, raw screenshots, session IDs, local paths, and internal review records are not published.",
@@ -110,6 +110,11 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T185840Z-run-c75d7808292c.json",
           "sha256": "9198f273c77de814d82a08321334dfa8682ba3faa49c4af7f92ff9586d390bf4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T191703Z-run-c75d7808292c.json",
+          "sha256": "a169e2f5a633c384f2c98cb90ea2ea8da2a40d3a9d3a2737b50af2fe033d35dc"
         }
       ]
     },
@@ -199,6 +204,11 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T185840Z-run-c75d7808292c.json",
           "sha256": "9198f273c77de814d82a08321334dfa8682ba3faa49c4af7f92ff9586d390bf4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T191703Z-run-c75d7808292c.json",
+          "sha256": "a169e2f5a633c384f2c98cb90ea2ea8da2a40d3a9d3a2737b50af2fe033d35dc"
         }
       ]
     },
@@ -288,6 +298,11 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T185840Z-run-c75d7808292c.json",
           "sha256": "9198f273c77de814d82a08321334dfa8682ba3faa49c4af7f92ff9586d390bf4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T191703Z-run-c75d7808292c.json",
+          "sha256": "a169e2f5a633c384f2c98cb90ea2ea8da2a40d3a9d3a2737b50af2fe033d35dc"
         }
       ]
     },
@@ -387,6 +402,11 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T185840Z-run-c75d7808292c.json",
           "sha256": "9198f273c77de814d82a08321334dfa8682ba3faa49c4af7f92ff9586d390bf4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T191703Z-run-c75d7808292c.json",
+          "sha256": "a169e2f5a633c384f2c98cb90ea2ea8da2a40d3a9d3a2737b50af2fe033d35dc"
         }
       ]
     },
@@ -481,6 +501,11 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T185840Z-run-c75d7808292c.json",
           "sha256": "9198f273c77de814d82a08321334dfa8682ba3faa49c4af7f92ff9586d390bf4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T191703Z-run-c75d7808292c.json",
+          "sha256": "a169e2f5a633c384f2c98cb90ea2ea8da2a40d3a9d3a2737b50af2fe033d35dc"
         }
       ]
     },
@@ -575,6 +600,11 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T185840Z-run-c75d7808292c.json",
           "sha256": "9198f273c77de814d82a08321334dfa8682ba3faa49c4af7f92ff9586d390bf4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T191703Z-run-c75d7808292c.json",
+          "sha256": "a169e2f5a633c384f2c98cb90ea2ea8da2a40d3a9d3a2737b50af2fe033d35dc"
         }
       ]
     },
@@ -669,6 +699,11 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T185840Z-run-c75d7808292c.json",
           "sha256": "9198f273c77de814d82a08321334dfa8682ba3faa49c4af7f92ff9586d390bf4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T191703Z-run-c75d7808292c.json",
+          "sha256": "a169e2f5a633c384f2c98cb90ea2ea8da2a40d3a9d3a2737b50af2fe033d35dc"
         }
       ]
     },
@@ -763,6 +798,11 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T185840Z-run-c75d7808292c.json",
           "sha256": "9198f273c77de814d82a08321334dfa8682ba3faa49c4af7f92ff9586d390bf4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T191703Z-run-c75d7808292c.json",
+          "sha256": "a169e2f5a633c384f2c98cb90ea2ea8da2a40d3a9d3a2737b50af2fe033d35dc"
         }
       ]
     },
@@ -857,6 +897,11 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T185840Z-run-c75d7808292c.json",
           "sha256": "9198f273c77de814d82a08321334dfa8682ba3faa49c4af7f92ff9586d390bf4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T191703Z-run-c75d7808292c.json",
+          "sha256": "a169e2f5a633c384f2c98cb90ea2ea8da2a40d3a9d3a2737b50af2fe033d35dc"
         }
       ]
     },
@@ -951,6 +996,11 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T185840Z-run-c75d7808292c.json",
           "sha256": "9198f273c77de814d82a08321334dfa8682ba3faa49c4af7f92ff9586d390bf4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T191703Z-run-c75d7808292c.json",
+          "sha256": "a169e2f5a633c384f2c98cb90ea2ea8da2a40d3a9d3a2737b50af2fe033d35dc"
         }
       ]
     },
@@ -1044,6 +1094,11 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T185840Z-run-c75d7808292c.json",
           "sha256": "9198f273c77de814d82a08321334dfa8682ba3faa49c4af7f92ff9586d390bf4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T191703Z-run-c75d7808292c.json",
+          "sha256": "a169e2f5a633c384f2c98cb90ea2ea8da2a40d3a9d3a2737b50af2fe033d35dc"
         }
       ]
     },
@@ -1128,6 +1183,11 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T185840Z-run-c75d7808292c.json",
           "sha256": "9198f273c77de814d82a08321334dfa8682ba3faa49c4af7f92ff9586d390bf4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T191703Z-run-c75d7808292c.json",
+          "sha256": "a169e2f5a633c384f2c98cb90ea2ea8da2a40d3a9d3a2737b50af2fe033d35dc"
         }
       ]
     },
@@ -1229,6 +1289,11 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T185840Z-run-c75d7808292c.json",
           "sha256": "9198f273c77de814d82a08321334dfa8682ba3faa49c4af7f92ff9586d390bf4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T191703Z-run-c75d7808292c.json",
+          "sha256": "a169e2f5a633c384f2c98cb90ea2ea8da2a40d3a9d3a2737b50af2fe033d35dc"
         }
       ]
     },
@@ -1313,6 +1378,11 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T185840Z-run-c75d7808292c.json",
           "sha256": "9198f273c77de814d82a08321334dfa8682ba3faa49c4af7f92ff9586d390bf4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T191703Z-run-c75d7808292c.json",
+          "sha256": "a169e2f5a633c384f2c98cb90ea2ea8da2a40d3a9d3a2737b50af2fe033d35dc"
         }
       ]
     },
@@ -1402,6 +1472,11 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T185840Z-run-c75d7808292c.json",
           "sha256": "9198f273c77de814d82a08321334dfa8682ba3faa49c4af7f92ff9586d390bf4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T191703Z-run-c75d7808292c.json",
+          "sha256": "a169e2f5a633c384f2c98cb90ea2ea8da2a40d3a9d3a2737b50af2fe033d35dc"
         }
       ]
     },
@@ -1486,6 +1561,11 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T185840Z-run-c75d7808292c.json",
           "sha256": "9198f273c77de814d82a08321334dfa8682ba3faa49c4af7f92ff9586d390bf4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T191703Z-run-c75d7808292c.json",
+          "sha256": "a169e2f5a633c384f2c98cb90ea2ea8da2a40d3a9d3a2737b50af2fe033d35dc"
         }
       ]
     },
@@ -1570,6 +1650,11 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T185840Z-run-c75d7808292c.json",
           "sha256": "9198f273c77de814d82a08321334dfa8682ba3faa49c4af7f92ff9586d390bf4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T191703Z-run-c75d7808292c.json",
+          "sha256": "a169e2f5a633c384f2c98cb90ea2ea8da2a40d3a9d3a2737b50af2fe033d35dc"
         }
       ]
     },
@@ -1659,6 +1744,105 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T185840Z-run-c75d7808292c.json",
           "sha256": "9198f273c77de814d82a08321334dfa8682ba3faa49c4af7f92ff9586d390bf4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T191703Z-run-c75d7808292c.json",
+          "sha256": "a169e2f5a633c384f2c98cb90ea2ea8da2a40d3a9d3a2737b50af2fe033d35dc"
+        }
+      ]
+    },
+    {
+      "work_order": "WO-AUDIT-002-R4",
+      "summary": "Remediated Phase 2 re-audit 3 B-1 hard-link alias bypass with pre-authorization rejection and inode-safe write precondition; captured R4 evidence",
+      "execution_surface": "nexus-auto",
+      "requested_model": "nexus/auto",
+      "attribution_scope": "session-aggregate",
+      "public_commits": [
+        "a198589"
+      ],
+      "private_source_commits": [
+        "3470c47"
+      ],
+      "journal_entry_hashes": [
+        {
+          "entry_id": "j_137",
+          "timestamp": "2026-12-16T19:16:28Z",
+          "sha256": "69e0a2ab3153099cefb9b554c07c9a875d31d3435d67c77a24116d3a3cfffe7e"
+        },
+        {
+          "entry_id": "j_138",
+          "timestamp": "2026-12-16T19:18:00Z",
+          "sha256": "b9737fdd9dab358d66e50d4dfe94600f83dbcf6bbb351eb083d858412996b91f"
+        }
+      ],
+      "native_evidence_run_refs": [
+        "run-20261215-00",
+        "run-20261215-01",
+        "run-20261215-02",
+        "run-20261215-03",
+        "run-c75d7808292c"
+      ],
+      "native_evidence_hashes": [
+        {
+          "run_ref": "run-20261215-00",
+          "file": "native-sanitized/20261215T095627Z-run-20261215-00.json",
+          "sha256": "a44175c5856b061f22ce890e48115a936481d132e6513e70cf0f36d3cce4fe02"
+        },
+        {
+          "run_ref": "run-20261215-01",
+          "file": "native-sanitized/20261215T095654Z-run-20261215-01.json",
+          "sha256": "a9ba1586b7ea98ff3e17b7588ac891eba02dc49f8ef66a0b72b689ed3389d98d"
+        },
+        {
+          "run_ref": "run-20261215-02",
+          "file": "native-sanitized/20261215T101117Z-run-20261215-02.json",
+          "sha256": "cb339ac0eac4461533178ee349a5663f09fba1bab1076bc03b258cd3d27bca79"
+        },
+        {
+          "run_ref": "run-20261215-03",
+          "file": "native-sanitized/20261215T123357Z-run-20261215-03.json",
+          "sha256": "03d784536dc43a4b98061bb00d1524d73e4247eacb68b3ce0d4f13c60171a8a8"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T100742Z-run-c75d7808292c.json",
+          "sha256": "a61326c159eadbee43aa0eae2a64675869e836e57b5ed6b7efff34e8036c3e41"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T112507Z-run-c75d7808292c.json",
+          "sha256": "c7c170c8fa7a1b300a7da02efe09ce9a64629404dbf9b9d6c88f9ee413df5e74"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T114658Z-run-c75d7808292c.json",
+          "sha256": "deb2136c645211aaa4913eee882330936c12cb11d354a2177fde1af1bb0a6066"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T132410Z-run-c75d7808292c.json",
+          "sha256": "b7acb6c2b43c01ea4f2f0eb8723344b197644edc8552f129fbd037810a0482de"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T132413Z-run-c75d7808292c.json",
+          "sha256": "b772d97d4432d481df457736271d63bd79a84e2c5192d11342dbd033fedb3f23"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T185249Z-run-c75d7808292c.json",
+          "sha256": "bf45ab21fd5588649886a3be81f5b92d9a1824b55711adc11119939c335a6d67"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T185840Z-run-c75d7808292c.json",
+          "sha256": "9198f273c77de814d82a08321334dfa8682ba3faa49c4af7f92ff9586d390bf4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T191703Z-run-c75d7808292c.json",
+          "sha256": "a169e2f5a633c384f2c98cb90ea2ea8da2a40d3a9d3a2737b50af2fe033d35dc"
         }
       ]
     }
@@ -1770,6 +1954,14 @@
       "file": "native-sanitized/20261216T185840Z-run-c75d7808292c.json",
       "sha256": "9198f273c77de814d82a08321334dfa8682ba3faa49c4af7f92ff9586d390bf4",
       "requests": 1501,
+      "current_turn_model": "nexus/auto"
+    },
+    {
+      "run_ref": "run-c75d7808292c",
+      "captured_at_utc": "2026-12-16T19:17:03Z",
+      "file": "native-sanitized/20261216T191703Z-run-c75d7808292c.json",
+      "sha256": "a169e2f5a633c384f2c98cb90ea2ea8da2a40d3a9d3a2737b50af2fe033d35dc",
+      "requests": 1565,
       "current_turn_model": "nexus/auto"
     }
   ],
@@ -2077,10 +2269,18 @@
       "reviewer_model": "gpt-6.1-sol high",
       "verdict": "FAIL",
       "record_sha256": "c6841d618f106a0cf81a43fc18794a33f16bf65d0a4257bce0c9dcb70513b769"
+    },
+    {
+      "review_id": "20261216T190502Z-f0318b6",
+      "commit": "f0318b6732b4749665ac4e49c182c343794a89bf",
+      "work_order": "docs/build-controller/WO-AUDIT-002-phase-2-milestone.md",
+      "reviewer_model": "gpt-6.1-sol high",
+      "verdict": "FAIL",
+      "record_sha256": "a45b330072ae38defbbadaa894ec1f4c0cde287587bda06a604a55410b288b19"
     }
   ],
   "journal": {
-    "entry_count": 134,
-    "head_sha256": "9c68414a78191aeda65654044678f2ba3346785adb98cc9e399d8864fdf0b871"
+    "entry_count": 138,
+    "head_sha256": "b9737fdd9dab358d66e50d4dfe94600f83dbcf6bbb351eb083d858412996b91f"
   }
 }
