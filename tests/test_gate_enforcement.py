@@ -1349,3 +1349,20 @@ def test_nb2_seventh_review_initial_exception_returns_audited_hash(tmp_path: Pat
     fault_hash = _fault_hash_from_journal(journal)
     assert outcome.verdict_hash == fault_hash
     assert any("stage=BLOCKED" in r and fault_hash in r for r in reasons(journal))
+
+
+# --- F-083 large integer divisor regression ---
+
+def test_f083_large_integer_multipleof_accepts_zero_and_exact_multiple_and_rejects_adjacent(tmp_path: Path) -> None:
+    divisor = 10 ** 400
+    schema = {"type": "object", "properties": {"count": {"type": "integer", "multipleOf": divisor}}, "additionalProperties": False}
+    for label, value in (("zero", 0), ("exact", divisor)):
+        gate, store, _journal, calls = setup(tmp_path / label, registry_obj=_custom_registry(schema))
+        outcome = gate.enforce(make_proposal(arguments={"count": value}), make_context())
+        assert outcome.status == "DISPATCHED" and len(calls) == 1
+        assert store.get("run-1").version == 2
+    bad_gate, bad_store, _bad_journal, bad_calls = setup(tmp_path / "adjacent", registry_obj=_custom_registry(schema))
+    bad = bad_gate.enforce(make_proposal(arguments={"count": divisor + 1}), make_context())
+    assert bad.status == "BLOCKED" and bad.invariant_id == "validator_failed"
+    assert bad_calls == []
+    assert bad_store.get("run-1").version == 1

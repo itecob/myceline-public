@@ -1,9 +1,9 @@
 # Build State
 
 **Phase:** 2 — Policy and gate
-**Last completed:** WO-008 Gate (2.4) complete — independent GPT review PASS; F-083 tracked before Phase 3
-**Next:** Independent GPT Phase 2 milestone audit before Phase 3; resolve open before_phase_3 findings (including F-083) before Phase 3 entry
-**Blocked by:** Phase 3 entry remains blocked by the independent GPT Phase 2 milestone audit and open before_phase_3 findings; WO-008 is complete
+**Last completed:** WO-PHASE2-FINDINGS-001 — all ten open before_phase_3 findings resolved; WO-008 Gate complete
+**Next:** Independent GPT Phase 2 milestone audit; no open before_phase_3 findings remain
+**Blocked by:** Phase 3 entry remains blocked on the independent GPT Phase 2 milestone audit; all before_phase_3 findings are resolved
 **Review protocol:** GPT reviewers via Codex for all new reviews (external to Nexus Auto, separately attributed); Nexus Auto remains primary implementation surface
 **Public repository:** sanitized mirror. Detailed review records, raw findings, and raw evidence remain in the private audit archive.
 
@@ -17,7 +17,7 @@
 | 2 | 2.1 Capability registry | implementation complete; independent review PASS |
 | 2 | 2.2 Policy engine | implementation complete; independent review PASS |
 | 2 | 2.3 Floor enforcement | implementation complete; independent review PASS |
-| 2 | 2.4 Gate | complete — independent GPT review PASS; F-083 open before Phase 3 |
+| 2 | 2.4 Gate | complete — independent GPT review PASS; all before_phase_3 findings resolved |
 | 3 | 3.1 Broker | not started |
 | 3 | 3.2 Executor framework | not started |
 | 3 | 3.3 First 5 adapters | not started |

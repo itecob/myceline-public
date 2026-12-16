@@ -548,3 +548,62 @@ def test_f059_valid_list_always_human_parks_secrets() -> None:
     decision = engine.evaluate(req, [grant("g1", namespace="secrets")], risk_threshold=4)
     assert decision.verdict == "PARK"
     assert "always_human" in decision.reason
+
+
+# --- F-061 RFC 3339 timestamp and F-077 constructor coverage ---
+
+def test_f061_rfc3339_lowercase_t_and_z_are_live_or_expired_by_now() -> None:
+    engine = make_engine()
+    before = PolicyState(now_utc="2026-12-16T23:59:59Z")
+    at = PolicyState(now_utc="2026-12-17T00:00:00Z")
+    for value in ("2026-12-17T00:00:00z", "2026-12-17t00:00:00z", "2026-12-17t00:00:00Z"):
+        live = grant("live", expires_at=value)
+        assert engine.evaluate(request(state=before), [live], risk_threshold=2).verdict == "ALLOW"
+        assert engine.evaluate(request(state=at), [live], risk_threshold=2).verdict == "DENY"
+
+
+@pytest.mark.parametrize("bad_time", [
+    "20261217T000000Z",
+    "2026-12-17T00:00:00+0000",
+    "2026-W51-4T00:00:00Z",
+    "2026-12-17T00:00:00",
+    "\ud800",
+])
+def test_f061_invalid_timestamp_forms_are_malformed_grants(bad_time: str) -> None:
+    decision = make_engine().evaluate(request(), [grant("bad", expires_at=bad_time)], risk_threshold=2)
+    assert decision.verdict == "DENY"
+    assert "malformed grant" in decision.reason
+
+
+@pytest.mark.parametrize("value", ["secrets", b"secrets", bytearray(b"secrets")])
+@pytest.mark.parametrize("parameter", ["always_human", "allowed_workspaces"])
+def test_f077_bare_string_like_constructor_inputs_rejected(parameter: str, value) -> None:
+    kwargs = {parameter: value}
+    with pytest.raises(TypeError, match=parameter):
+        PolicyEngine(Registry(), **kwargs)
+
+
+@pytest.mark.parametrize("bad_entry", [None, "", "\ud800", 7])
+@pytest.mark.parametrize("parameter", ["always_human", "allowed_workspaces"])
+def test_f077_invalid_constructor_entries_rejected(parameter: str, bad_entry) -> None:
+    kwargs = {parameter: (bad_entry,)}
+    with pytest.raises(ValueError, match=parameter):
+        PolicyEngine(Registry(), **kwargs)
+
+
+@pytest.mark.parametrize("collection", [["/workspace/"], ("/workspace/",)])
+def test_f077_valid_allowed_workspaces_list_and_tuple_preserved(collection) -> None:
+    engine = PolicyEngine(Registry(), allowed_workspaces=collection)
+    proposal = type("P", (), {})()
+    from myceline.types import Proposal
+    allowed = Proposal("p1", "r1", "run:a", "fs.read", "/workspace/file.txt", {})
+    denied = Proposal("p2", "r1", "run:a", "fs.read", "/other/file.txt", {})
+    assert engine.decide(allowed).verdict == "ALLOW"
+    assert engine.decide(denied).verdict == "DENY"
+
+
+@pytest.mark.parametrize("collection", [["secrets"], ("secrets",)])
+def test_f077_valid_always_human_list_and_tuple_preserved(collection) -> None:
+    engine = PolicyEngine(Registry(), always_human=collection)
+    decision = engine.evaluate(request(capability=adapter("secrets.read")), [grant("g1", namespace="secrets")], risk_threshold=4)
+    assert decision.verdict == "PARK"

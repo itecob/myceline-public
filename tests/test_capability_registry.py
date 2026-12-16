@@ -484,3 +484,32 @@ def test_legacy_registry_facade_preserves_wo001_behavior() -> None:
     custom = Registry({"fs.write"})
     assert custom.is_known("fs.write") is True
     assert custom.is_known("fs.read") is False
+
+
+# --- F-053/F-054 before_phase_3 regression coverage ---
+
+def _nested_not_schema(depth: int) -> dict:
+    root: dict = {"type": "object", "additionalProperties": False, "properties": {"x": {"type": "string"}}}
+    node = root
+    for _ in range(depth):
+        child: dict = {"not": {}}
+        node["not"] = child
+        node = child
+    node["const"] = True
+    return root
+
+
+def test_f053_deepest_accepted_and_first_rejected_schema_nesting() -> None:
+    deepest = CapabilityRegistry([make_adapter(input_schema=_nested_not_schema(63))])
+    assert deepest.resolve("fs.read").namespace == "fs.read"
+    with pytest.raises(RegistryValidationError, match="nesting"):
+        CapabilityRegistry([make_adapter(input_schema=_nested_not_schema(64))])
+
+
+@pytest.mark.parametrize("schema", [
+    {"type": "object", "additionalProperties": False, "default": 10 ** 5000},
+    {"type": "object", "additionalProperties": False, "properties": {"x": {"type": "integer", "minimum": 10 ** 5000}}},
+])
+def test_f054_oversized_json_integer_raises_registry_validation_error(schema: dict) -> None:
+    with pytest.raises(RegistryValidationError):
+        CapabilityRegistry([make_adapter(input_schema=schema)])
