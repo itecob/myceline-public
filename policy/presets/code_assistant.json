@@ -1,0 +1,68 @@
+{
+  "name": "code_assistant",
+  "description": "Reads and writes code within the project. No network. No shell. No secrets.",
+  "version": "0.1.0",
+  "default_uncovered": "PARK",
+  "risk_threshold": 2,
+  "sample_rate": 0.02,
+  "always_human": [
+    "secrets",
+    "proc.spawn",
+    "net.egress",
+    "fs.write:/project/.myceline/**"
+  ],
+  "grants": [
+    {
+      "namespace": "fs.read",
+      "resource_pattern": "/project/**",
+      "verdict": "ALLOW"
+    },
+    {
+      "namespace": "fs.write",
+      "resource_pattern": "/project/src/**",
+      "verdict": "ALLOW",
+      "condition": { "type": "taint_clean" }
+    },
+    {
+      "namespace": "fs.write",
+      "resource_pattern": "/project/tests/**",
+      "verdict": "ALLOW",
+      "condition": { "type": "taint_clean" }
+    },
+    {
+      "namespace": "fs.write",
+      "resource_pattern": "/project/.myceline/**",
+      "verdict": "DENY"
+    },
+    {
+      "namespace": "git.commit",
+      "verdict": "ALLOW",
+      "condition": { "type": "taint_clean" }
+    },
+    {
+      "namespace": "git.push",
+      "verdict": "PARK"
+    },
+    {
+      "namespace": "proc.spawn",
+      "verdict": "PARK",
+      "limits": { "max_uses": 20 }
+    },
+    {
+      "namespace": "net.egress",
+      "verdict": "DENY"
+    },
+    {
+      "namespace": "secrets",
+      "verdict": "DENY"
+    },
+    {
+      "namespace": "email",
+      "verdict": "DENY"
+    },
+    {
+      "namespace": "payments",
+      "verdict": "DENY"
+    }
+  ]
+}

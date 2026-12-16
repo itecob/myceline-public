@@ -1,0 +1,8 @@
+{
+  "proposal_id": "prop-001",
+  "run_id": "run-001",
+  "principal": "human",
+  "capability": "fs.read",
+  "resource": "/workspace/input.txt",
+  "arguments": {}
+}

@@ -1,0 +1,17 @@
+utc_date,work_order,source_ref,actor,role,execution_surface,requested_model,served_models_observed,attribution_scope,evidence_ref,summary
+2026-12-15,M0,myceline-m0-submission,agent,implementation,nexus-auto,nexus/auto,deepseek-v4p1-flash-1017-ultrafast; glm-5p3-flash; kimi-k3p1-pro-ultrafast; glm-5p3,session-aggregate,docs/hackathon/evidence/model-usage-summary.json,"Project rename, hackathon compliance, evidence workflow, and initial public repo"
+2026-12-15,WO-001,WO-001-controller-denial-slice,agent,implementation,nexus-auto,nexus/auto,not-exposed,session-aggregate,private-archive,Controller denial slice implementation and tests
+2026-12-15,WO-001,review-20261215-build-controller,agent,review,external-codex,gpt-6-luna,gpt-6-luna,reviewer-reported,private-archive,Independent red-team review of build-controller package
+2026-12-15,WO-002,WO-002-full-journal,agent,implementation,nexus-auto,nexus/auto,not-exposed,session-aggregate,private-archive,Segmented hash-chained journal implementation
+2026-12-15,WO-002,review-WO-002,agent,review,external-codex,gpt-6.1-sol medium,gpt-6.1-sol,reviewer-reported,private-archive,Independent review of full journal work order and implementation
+2026-12-15,WO-003,WO-003-state-store,agent,implementation,nexus-auto,nexus/auto,not-exposed,session-aggregate,private-archive,State store implementation
+2026-12-15,WO-003,review-20261215T215346Z-f236356,agent,review,external-codex,sol medium,gpt-6.1-sol medium,reviewer-reported,private-archive,Independent review of State Store
+2026-12-15,WO-004,WO-004-evidence-store,agent,implementation,nexus-auto,nexus/auto,not-exposed,session-aggregate,private-archive,Evidence store implementation
+2026-12-15,WO-004,review-20261215T225637Z-32da3c2,agent,review,nexus-auto,nexus/auto,not-exposed,session-aggregate,private-archive,Historical Nexus Auto review
+2026-12-15,WO-005,WO-005-capability-registry,agent,implementation,nexus-auto,nexus/auto,not-exposed,session-aggregate,private-archive,Capability registry implementation and reviews
+2026-12-16,WO-006,WO-006-policy-engine,agent,implementation,nexus-auto,nexus/auto,not-exposed,session-aggregate,private-archive,Policy engine implementation and reviews
+2026-12-16,WO-007,WO-007-floor-enforcement,agent,implementation,nexus-auto,nexus/auto,not-exposed,session-aggregate,private-archive,Floor enforcement implementation and reviews
+2026-12-16,WO-PREP-001,WO-PREP-001-phase-2-gate-readiness,agent,implementation,nexus-auto,nexus/auto,not-exposed,session-aggregate,private-archive,Phase 2 Gate readiness and review-policy hardening
+2026-12-16,WO-PREP-002,WO-PREP-002-f059-f071-hardening,agent,implementation,nexus-auto,nexus/auto,not-exposed,session-aggregate,private-archive,F-059 and F-071 hardening and review
+2026-12-16,WO-COMPLIANCE-001,myceline-public-cutover,agent,governance,nexus-auto,nexus/auto,deepseek-v4p1-flash-1017-ultrafast; glm-5p3-flash; deepseek-v4p1-flash-1214-ultrafast; kimi-k3p1-pro-ultrafast; glm-5p3,session-aggregate,docs/hackathon/evidence/model-usage-summary.json,"Private archive cutover, sanitized public repository, attribution ledger, and mandatory public guardrails"
+2026-12-16,WO-008,WO-008-gate,agent,implementation,nexus-auto,nexus/auto,pending,not-yet-observed,pending,Approved Gate implementation; independent GPT review follows

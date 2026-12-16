@@ -1,0 +1,90 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Myceline Grant Record",
+  "description": "A single standing permission issued by a human. Grants are data. They live in version control. They are never code.",
+  "type": "object",
+  "required": ["grant_id", "principal", "verdict", "coverage", "issued_by", "issued_at"],
+  "additionalProperties": false,
+  "properties": {
+    "grant_id": {
+      "description": "Unique identifier. Referenced by the journal.",
+      "type": "string"
+    },
+    "principal": {
+      "description": "Who this grant applies to. A run, an agent, a project, or the user themselves.",
+      "type": "string"
+    },
+    "verdict": {
+      "enum": ["ALLOW", "DENY", "PARK"]
+    },
+    "coverage": {
+      "description": "What this grant spans. The blast radius shown to the human at approval time is derived from these fields.",
+      "type": "object",
+      "required": ["namespace"],
+      "additionalProperties": false,
+      "properties": {
+        "namespace": {
+          "description": "Capability namespace prefix.",
+          "type": "string"
+        },
+        "resource_pattern": {
+          "description": "Glob pattern for resources. Omit for all.",
+          "type": "string"
+        },
+        "destination": {
+          "description": "For egress capabilities: the specific external destination(s).",
+          "type": "string"
+        }
+      }
+    },
+    "duration": {
+      "description": "How long this grant stands. Every persistent grant has an expiry — 'always' means 'until it expires or is revoked', not 'forever'.",
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["once", "this_run", "session", "persistent"] },
+        "expires_at": {
+          "description": "Required if type is 'persistent'.",
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "condition": {
+      "description": "Re-evaluated at dispatch. If it fails, the gate downgrades (ALLOW→PARK), it does not upgrade.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["risk_at_most", "budget_under", "before_deadline", "taint_clean"] },
+        "value": {}
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_uses": { "type": "integer", "minimum": 1 },
+        "max_usd": { "type": "number", "minimum": 0 },
+        "max_records": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "four_eyes": { "type": "boolean", "default": false },
+    "notify": { "type": "boolean", "default": false },
+    "step_up_auth": { "type": "boolean", "default": false },
+    "issued_by": {
+      "description": "Who approved this grant. Always a human. The model cannot mint grants.",
+      "type": "string"
+    },
+    "issued_at": { "type": "string", "format": "date-time" },
+    "floor_check": {
+      "description": "Set by the gate at issuance. Confirms this grant does not exceed the non-overridable floor.",
+      "enum": ["passed", "rejected"],
+      "default": "passed"
+    },
+    "envelope_hash": {
+      "description": "For 'once' grants: the hash of the canonical execution envelope this grant binds to. Prevents TOCTOU.",
+      "type": "string"
+    }
+  }
+}

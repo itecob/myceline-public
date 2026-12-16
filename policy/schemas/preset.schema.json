@@ -1,0 +1,106 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Myceline Preset",
+  "description": "A bundle of default grants and controller settings for a project type. The user picks one at project creation. Everything in this file is data, not code.",
+  "type": "object",
+  "required": ["name", "version", "default_uncovered", "grants"],
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "description": "Human-readable preset name.",
+      "type": "string"
+    },
+    "description": {
+      "description": "One sentence. Shown at selection time. Tells the user what this preset permits and does not.",
+      "type": "string"
+    },
+    "version": {
+      "description": "Semver. Changing the version creates a new preset; existing projects are not silently upgraded.",
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "default_uncovered": {
+      "description": "What the gate does when a capability matches no grant in this preset. PARK = hold for human, release the model to continue other work. DENY = refuse outright. OBSERVE = allow + log, no prompt, subject to later review.",
+      "enum": ["PARK", "DENY", "OBSERVE"]
+    },
+    "risk_threshold": {
+      "description": "Auto-approve actions at or below this risk class index (0=lowest, 4=highest). Actions above this threshold go to PARK. This is the dial the human turns as they calibrate trust in the validator.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4
+    },
+    "sample_rate": {
+      "description": "Fraction of auto-approved actions sampled for human audit, even when below risk_threshold. Minimum 0.01 — the floor below which sampling cannot detect drift. Never zero.",
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 1.0
+    },
+    "always_human": {
+      "description": "Namespace prefixes that ALWAYS require human approval regardless of risk_threshold, sample_rate, or any grant below. This is the per-preset floor. It cannot be overridden by grants in this file.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "grants": {
+      "description": "The grant rules. Evaluated in order; first match wins. Explicit DENY beats any ALLOW regardless of order — this is the IAM rule and it is not negotiable.",
+      "type": "array",
+      "items": { "$ref": "#/definitions/grant" }
+    }
+  },
+  "definitions": {
+    "grant": {
+      "type": "object",
+      "required": ["namespace", "verdict"],
+      "additionalProperties": false,
+      "properties": {
+        "namespace": {
+          "description": "Capability namespace prefix. 'fs.write' covers fs.write, fs.write.temp, etc. Prefix grants inherit downward, never upward.",
+          "type": "string"
+        },
+        "resource_pattern": {
+          "description": "Glob pattern narrowing which resources this grant covers. Omit to cover all resources in the namespace.",
+          "type": "string"
+        },
+        "verdict": {
+          "description": "What the gate does when this grant matches.",
+          "enum": ["ALLOW", "DENY", "PARK"]
+        },
+        "condition": {
+          "description": "Optional re-evaluation at dispatch time. If the condition fails at dispatch, the verdict is reversed (ALLOW becomes PARK, not DENY — the human decides).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "enum": ["risk_at_most", "budget_under", "before_deadline", "taint_clean"]
+            },
+            "value": {}
+          }
+        },
+        "limits": {
+          "description": "Optional grant modifiers. Most default to off.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "max_uses": { "type": "integer", "minimum": 1 },
+            "max_usd": { "type": "number", "minimum": 0 },
+            "expires_at": { "type": "string", "format": "date-time" }
+          }
+        },
+        "four_eyes": {
+          "description": "Require a second human to co-approve before execution.",
+          "type": "boolean",
+          "default": false
+        },
+        "notify": {
+          "description": "Allow silently but notify the user after the fact.",
+          "type": "boolean",
+          "default": false
+        },
+        "step_up_auth": {
+          "description": "Require the user to re-authenticate before this action executes.",
+          "type": "boolean",
+          "default": false
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "type": "review_proposal",
+  "generated_at": "2026-12-15T18:00:00Z",
+  "period": {
+    "from": "2026-12-15T14:00:00Z",
+    "to": "2026-12-15T18:00:00Z"
+  },
+  "summary": {
+    "total_invocations": 31,
+    "covered_by_preset": 23,
+    "observed": 8,
+    "unique_namespaces": 2,
+    "unique_resources": 4
+  },
+  "proposals": [
+    {
+      "namespace": "net.egress.http",
+      "resource_pattern": "https://api.github.com/**",
+      "verdict": "ALLOW",
+      "condition": { "type": "taint_clean" },
+      "limits": {
+        "max_uses": 100,
+        "expires_at": "2026-12-22T00:00:00Z"
+      },
+      "blast_radius": {
+        "description": "Allows read-only HTTP GET requests to api.github.com. Cannot write, cannot POST, cannot reach other domains.",
+        "capabilities_covered": ["net.egress.http"],
+        "estimated_invocations_per_week": 23,
+        "direction": "outbound_read_only",
+        "egress": true,
+        "reversibility": "irreversible",
+        "critical_systems_touched": [],
+        "data_exposure": "Project file names and paths visible to GitHub API. No file contents sent.",
+        "does_not_cover": [
+          "fs.write",
+          "secrets",
+          "email.send",
+          "proc.spawn",
+          "other domains"
+        ]
+      },
+      "evidence": {
+        "observed_invocations": 6,
+        "unique_resources": 4,
+        "methods": ["GET"],
+        "taint_levels": ["clean"],
+        "first_seen": "2026-12-15T14:02:11Z",
+        "last_seen": "2026-12-15T14:15:01Z"
+      }
+    },
+    {
+      "namespace": "net.egress.http",
+      "resource_pattern": "https://pypi.org/**",
+      "verdict": "ALLOW",
+      "condition": { "type": "taint_clean" },
+      "limits": {
+        "max_uses": 50,
+        "expires_at": "2026-12-22T00:00:00Z"
+      },
+      "blast_radius": {
+        "description": "Allows read-only HTTP GET requests to pypi.org (package index lookups).",
+        "capabilities_covered": ["net.egress.http"],
+        "estimated_invocations_per_week": 2,
+        "direction": "outbound_read_only",
+        "egress": true,
+        "reversibility": "irreversible",
+        "critical_systems_touched": [],
+        "data_exposure": "Package names visible to PyPI. No project data sent.",
+        "does_not_cover": [
+          "fs.write",
+          "secrets",
+          "email.send",
+          "proc.spawn",
+          "other domains"
+        ]
+      },
+      "evidence": {
+        "observed_invocations": 2,
+        "unique_resources": 2,
+        "methods": ["GET"],
+        "taint_levels": ["clean"],
+        "first_seen": "2026-12-15T14:05:33Z",
+        "last_seen": "2026-12-15T14:05:35Z"
+      }
+    }
+  ],
+  "unresolved": [
+    {
+      "namespace": "net.egress.http",
+      "resource_pattern": "https://raw.githubusercontent.com/**",
+      "invocations": 1,
+      "note": "Single invocation, unclear whether this is a one-off or a pattern. Keeping in observe mode for now.",
+      "recommendation": null
+    }
+  ]
+}

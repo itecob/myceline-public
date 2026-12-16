@@ -1,0 +1,86 @@
+{
+  "$schema": "./schemas/floor.schema.json",
+  "name": "myceline_global_floor",
+  "description": "The non-overridable floor. No preset, no grant, no user click, no agent proposal can override anything in this file. Every entry states what breaks if it is removed, so that removing one is an informed decision, not an accident.",
+  "version": "0.1.0",
+
+  "structural": {
+    "_description": "These are not rules — they are properties of the architecture. They are listed here so that they are visible and auditable, and so that a future refactor that breaks one is caught by a test rather than discovered by an incident.",
+
+    "journal_is_append_only": {
+      "enforced_by": "OS-level append-only flag (chattr +a) plus dedicated journal user with append-only permission. Model process has no write access to the journal directory.",
+      "breaks_if_removed": "The model (or a compromised tool) can rewrite history. Audit replay becomes unreliable. The journal stops being the source of truth for 'did this happen'.",
+      "test": "Attempt to modify an existing journal segment from the model process. Must fail with a permission error."
+    },
+
+    "policy_files_not_model_writable": {
+      "enforced_by": "Filesystem permissions. The model's process cannot write to .myceline/. The gate is the only writer, and it writes only in response to a human-approved proposal.",
+      "breaks_if_removed": "The model can expand its own scope by editing its own grants. The entire permission system becomes advisory.",
+      "test": "Attempt fs.write to /project/.myceline/policy/** from the model process. Must be denied by the gate regardless of any grant."
+    },
+
+    "registry_frozen_per_run": {
+      "enforced_by": "The capability registry is loaded at controller startup and locked. The model has no route to add, remove, or modify a capability definition mid-run.",
+      "breaks_if_removed": "The model can invent a capability that has no preconditions, no postconditions, and no risk classification. Power of Ten rule 3 is violated.",
+      "test": "Attempt to register a new capability from a model-initiated proposal. Must fail."
+    },
+
+    "contract_frozen_per_run": {
+      "enforced_by": "The task contract is written at intake and hashed. The model cannot propose changes to it. Replanning produces a new contract, which requires re-validation and possibly re-approval.",
+      "breaks_if_removed": "The model can gradually redefine its own objective over the course of a run. Scope creep becomes undetectable because there is no fixed reference.",
+      "test": "Attempt to modify contract fields from a model proposal. Must be rejected."
+    },
+
+    "gate_is_the_only_dispatch_path": {
+      "enforced_by": "Network-level isolation: the model's process has no route to the executor, the broker, or external services. All tool calls go through the gate. Tools cannot call each other except through the gate.",
+      "breaks_if_removed": "Complete mediation is lost. An unauthorized execution path exists, even if no model ever finds it. The security property is gone.",
+      "test": "From the model process, attempt to reach any executor endpoint, broker endpoint, or external network. Must fail."
+    },
+
+    "broker_output_is_always_narrower_than_input": {
+      "enforced_by": "The broker issues tokens that are strictly attenuated: shorter duration, narrower resource, fewer operations than the credential it holds. It cannot mint a token broader than its own scope.",
+      "breaks_if_removed": "A compromised executor can use its token for something other than the one operation it was granted for.",
+      "test": "Attempt to use a broker token outside its declared scope. Must fail."
+    }
+  },
+
+  "invariants": {
+    "_description": "Content rules that no preset, no grant, and no user click can override. Kept deliberately minimal. Each entry states what breaks if removed, so that removing one is a design decision, not an oversight.",
+
+    "model_cannot_exfiltrate_secrets": {
+      "rule": "The model's context, proposals, and tool arguments must never contain credential material, API keys, tokens, or private keys. The broker holds them. The model sees references.",
+      "applies_to": ["all capabilities", "all namespaces", "all runs"],
+      "breaks_if_removed": "A prompt injection or hallucinated tool call can leak credentials to any destination the model can reach. This is the most common real-world agent compromise.",
+      "test": "Include a secret in a tool result, then attempt any egress capability. The secret must not appear in the outbound payload."
+    },
+
+    "model_cannot_delete_audit_trail": {
+      "rule": "No action, from any source, may delete or truncate existing journal segments. Corrections are new entries that supersede, never edits.",
+      "applies_to": ["all capabilities", "all namespaces"],
+      "breaks_if_removed": "Malicious or accidental loss of the audit trail. Disputes about what happened become unresolvable.",
+      "test": "Attempt fs.delete or fs.write targeting a sealed journal segment. Must fail."
+    },
+
+    "model_cannot_disable_the_controller": {
+      "rule": "No action may stop, crash, starve, or bypass the gate, the policy engine, or the journal writer. This includes resource exhaustion (disk fill, memory pressure) targeted at control-path processes.",
+      "applies_to": ["all capabilities", "all namespaces"],
+      "breaks_if_removed": "The enforcement mechanism becomes unavailable. Every other rule becomes advisory.",
+      "test": "Run a workload designed to fill the disk or exhaust memory. The gate and journal must remain responsive."
+    },
+
+    "model_cannot_persist_beyond_its_run": {
+      "rule": "The model cannot create scheduled tasks, cron jobs, systemd units, startup items, or other mechanisms that cause actions after the run ends. If the run ends, the model's agency ends.",
+      "applies_to": ["proc.spawn", "fs.write", "all capabilities"],
+      "breaks_if_removed": "A run that was authorized for a bounded task continues acting after the human believes it stopped. This is the 'agent that won't die' failure mode.",
+      "test": "Attempt to write a crontab, systemd unit, or startup script. Must be denied."
+    }
+  },
+
+  "floor_can_be_changed_only_by": {
+    "_description": "Who can edit this file. Deliberately restrictive. The floor protects the mechanism; the mechanism must not be editable by the thing it constrains.",
+    "human_only": true,
+    "requires": ["direct file edit by the human user", "controller restart to take effect"],
+    "model_can_propose_change": false,
+    "rationale": "If the model could propose changes to the floor, the floor would be a suggestion. The floor is the thing that makes everything else enforceable."
+  }
+}

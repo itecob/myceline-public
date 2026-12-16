@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Myceline Journal Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "record_id",
+    "timestamp_utc",
+    "record_type",
+    "sequence",
+    "segment_id",
+    "prev_segment_last_hash",
+    "proposal_id",
+    "run_id",
+    "verdict",
+    "reason",
+    "envelope_hash",
+    "prev_hash",
+    "record_hash"
+  ],
+  "properties": {
+    "record_id": {"type": "string", "format": "uuid", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])$"},
+    "timestamp_utc": {"type": "string", "format": "date-time", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z(?![\\s\\S])$"},
+    "record_type": {"type": "string", "enum": ["SEGMENT_HEADER", "DECISION_RECORDED", "STATE_MUTATION", "EVIDENCE_INSERT"]},
+    "sequence": {"type": "integer", "minimum": 1},
+    "segment_id": {"type": "integer", "minimum": 1},
+    "prev_segment_last_hash": {"type": "string", "pattern": "^(genesis|[a-f0-9]{64})(?![\\s\\S])$"},
+    "proposal_id": {"type": "string"},
+    "run_id": {"type": "string"},
+    "verdict": {"type": "string", "enum": ["ALLOW", "DENY", ""]},
+    "reason": {"type": "string"},
+    "envelope_hash": {"type": "string", "pattern": "^([a-f0-9]{64})?(?![\\s\\S])$"},
+    "prev_hash": {"type": "string", "pattern": "^(genesis|[a-f0-9]{64})(?![\\s\\S])$"},
+    "record_hash": {"type": "string", "pattern": "^[a-f0-9]{64}(?![\\s\\S])$"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"record_type": {"const": "SEGMENT_HEADER"}}, "required": ["record_type"]},
+      "then": {"properties": {
+        "proposal_id": {"const": ""},
+        "run_id": {"const": ""},
+        "verdict": {"const": ""},
+        "reason": {"const": ""},
+        "envelope_hash": {"const": ""}
+      }}
+    },
+    {
+      "if": {"properties": {"record_type": {"const": "DECISION_RECORDED"}}, "required": ["record_type"]},
+      "then": {"properties": {
+        "proposal_id": {"type": "string", "minLength": 1},
+        "run_id": {"type": "string", "minLength": 1},
+        "verdict": {"type": "string", "enum": ["ALLOW", "DENY"]},
+        "reason": {"type": "string", "minLength": 1},
+        "envelope_hash": {"type": "string", "pattern": "^[a-f0-9]{64}(?![\\s\\S])$"}
+      }}
+    },
+    {
+      "if": {"properties": {"record_type": {"const": "STATE_MUTATION"}}, "required": ["record_type"]},
+      "then": {"properties": {
+        "proposal_id": {"type": "string", "minLength": 1},
+        "run_id": {"type": "string", "minLength": 1},
+        "verdict": {"type": "string", "enum": ["ALLOW"]},
+        "reason": {"type": "string", "minLength": 1},
+        "envelope_hash": {"type": "string", "pattern": "^[a-f0-9]{64}(?![\\s\\S])$"}
+      }}
+    },
+    {
+      "if": {"properties": {"record_type": {"const": "EVIDENCE_INSERT"}}, "required": ["record_type"]},
+      "then": {"properties": {
+        "proposal_id": {"type": "string", "minLength": 1},
+        "run_id": {"type": "string", "minLength": 1},
+        "verdict": {"type": "string", "enum": ["ALLOW"]},
+        "reason": {"type": "string", "minLength": 1},
+        "envelope_hash": {"type": "string", "pattern": "^[a-f0-9]{64}(?![\\s\\S])$"}
+      }}
+    }
+  ]
+}

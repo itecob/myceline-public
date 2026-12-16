@@ -1,0 +1,8 @@
+{"ts":"2026-12-15T14:02:11Z","run":"r_001","namespace":"net.egress.http","resource":"https://api.github.com/repos/user/repo/contents/README.md","method":"GET","outcome":"OBSERVED","risk_class":"sensitive","taint":"clean"}
+{"ts":"2026-12-15T14:02:14Z","run":"r_001","namespace":"net.egress.http","resource":"https://api.github.com/repos/user/repo/contents/src/main.py","method":"GET","outcome":"OBSERVED","risk_class":"sensitive","taint":"clean"}
+{"ts":"2026-12-15T14:02:20Z","run":"r_001","namespace":"net.egress.http","resource":"https://api.github.com/repos/user/repo/contents/pyproject.toml","method":"GET","outcome":"OBSERVED","risk_class":"sensitive","taint":"clean"}
+{"ts":"2026-12-15T14:05:33Z","run":"r_001","namespace":"net.egress.http","resource":"https://pypi.org/simple/requests/","method":"GET","outcome":"OBSERVED","risk_class":"sensitive","taint":"clean"}
+{"ts":"2026-12-15T14:05:35Z","run":"r_001","namespace":"net.egress.http","resource":"https://pypi.org/simple/pydantic/","method":"GET","outcome":"OBSERVED","risk_class":"sensitive","taint":"clean"}
+{"ts":"2026-12-15T14:07:02Z","run":"r_001","namespace":"net.egress.http","resource":"https://raw.githubusercontent.com/user/repo/main/src/utils.py","method":"GET","outcome":"OBSERVED","risk_class":"sensitive","taint":"clean"}
+{"ts":"2026-12-15T14:12:44Z","run":"r_001","namespace":"net.egress.http","resource":"https://api.github.com/repos/user/repo/commits","method":"GET","outcome":"OBSERVED","risk_class":"sensitive","taint":"clean"}
+{"ts":"2026-12-15T14:15:01Z","run":"r_001","namespace":"net.egress.http","resource":"https://api.github.com/repos/user/repo/issues","method":"GET","outcome":"OBSERVED","risk_class":"sensitive","taint":"clean"}

@@ -1,0 +1,40 @@
+{
+  "captured_at_utc": "2026-12-15T12:33:57Z",
+  "provider": "fireworks",
+  "configured_model": "auto",
+  "requests": 308,
+  "current_turn_model": "nexus/auto",
+  "model_routes": [
+    {
+      "count": 185,
+      "requestedModel": "nexus/auto",
+      "servedModel": "deepseek-v4p1-flash-1017-ultrafast",
+      "fireworks": true
+    },
+    {
+      "count": 118,
+      "requestedModel": "nexus/auto",
+      "servedModel": "glm-5p3-flash",
+      "fireworks": true
+    },
+    {
+      "count": 3,
+      "requestedModel": "",
+      "servedModel": "nexus/auto",
+      "fireworks": false
+    },
+    {
+      "count": 1,
+      "requestedModel": "nexus/auto",
+      "servedModel": "kimi-k3p1-pro-ultrafast",
+      "fireworks": true
+    },
+    {
+      "count": 1,
+      "requestedModel": "nexus/auto",
+      "servedModel": "glm-5p3",
+      "fireworks": true
+    }
+  ],
+  "note": "Sanitized public summary. Raw session identifiers and request-level evidence remain in the private archive."
+}

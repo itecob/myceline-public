@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Myceline Global Floor",
+  "description": "Non-overridable invariants and structural guarantees. Cannot be overridden by any preset, grant, or runtime decision.",
+  "type": "object",
+  "required": ["name", "version", "structural", "invariants"],
+  "additionalProperties": false,
+  "properties": {
+    "name": { "type": "string" },
+    "description": { "type": "string" },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "structural": {
+      "description": "Architecture properties. Listed for auditability. Each entry states what breaks if removed.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["enforced_by", "breaks_if_removed", "test"],
+        "properties": {
+          "enforced_by": {
+            "description": "The mechanism that enforces this. Not a policy — a structural fact about the system.",
+            "type": "string"
+          },
+          "breaks_if_removed": {
+            "description": "What goes wrong if this property is lost. The cost of removing it, stated plainly.",
+            "type": "string"
+          },
+          "test": {
+            "description": "The adversarial test that verifies this property still holds.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "invariants": {
+      "description": "Content rules that no user action can override. Each states what breaks if removed.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["rule", "applies_to", "breaks_if_removed", "test"],
+        "properties": {
+          "rule": {
+            "description": "The invariant, stated as a single sentence.",
+            "type": "string"
+          },
+          "applies_to": {
+            "description": "Which namespaces/capabilities this covers.",
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "breaks_if_removed": {
+            "description": "The consequence of removal.",
+            "type": "string"
+          },
+          "test": {
+            "description": "The adversarial test that verifies this invariant.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "floor_can_be_changed_only_by": {
+      "description": "Who can edit the floor and under what conditions.",
+      "type": "object",
+      "properties": {
+        "human_only": { "type": "boolean" },
+        "requires": { "type": "array", "items": { "type": "string" } },
+        "model_can_propose_change": { "type": "boolean" },
+        "rationale": { "type": "string" }
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "proposal_id": "prop-003",
+  "run_id": "run-001",
+  "principal": "human",
+  "resource": "/workspace/input.txt",
+  "arguments": {},
+  "unexpected": true
+}

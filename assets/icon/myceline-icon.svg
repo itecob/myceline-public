@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="512" height="512" role="img" aria-labelledby="title desc">
+  <title id="title">Myceline icon</title>
+  <desc id="desc">Stylized leafcutter ant head, mandibles, antennae, and front legs cutting a leaf.</desc>
+  <defs>
+    <linearGradient id="mycelineBody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7dd3fc"/>
+      <stop offset="1" stop-color="#0f766e"/>
+    </linearGradient>
+    <linearGradient id="mycelineLeaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a3e635"/>
+      <stop offset="1" stop-color="#15803d"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="#020617"/>
+  <path d="M86 23c14 7 22 20 22 35 0 8-4 15-9 19-6 5-14 6-20 2l-5-4-6 4c-6 4-14 3-20-2-5-4-9-11-9-19 0-15 8-28 22-35 8-4 17-4 25 0z" fill="url(#mycelineBody)"/>
+  <path d="M37 57c4 16 17 28 27 28s23-12 27-28c2 7 1 15-4 21-6 8-15 12-23 12s-17-4-23-12c-5-6-6-14-4-21z" fill="#082f49" opacity=".35"/>
+  <path d="M38 33C30 25 21 22 12 23c3 8 10 14 18 16" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>
+  <path d="M90 33c8-8 17-11 26-10-3 8-10 14-18 16" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>
+  <path d="M50 82C38 89 30 100 27 112" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"/>
+  <path d="M78 82c12 7 20 18 23 30" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"/>
+  <path d="M59 88v24M69 88v24" fill="none" stroke="#0ea5e9" stroke-width="7" stroke-linecap="round"/>
+  <path d="M82 57c9 5 20 4 29-2-6 10-17 15-28 13z" fill="url(#mycelineLeaf)"/>
+  <path d="M92 70l12 10" stroke="#14532d" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+  <path d="M55 55h18M55 67h18" stroke="#020617" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="49" cy="52" r="5" fill="#f8fafc"/>
+  <circle cx="79" cy="52" r="5" fill="#f8fafc"/>
+  <circle cx="50" cy="52" r="2.2" fill="#020617"/>
+  <circle cx="78" cy="52" r="2.2" fill="#020617"/>
+  <path d="M35 47c-8 1-14 6-17 13 8 1 14-2 18-8z" fill="#4ade80"/>
+  <path d="M35 47c-4 4-9 7-17 8" stroke="#166534" stroke-width="3" stroke-linecap="round" fill="none"/>
+</svg>

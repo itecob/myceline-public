@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+./preflight.sh --strict
+./scripts/ci.sh
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "gitleaks is required before push; install the pinned binary first." >&2
+  exit 1
+fi
+gitleaks detect --source . --log-opts="--all" --redact --no-banner
