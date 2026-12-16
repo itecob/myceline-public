@@ -8,9 +8,9 @@ Myceline is an agentic framework for local and hosted model inference that does 
 
 ## Current state
 
-**Phase 2.3 complete. `BUILD-STATE.md` is authoritative.**
+**Phase 2 complete and accepted by independent GPT-Sol high milestone audit re-run 9; Phase 3 Broker is ready to start. `BUILD-STATE.md` is authoritative.**
 
-Journal, State Store, Evidence Store, Capability Registry, Policy Engine, and Floor Enforcement are implemented with passing tests. WO-008 Gate (2.4) is approved and next. Nexus Auto runtime integration is planned as the final build phase.
+Journal, State Store, Evidence Store, Capability Registry, Policy Engine, Floor Enforcement, Gate, controlled filesystem adapter, and M1 vertical-slice demo are implemented with passing tests. Nexus Auto runtime integration is planned as the final build phase.
 
 This is the sanitized public mirror. The canonical build journal, raw review records, detailed findings register, and private evidence are kept in a private audit archive.
 

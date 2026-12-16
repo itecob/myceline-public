@@ -1,9 +1,9 @@
 # Build State
 
-**Phase:** 2 — Policy and gate
-**Last completed:** M1 vertical-slice demo complete — WO-M1.2 `./scripts/demo.sh` passes; WO-008 Gate complete
-**Next:** Independent GPT Phase 2 milestone audit, including the M1.2 vertical-slice demo; no open before_phase_3 findings remain
-**Blocked by:** Phase 3 entry remains blocked on the independent GPT Phase 2 milestone audit; M1 is complete
+**Phase:** 3 — Execution
+**Last completed:** Phase 2 milestone audit PASS at re-run 9; M1 and Phase 2 accepted
+**Next:** Approve the Phase 3 Broker validation contract and open the WO for 3.1 Broker (credential hold, token minting, attenuation)
+**Blocked by:** None for Phase 3 entry; contract and work-order approval pending
 **Review protocol:** GPT reviewers via Codex for all new reviews (external to Nexus Auto, separately attributed); Nexus Auto remains primary implementation surface
 **Public repository:** sanitized mirror. Detailed review records, raw findings, and raw evidence remain in the private audit archive.
 
@@ -17,8 +17,8 @@
 | 2 | 2.1 Capability registry | implementation complete; independent review PASS |
 | 2 | 2.2 Policy engine | implementation complete; independent review PASS |
 | 2 | 2.3 Floor enforcement | implementation complete; independent review PASS |
-| 2 | 2.4 Gate | complete — independent GPT review PASS; all before_phase_3 findings resolved; M1.2 demo complete |
-| 3 | 3.1 Broker | not started |
+| 2 | 2.4 Gate | complete — Phase 2 milestone audit PASS; all blocking defects remediated |
+| 3 | 3.1 Broker | ready to start; contract/work-order approval pending |
 | 3 | 3.2 Executor framework | not started |
 | 3 | 3.3 First 5 adapters | not started |
 | 4 | 4.1 Validator | not started |
@@ -48,6 +48,7 @@
 - Event: Fireworks Ultra-fast Buildathon
 - Track: Indie
 - M1: complete — one-command demo `./scripts/demo.sh`
+- Phase 2: accepted by independent GPT-Sol high milestone audit re-run 9
 - Model attribution: Nexus Auto primary implementation; GPT/Codex independent reviews (external, separately attributed)
 - Submission deadline: 2026-12-21 07:59 UTC
 - See `docs/hackathon/compliance.md` and `docs/hackathon/milestones.md`
