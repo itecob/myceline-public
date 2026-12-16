@@ -6,7 +6,7 @@ Myceline is being built for the **Fireworks Ultra-fast Buildathon** under the **
 
 **Sanitized public repository:** https://github.com/itecob/myceline-public
 
-> Current status: Phase 2.4 complete and M1 vertical-slice demo complete. The controller kernel, persistence, registry, policy, floor, Gate, controlled filesystem adapter, and one-command demo are implemented and reviewed. The GPT Phase 2 milestone audit is next; M2 human authority, M3 real local model, M4 broker, and Nexus Auto runtime integration remain future work.
+> Current status: Phase 2 complete and accepted by independent GPT-Sol high milestone audit re-run 9; M1 vertical-slice demo complete. The controller kernel, persistence, registry, policy, floor, Gate, controlled filesystem adapter, and one-command demo are implemented and reviewed. Phase 3 Broker is ready to start; M2 human authority, M3 real local model, M4 broker, and Nexus Auto runtime integration remain future work.
 
 This public repository is a **sanitized mirror** of the working build. Raw Nexus evidence, internal review records, detailed security findings, machine specifications, and local paths remain in a private audit archive. See `docs/public-snapshot.md`.
 
