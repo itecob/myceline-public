@@ -21,6 +21,8 @@ Run these in exact order before any push:
 
 The repository installs `.githooks/pre-commit` and `.githooks/pre-push`, and GitHub Actions repeats the safety check and gitleaks scan server-side. Never bypass hooks with `--no-verify`. If a required tool is missing, stop and install it; do not skip the check.
 
+The `main` branch is protected: changes must arrive through a pull request and the required `validate` CI check must pass. Do not force-push or delete `main`.
+
 Never commit raw session IDs, local absolute paths, personal email addresses, machine specifications/fingerprints, `.private-evidence/`, raw Nexus usage exports, API keys, tokens, private keys, or unfixed exploit details to the public repository. Public attribution uses opaque run references and separately records external GPT reviews; never label a GPT review as Nexus Auto activity.
 
 ## While you work
