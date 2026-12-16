@@ -709,6 +709,9 @@ class Gate:
                 raise _GateBlock("policy version changed before dispatch", "policy_version_mismatch")
             self._assert_linearized_approval(approval, envelope, current)
             self._assert_policy_deadline(envelope, current, approval)
+            floor_result = self._evaluate_floor(envelope, context)
+            if floor_result.verdict == "VIOLATION":
+                raise _GateBlock(floor_result.reason, floor_result.invariant_id or "floor_violation")
             cursor = conn.execute("UPDATE gate_dispatch_claims SET status = 'ACCEPTED' WHERE envelope_hash = ? AND owner = ? AND status = 'RESERVED'", (envelope.envelope_hash, owner))
             if cursor.rowcount != 1:
                 raise _GateBlock("dispatch claim could not be accepted", "dispatch_claim_mismatch")

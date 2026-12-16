@@ -1856,3 +1856,81 @@ def test_audit_reaudit5_preserved_fs_write_payload_changes_envelope_and_invalida
     outcome = gate.enforce(second, context, approval=approval)
     assert outcome.status == "BLOCKED" and outcome.invariant_id == "approval_envelope_mismatch"
     assert calls == [] and store.get("run-1").version == 1
+
+
+# --- WO-AUDIT-002 re-audit 6 final floor validity boundary regressions ---
+
+def _mutate_on_policy_evaluate(gate: Gate, calls: int, action) -> None:
+    original = gate._policy.evaluate
+    count = {"n": 0}
+
+    def wrapper(*args: Any, **kwargs: Any) -> Any:
+        result = original(*args, **kwargs)
+        count["n"] += 1
+        if count["n"] == calls:
+            action()
+        return result
+
+    gate._policy.evaluate = wrapper  # type: ignore[method-assign]
+
+
+@pytest.mark.parametrize("mutation", ["tamper", "remove"])
+@pytest.mark.parametrize("approval_required", [False, True])
+@pytest.mark.parametrize("hook", ["policy_evaluate", "policy_hash"])
+def test_audit_reaudit6_floor_mutation_during_final_policy_work_blocks(
+    tmp_path: Path, mutation: str, approval_required: bool, hook: str,
+) -> None:
+    base = datetime.now(timezone.utc)
+    gate, store, _journal, calls, floor_path, _baseline = _gate_with_temp_floor(
+        tmp_path, always_human=("fs",) if approval_required else (),
+    )
+    gate._now = lambda: base  # type: ignore[method-assign]
+    proposal = make_proposal()
+    context = make_context()
+    envelope = gate._freeze_envelope(proposal, context)
+    approval = None
+    if approval_required:
+        approval = ApprovalRecord(
+            "approval-1", envelope.envelope_hash,
+            (base + timedelta(hours=1)).isoformat(), "human",
+        )
+
+    def mutate_floor() -> None:
+        if mutation == "tamper":
+            floor_path.write_text(floor_path.read_text(encoding="utf-8") + " ", encoding="utf-8")
+        else:
+            floor_path.unlink()
+
+    if hook == "policy_evaluate":
+        _mutate_on_policy_evaluate(gate, 3, mutate_floor)
+    else:
+        _advance_after_policy_hash(gate, 3, mutate_floor)
+    outcome = gate.enforce(proposal, context, approval=approval)
+    assert outcome.status == "BLOCKED" and outcome.invariant_id == "floor_integrity_tampered"
+    assert calls == [] and store.get("run-1").version == 1
+    assert _claim_status(store, envelope.envelope_hash) != "ACCEPTED"
+    assert _approval_use_count(store, "approval-1") == 0
+
+
+@pytest.mark.parametrize("approval_required", [False, True])
+def test_audit_reaudit6_untampered_final_floor_control_dispatches_once(
+    tmp_path: Path, approval_required: bool,
+) -> None:
+    base = datetime.now(timezone.utc)
+    gate, store, _journal, calls, _floor_path, _baseline = _gate_with_temp_floor(
+        tmp_path, always_human=("fs",) if approval_required else (),
+    )
+    gate._now = lambda: base  # type: ignore[method-assign]
+    proposal = make_proposal()
+    context = make_context()
+    envelope = gate._freeze_envelope(proposal, context)
+    approval = None
+    if approval_required:
+        approval = ApprovalRecord(
+            "approval-control", envelope.envelope_hash,
+            (base + timedelta(hours=1)).isoformat(), "human",
+        )
+    outcome = gate.enforce(proposal, context, approval=approval)
+    assert outcome.status == "DISPATCHED"
+    assert len(calls) == 1 and store.get("run-1").version == 2
+    assert _claim_status(store, envelope.envelope_hash) == "ACCEPTED"
