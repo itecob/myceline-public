@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "bundle_id": "myceline-build-evidence-20261216",
-  "generated_at_utc": "2026-12-16T10:08:43Z",
+  "generated_at_utc": "2026-12-16T10:11:41Z",
   "public_repository": "https://github.com/itecob/myceline-public",
   "private_archive": "private; available to organizers on request or via private submission channel",
   "purpose": "Hash-only commitment to the private evidence bundle. Raw native exports, raw screenshots, session IDs, local paths, and internal review records are not published.",
@@ -718,6 +718,60 @@
       ]
     },
     {
+      "work_order": "WO-EVIDENCE-001",
+      "summary": "Private evidence bundle, redacted Nexus screenshots, sanitized native summaries, public hash-only manifest, clarification request draft",
+      "execution_surface": "nexus-auto",
+      "requested_model": "nexus/auto",
+      "attribution_scope": "session-aggregate",
+      "public_commits": [
+        "4ef961d"
+      ],
+      "private_source_commits": [
+        "d5ec326"
+      ],
+      "journal_entry_hashes": [
+        {
+          "entry_id": "j_097",
+          "timestamp": "2026-12-16T10:11:30Z",
+          "sha256": "c20ece5c6db55e23dac6cc2ed8c0271b507dc0dd43a9bf54767c1d6bfe8db8f7"
+        }
+      ],
+      "native_evidence_run_refs": [
+        "run-20261215-00",
+        "run-20261215-01",
+        "run-20261215-02",
+        "run-20261215-03",
+        "run-c75d7808292c"
+      ],
+      "native_evidence_hashes": [
+        {
+          "run_ref": "run-20261215-00",
+          "file": "native-sanitized/20261215T095627Z-run-20261215-00.json",
+          "sha256": "a44175c5856b061f22ce890e48115a936481d132e6513e70cf0f36d3cce4fe02"
+        },
+        {
+          "run_ref": "run-20261215-01",
+          "file": "native-sanitized/20261215T095654Z-run-20261215-01.json",
+          "sha256": "a9ba1586b7ea98ff3e17b7588ac891eba02dc49f8ef66a0b72b689ed3389d98d"
+        },
+        {
+          "run_ref": "run-20261215-02",
+          "file": "native-sanitized/20261215T101117Z-run-20261215-02.json",
+          "sha256": "cb339ac0eac4461533178ee349a5663f09fba1bab1076bc03b258cd3d27bca79"
+        },
+        {
+          "run_ref": "run-20261215-03",
+          "file": "native-sanitized/20261215T123357Z-run-20261215-03.json",
+          "sha256": "03d784536dc43a4b98061bb00d1524d73e4247eacb68b3ce0d4f13c60171a8a8"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T100742Z-run-c75d7808292c.json",
+          "sha256": "a61326c159eadbee43aa0eae2a64675869e836e57b5ed6b7efff34e8036c3e41"
+        }
+      ]
+    },
+    {
       "work_order": "WO-008",
       "summary": "Gate work order drafted and approved; implementation pending",
       "execution_surface": "pending",
@@ -1022,7 +1076,7 @@
     }
   ],
   "journal": {
-    "entry_count": 96,
-    "head_sha256": "a699398aafcd4f3b92a247e5d99bb346456cdd3824ccb8ce9cfc1f2655c9f2de"
+    "entry_count": 97,
+    "head_sha256": "c20ece5c6db55e23dac6cc2ed8c0271b507dc0dd43a9bf54767c1d6bfe8db8f7"
   }
 }
