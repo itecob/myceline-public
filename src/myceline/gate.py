@@ -23,6 +23,7 @@ from .policy import (
     PolicyState,
     TaskContract,
     _adapter_payload,
+    _canonicalize_arguments,
     _canonicalize_text,
     _canonicalize_value,
     _grant_payload,
@@ -863,7 +864,7 @@ class Gate:
         resource, error = _canonicalize_text(coerced.resource, "resource")
         if error:
             raise _GateBlock(error, "noncanonical_envelope")
-        arguments, error = _canonicalize_value(coerced.arguments, "arguments")
+        arguments, error = _canonicalize_arguments(coerced.arguments, "arguments", coerced.capability)
         if error or not isinstance(arguments, dict):
             raise _GateBlock(error or "arguments must be an object", "noncanonical_envelope")
         floor_state = self._freeze_floor_state(context.floor_state)
@@ -1082,7 +1083,7 @@ class Gate:
         parsed, error = _parse_grants(grants)
         if error or parsed is None:
             return None
-        args, error = _canonicalize_value(request.args, "args")
+        args, error = _canonicalize_arguments(request.args, "args", request.capability.namespace)
         if error:
             return None
         resource, error = _canonicalize_text(request.resource, "resource")

@@ -506,6 +506,38 @@ def _canonicalize_children(value: Any, field: str, depth: int, active: set[int])
     return result, None
 
 
+_OPAQUE_ARGUMENT_KEYS = {
+    "fs.write": frozenset({"content"}),
+}
+
+
+def _canonicalize_arguments(value: Any, field: str, capability: str) -> tuple[Any, str | None]:
+    """Canonicalize path-like argument text while preserving opaque payload strings."""
+    if not isinstance(value, Mapping):
+        return _canonicalize_value(value, field)
+    opaque_keys = _OPAQUE_ARGUMENT_KEYS.get(capability, frozenset())
+    if not opaque_keys:
+        return _canonicalize_value(value, field)
+    preserved: dict[str, str] = {}
+    remainder: dict[str, Any] = {}
+    for key, item in value.items():
+        if isinstance(key, str) and key in opaque_keys and isinstance(item, str):
+            try:
+                item.encode("utf-8")
+            except UnicodeEncodeError:
+                return None, f"{field}.{key} must be valid UTF-8"
+            preserved[key] = item
+        else:
+            remainder[key] = item
+    canonical, error = _canonicalize_value(remainder, field)
+    if error:
+        return None, error
+    if not isinstance(canonical, dict):
+        return None, f"{field} must be an object"
+    canonical.update(preserved)
+    return canonical, None
+
+
 def _condition_passes(grant: Grant, adapter: CapabilityAdapter, state: PolicyState) -> tuple[bool, str]:
     kind, value = grant.condition_type, grant.condition_value
     if kind is None:
@@ -719,7 +751,7 @@ class PolicyEngine:
         resource, error = _canonicalize_text(request.resource, "resource")
         if error:
             return self._decision(request, "DENY", error, None, risk_threshold, None, None, _safe_value(grants))
-        args, error = _canonicalize_value(request.args, "args")
+        args, error = _canonicalize_arguments(request.args, "args", request.capability.namespace)
         if error:
             return self._decision(request, "DENY", error, None, risk_threshold, None, resource, _safe_value(grants))
         if request.state.run_phase not in request.contract.allowed_phases:

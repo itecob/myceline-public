@@ -632,3 +632,18 @@ def test_audit_nb1_invalid_condition_and_state_time_rejected() -> None:
     assert make_engine().evaluate(request(), [bad_condition], risk_threshold=2).verdict == "DENY"
     bad_state = PolicyState(now_utc="2026-12-16T00:00:00+00:60")
     assert make_engine().evaluate(request(state=bad_state), [grant("g")], risk_threshold=2).verdict == "DENY"
+
+
+def test_audit_reaudit5_fs_write_content_is_opaque_for_policy_hash() -> None:
+    write_adapter = CapabilityAdapter(
+        namespace="fs.write",
+        input_schema={"type": "object", "properties": {"content": {"type": "string"}}, "required": ["content"], "additionalProperties": False},
+        preconditions=(), postconditions=(), dry_run=False, risk_class=1,
+        reversibility="reversible", egress=False, resource_pattern="*",
+    )
+    engine = make_engine()
+    grants = [grant("g-write", namespace="fs.write")]
+    first = engine.evaluate(request(capability=write_adapter, args={"content": "a//b"}), grants, risk_threshold=4)
+    second = engine.evaluate(request(capability=write_adapter, args={"content": "a/b"}), grants, risk_threshold=4)
+    assert first.verdict == second.verdict == "ALLOW"
+    assert first.verdict_hash != second.verdict_hash

@@ -1733,3 +1733,126 @@ def test_audit_reaudit4_clean_nondefault_egress_dispatches_under_valid_authoriza
     )
     assert outcome.status == "DISPATCHED"
     assert len(calls) == 1 and store.get("run-1").version == 2
+
+
+# --- WO-AUDIT-002 re-audit 5 encoded outbound keys and opaque payload regressions ---
+
+def _nested_body_adapter(namespace: str, *, risk: int = 0, egress: bool = True, body_array: bool = False) -> CapabilityAdapter:
+    body_schema: dict[str, Any] = (
+        {"type": "array", "items": {"type": "object", "additionalProperties": {"type": "string"}}}
+        if body_array else {"type": "object", "additionalProperties": {"type": "string"}}
+    )
+    return CapabilityAdapter(
+        namespace=namespace,
+        input_schema={
+            "type": "object",
+            "properties": {"body": body_schema},
+            "required": ["body"],
+            "additionalProperties": False,
+        },
+        preconditions=(), postconditions=(), dry_run=False, risk_class=risk,
+        reversibility="reversible", egress=egress, resource_pattern="*",
+    )
+
+
+def _nested_upload_gate(tmp_path: Path, *, known_secrets: tuple[str, ...] = (), always_human: tuple[str, ...] = (), body_array: bool = False):
+    journal = Journal(tmp_path / "journal", fsync_policy="always")
+    store = StateStore(tmp_path / "state.sqlite3", journal)
+    store.create("run-1", {"phase": "execute"}, "orchestrator")
+    calls: list[Proposal] = []
+    registry = CapabilityRegistry([
+        _nested_body_adapter("net.upload", risk=0, egress=True, body_array=body_array),
+        _nested_body_adapter("net.egress.http", risk=3, egress=True, body_array=body_array),
+    ])
+    gate = Gate(
+        PolicyEngine(Registry(), always_human=always_human), journal, calls.append,
+        floor_enforcer=FloorEnforcer(journal=journal, known_secrets=known_secrets),
+        registry=registry, state_store=store, policy_version="v1",
+    )
+    return gate, store, journal, calls
+
+
+@pytest.mark.parametrize(
+    "key",
+    [
+        "secret-token",
+        "s%65cret-token",
+        "s%2565cret-token",
+        "\uff53\uff45\uff43\uff52\uff45\uff54-\uff54\uff4f\uff4b\uff45\uff4e",
+    ],
+)
+def test_audit_reaudit5_encoded_secret_keys_block_nondefault_egress(tmp_path: Path, key: str) -> None:
+    gate, store, _journal, calls = _nested_upload_gate(tmp_path, known_secrets=("secret-token",))
+    proposal = make_proposal(capability="net.upload", resource="https://example.test/upload", arguments={"body": {key: "x"}})
+    outcome = gate.enforce(proposal, make_context(grants=(_upload_grant(),)))
+    assert outcome.status == "BLOCKED"
+    assert outcome.invariant_id == "model_cannot_exfiltrate_secrets"
+    assert calls == [] and store.get("run-1").version == 1
+
+
+def test_audit_reaudit5_encoded_secret_key_nested_through_arrays_blocks(tmp_path: Path) -> None:
+    gate, store, _journal, calls = _nested_upload_gate(tmp_path, known_secrets=("secret-token",), body_array=True)
+    proposal = make_proposal(
+        capability="net.upload", resource="https://example.test/upload",
+        arguments={"body": [{"s%65cret-token": "x"}]},
+    )
+    outcome = gate.enforce(proposal, make_context(grants=(_upload_grant(),)))
+    assert outcome.status == "BLOCKED"
+    assert outcome.invariant_id == "model_cannot_exfiltrate_secrets"
+    assert calls == [] and store.get("run-1").version == 1
+
+
+@pytest.mark.parametrize("capability", ["net.upload", "net.egress.http"])
+@pytest.mark.parametrize("with_approval", [False, True])
+def test_audit_reaudit5_encoded_default_marker_key_blocked_with_and_without_approval(
+    tmp_path: Path, capability: str, with_approval: bool,
+) -> None:
+    gate, store, _journal, calls = _nested_upload_gate(tmp_path, always_human=("net",))
+    marker = "AK" + "IAEXAMPLEKEY123456"
+    marker_key = marker[:2] + "%49" + marker[3:]
+    fullwidth_marker = "".join(chr(ord(ch) + 0xFEE0) if "!" <= ch <= "~" else ch for ch in marker)
+    proposal = make_proposal(capability=capability, resource="https://example.test/upload", arguments={"body": {marker_key: "x"}})
+    context = make_context(grants=(_upload_grant(),))
+    approval = None
+    if with_approval:
+        envelope = gate._freeze_envelope(proposal, context)
+        approval = ApprovalRecord("approval-marker", envelope.envelope_hash, (datetime.now(timezone.utc) + timedelta(hours=1)).isoformat(), "human")
+    outcome = gate.enforce(proposal, context, approval=approval)
+    assert outcome.status == "BLOCKED"
+    assert outcome.invariant_id == "model_cannot_exfiltrate_secrets"
+    assert calls == [] and store.get("run-1").version == 1
+
+    nfkc_proposal = make_proposal(capability=capability, resource="https://example.test/upload", arguments={"body": {fullwidth_marker: "x"}})
+    nfkc_outcome = gate.enforce(nfkc_proposal, context)
+    assert nfkc_outcome.status == "BLOCKED"
+    assert nfkc_outcome.invariant_id == "model_cannot_exfiltrate_secrets"
+    assert calls == [] and store.get("run-1").version == 1
+
+
+def test_audit_reaudit5_benign_nested_key_dispatches_without_rewriting(tmp_path: Path) -> None:
+    gate, store, _journal, calls = _nested_upload_gate(tmp_path)
+    proposal = make_proposal(
+        capability="net.upload", resource="https://example.test/upload",
+        arguments={"body": {"ordinary": "value"}},
+    )
+    outcome = gate.enforce(proposal, make_context(grants=(_upload_grant(),)))
+    assert outcome.status == "DISPATCHED"
+    assert len(calls) == 1 and calls[0].arguments == {"body": {"ordinary": "value"}}
+    assert store.get("run-1").version == 2
+
+
+def test_audit_reaudit5_preserved_fs_write_payload_changes_envelope_and_invalidates_approval(tmp_path: Path) -> None:
+    gate, store, _journal, calls = setup(tmp_path)
+    first = make_proposal(capability="fs.write", resource="/workspace/file.txt", arguments={"content": "a//b"})
+    second = make_proposal(capability="fs.write", resource="/workspace/file.txt", arguments={"content": "a/b"})
+    context = make_context()
+    first_envelope = gate._freeze_envelope(first, context)
+    second_envelope = gate._freeze_envelope(second, context)
+    assert first_envelope.envelope_hash != second_envelope.envelope_hash
+    approval = ApprovalRecord(
+        "approval-content", first_envelope.envelope_hash,
+        (datetime.now(timezone.utc) + timedelta(hours=1)).isoformat(), "human",
+    )
+    outcome = gate.enforce(second, context, approval=approval)
+    assert outcome.status == "BLOCKED" and outcome.invariant_id == "approval_envelope_mismatch"
+    assert calls == [] and store.get("run-1").version == 1
