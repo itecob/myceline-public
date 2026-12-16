@@ -7,6 +7,7 @@ import hashlib
 import json
 import math
 import posixpath
+import re
 import unicodedata
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
@@ -83,11 +84,26 @@ class Grant:
     envelope_hash: str | None = None
 
 
+_RFC3339_RE = re.compile(
+    r"^(?P<date>[0-9]{4}-[0-9]{2}-[0-9]{2})[Tt](?P<hour>[0-9]{2}):(?P<minute>[0-9]{2}):(?P<second>[0-9]{2})"
+    r"(?P<fraction>\.[0-9]+)?(?P<offset>[Zz]|[+-][0-9]{2}:[0-9]{2})$"
+)
+
+
 def _parse_utc(value: Any) -> datetime | None:
     if not isinstance(value, str) or not value:
         return None
     try:
-        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        return None
+    match = _RFC3339_RE.fullmatch(value)
+    if match is None:
+        return None
+    offset = "+00:00" if match.group("offset") in {"Z", "z"} else match.group("offset")
+    normalized = f"{match.group('date')}T{match.group('hour')}:{match.group('minute')}:{match.group('second')}{match.group('fraction') or ''}{offset}"
+    try:
+        parsed = datetime.fromisoformat(normalized)
     except ValueError:
         return None
     if parsed.tzinfo is None:

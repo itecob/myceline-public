@@ -422,7 +422,7 @@ def _schema_valid_number(value: Any, schema: dict[str, Any]) -> bool:
     if "exclusiveMaximum" in schema and value >= schema["exclusiveMaximum"]: return False
     if "multipleOf" in schema:
         multiple = schema["multipleOf"]
-        if isinstance(multiple, bool) or not isinstance(multiple, (int, float)) or not math.isfinite(multiple) or multiple <= 0:
+        if isinstance(multiple, bool) or not isinstance(multiple, (int, float)) or multiple <= 0 or (isinstance(multiple, float) and not math.isfinite(multiple)):
             raise _UnsupportedSchema("multipleOf must be a positive finite number")
         try:
             ratio = Fraction(str(value)) / Fraction(str(multiple))

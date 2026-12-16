@@ -63,6 +63,10 @@ Prefix matching belongs to *grant* evaluation, not registry lookup. Conflating t
 - `pattern` and `patternProperties` keys are Python 3.12 `re` regular expressions, the registry's documented regex dialect. Patterns must compile with `re.compile`; portability to ECMA-262 is not claimed.
 - Keywords outside the supported list are rejected with `RegistryValidationError` rather than silently ignored. Dialect features not listed above (for example `if`/`then`/`else`) are intentionally unsupported at this milestone.
 
+### JSON nesting bound
+
+The registry validates `input_schema` as JSON before keyword validation using a bounded recursive traversal. Depth is zero-based: the root `input_schema` is depth `0`, and every child value (object, array, or scalar) is depth `+1`. A value at depth `64` is accepted; the first rejected value is at depth `65`. The error is a named `RegistryValidationError` containing "nesting", never a raw `RecursionError`. This structural load bound applies to all schema content, including `properties`, `$defs`, `default`, `examples`, and composition keywords.
+
 ---
 
 ## Pass/Fail Criteria

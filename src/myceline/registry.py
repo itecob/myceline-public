@@ -529,10 +529,10 @@ class CapabilityRegistry:
         self._adapters_id = id(self._adapters)
         self._expected_len = len(loaded)
         self._identity_by_namespace = {namespace: id(adapter) for namespace, adapter in loaded.items()}
-        self._adapter_digests = {namespace: _adapter_digest(adapter) for namespace, adapter in loaded.items()}
         try:
+            self._adapter_digests = {namespace: _adapter_digest(adapter) for namespace, adapter in loaded.items()}
             self._fingerprint = _fingerprint(self._adapters)
-        except (TypeError, ValueError, UnicodeEncodeError, RecursionError) as error:
+        except (TypeError, ValueError, OverflowError, UnicodeEncodeError, RecursionError) as error:
             raise RegistryValidationError("adapter definitions must be canonical UTF-8 JSON") from error
 
     def resolve(self, namespace: str) -> CapabilityAdapter:

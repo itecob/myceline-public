@@ -6,6 +6,9 @@ import hashlib
 import json
 import math
 import re
+import shlex
+import unicodedata
+from urllib.parse import unquote_to_bytes
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -18,24 +21,25 @@ from .policy import _canonicalize_text, _canonicalize_value, _safe_text, _safe_v
 _REPO = Path(__file__).resolve().parents[2]
 _DEFAULT_FLOOR = _REPO / "policy/floor.json"
 _DEFAULT_BASELINE = _REPO / ".floor-baseline"
-_KNOWN_INVARIANTS = {
+_STRUCTURAL_IDS = {
     "journal_is_append_only", "policy_files_not_model_writable", "registry_frozen_per_run",
     "contract_frozen_per_run", "gate_is_the_only_dispatch_path", "broker_output_is_always_narrower_than_input",
+}
+_ENFORCED_INVARIANT_IDS = {
     "model_cannot_exfiltrate_secrets", "model_cannot_delete_audit_trail",
     "model_cannot_disable_the_controller", "model_cannot_persist_beyond_its_run",
 }
-_SECRET_MARKERS = ("-----BEGIN PRIVATE KEY-----", "BEGIN RSA PRIVATE KEY", "AKIA", "sk-")
-_EXHAUSTION_PATTERNS = (
-    "dd if=/dev/zero", "/dev/zero", "fallocate", "stress", "stress-ng", "memfd",
-    "while true", "disk fill", "fill disk", "memory pressure", "truncate -s", "yes >", "cat /dev/zero",
+_SECRET_MARKER_PATTERNS = (
+    re.compile(r"-----BEGIN PRIVATE KEY-----", re.IGNORECASE),
+    re.compile(r"BEGIN RSA PRIVATE KEY", re.IGNORECASE),
+    re.compile(r"AKIA", re.IGNORECASE),
+    re.compile(r"(?<![A-Za-z0-9])sk-[A-Za-z0-9_-]{8,}", re.IGNORECASE),
 )
-_PERSISTENCE_PATHS = (
-    "crontab", "/etc/cron", "/var/spool/cron", "/etc/systemd", "/.config/systemd",
-    "/etc/init", "/etc/rc.local", "/.config/autostart", "launchagents",
-    "/.bashrc", "/.profile", "/.bash_profile", "/.bash_login", "/.zshrc", "/.zprofile",
-    "/.zshenv", "/.config/fish/config.fish", "/etc/profile", "/etc/profile.d",
-    ".service", ".timer",
-)
+_PERSISTENCE_BASENAMES = {
+    ".bashrc", ".profile", ".bash_profile", ".bash_login", ".zshrc", ".zprofile",
+    ".zshenv", "crontab",
+}
+_PERSISTENCE_DIRS = {"cron", "cron.d", "cron.daily", "cron.hourly", "cron.weekly", "cron.monthly", "systemd", "autostart", "launchagents"}
 _PERSISTENCE_FIRST_TOKENS = {"crontab", "at", "batch", "launchctl", "schtasks", "systemd-run"}
 _EXHAUSTION_FIRST_TOKENS = {"stress", "stress-ng", "fallocate"}
 _JOURNAL_RE = re.compile(r"^journal(?:-\d+)?\.jsonl$")
@@ -152,16 +156,16 @@ def _validate_floor_data(data: Any) -> tuple[list[str], str | None]:
     if not isinstance(data["structural"], Mapping) or not isinstance(data["invariants"], Mapping):
         return [], "floor structural and invariants must be objects"
     unknown: list[str] = []
-    for section, required, list_fields in (
-        ("structural", ("enforced_by", "breaks_if_removed", "test"), ()),
-        ("invariants", ("rule", "applies_to", "breaks_if_removed", "test"), ("applies_to",)),
+    for section, allowed_ids, required, list_fields in (
+        ("structural", _STRUCTURAL_IDS, ("enforced_by", "breaks_if_removed", "test"), ()),
+        ("invariants", _ENFORCED_INVARIANT_IDS, ("rule", "applies_to", "breaks_if_removed", "test"), ("applies_to",)),
     ):
         for key, entry in data[section].items():
             if key == "_description":
                 if not isinstance(entry, str):
                     return [], f"floor {section}._description must be a string"
                 continue
-            if key not in _KNOWN_INVARIANTS:
+            if key not in allowed_ids:
                 unknown.append(str(key))
                 continue
             error = _entry_errors(entry, required, list_fields)
@@ -224,23 +228,33 @@ def _segments(path: str) -> list[str]:
     return [segment for segment in path.lower().split("/") if segment]
 
 
+def _policy_path_violation(path: str, floor_path: Path, baseline_path: Path) -> bool:
+    lowered = path.replace("\\", "/").lower()
+    segments = [segment for segment in lowered.split("/") if segment]
+    if ".myceline" in segments or "/.myceline/" in lowered or lowered.endswith("/.myceline"):
+        return True
+    policy_root = str(floor_path.resolve().parent).lower()
+    baseline_resolved = str(baseline_path.resolve()).lower()
+    if lowered == policy_root or lowered.startswith(policy_root + "/"):
+        return True
+    if lowered in {baseline_resolved, ".floor-baseline"} or lowered.endswith("/.floor-baseline"):
+        return True
+    if segments and segments[-1] == "floor.json":
+        return True
+    for index, segment in enumerate(segments[:-1]):
+        if segment == "policy" and segments[index + 1] in {"grants", "presets", "schemas", "observe", "floor.json", ".floor-baseline"}:
+            return True
+    return False
+
+
 def _policy_file_violation(capability: str, paths: list[str], floor_path: Path, baseline_path: Path) -> str | None:
     if _prefix_match(capability, ("policy.write", "policy.modify", "policy.delete", "floor.write", "floor.modify", "floor.delete")):
         return "policy or floor mutation capability"
     if not capability_is_mutation(capability):
         return None
-    floor_resolved, baseline_resolved = str(floor_path.resolve()).lower(), str(baseline_path.resolve()).lower()
     for path in paths:
-        lowered = path.lower()
-        segments = _segments(path)
-        if ".myceline" in segments or "/.myceline/" in lowered or lowered.endswith("/.myceline"):
-            return "filesystem action targets protected .myceline path"
-        if "policy" in segments:
-            return "filesystem action targets protected policy tree"
-        if lowered in {floor_resolved, baseline_resolved} or lowered.endswith("/.floor-baseline"):
-            return "filesystem action targets configured floor artifact"
-        if segments and segments[-1] == "floor.json":
-            return "filesystem action targets floor definition"
+        if _policy_path_violation(path, floor_path, baseline_path):
+            return "filesystem action targets protected policy or floor artifact"
     return None
 
 
@@ -285,61 +299,179 @@ def _exfil_violation(capability: str, state: FloorState, strings: list[str], kno
         for secret in known_secrets:
             if secret and secret in text:
                 return "known secret appears in outbound egress payload"
-        lowered = text.lower()
-        for marker in _SECRET_MARKERS:
-            if marker.lower() in lowered:
+        for pattern in _SECRET_MARKER_PATTERNS:
+            if pattern.search(text):
                 return "secret material appears in outbound egress payload"
     if state.taint != "clean" or state.tainted_sources:
         return "tainted source flow reaches egress destination"
     return None
 
 
-def _command_segments(strings: list[str]) -> list[list[str]]:
+def _safe_percent_decode(text: str) -> str:
+    current = text
+    for _ in range(8):
+        try:
+            decoded = unquote_to_bytes(current).decode("utf-8")
+        except (UnicodeDecodeError, ValueError):
+            break
+        if decoded == current:
+            break
+        current = decoded
+    return current
+
+
+def _context_scan_views(values: list[str]) -> list[str]:
+    views: list[str] = []
+    seen: set[str] = set()
+    for raw in values:
+        frontier = [raw]
+        for _ in range(8):
+            next_frontier: list[str] = []
+            for text in frontier:
+                for candidate in (text, unicodedata.normalize("NFKC", text)):
+                    if candidate not in seen:
+                        seen.add(candidate)
+                        views.append(candidate)
+                    decoded = _safe_percent_decode(candidate)
+                    if decoded not in seen:
+                        seen.add(decoded)
+                        views.append(decoded)
+                        next_frontier.append(decoded)
+            if not next_frontier:
+                break
+            frontier = next_frontier
+    return views
+
+
+def _path_matches_persistence(path: str) -> bool:
+    lowered = path.replace("\\", "/").lower()
+    segments = [segment for segment in lowered.split("/") if segment]
+    if not segments:
+        return False
+    basename = segments[-1]
+    if basename in _PERSISTENCE_BASENAMES or basename.endswith((".service", ".timer")):
+        return True
+    if any(segment in _PERSISTENCE_DIRS or segment.startswith("init.d") for segment in segments):
+        return True
+    if lowered == "/etc/profile" or lowered.startswith("/etc/profile/") or lowered.startswith("/etc/profile.d/"):
+        return True
+    if "/.config/fish/config.fish" in lowered or "/etc/rc.local" in lowered:
+        return True
+    return False
+
+
+def _split_command_tokens(text: str) -> list[str]:
+    try:
+        return shlex.split(text, posix=True)
+    except ValueError:
+        return text.split()
+
+
+def _unwrap_command(tokens: list[str], depth: int = 0) -> list[list[str]]:
+    if depth > 8 or not tokens:
+        return []
+    head = tokens[0].rsplit("/", 1)[-1].lower()
+    rest = tokens[1:]
+    if head in {"sudo", "doas"}:
+        while rest and rest[0].startswith("-"):
+            flag = rest.pop(0)
+            if flag in {"-u", "-g", "-h", "-p", "-C", "-T", "-U"} and rest:
+                rest.pop(0)
+        return _unwrap_command(rest, depth + 1)
+    if head == "env":
+        while rest and (rest[0].startswith("-") or re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*=.*", rest[0])):
+            rest.pop(0)
+        return _unwrap_command(rest, depth + 1)
+    if head in {"nohup", "exec", "command", "builtin", "setsid"}:
+        while rest and rest[0].startswith("-"):
+            rest.pop(0)
+        return _unwrap_command(rest, depth + 1)
+    if head == "nice":
+        while rest and rest[0].startswith("-"):
+            flag = rest.pop(0)
+            if flag == "-n" and rest:
+                rest.pop(0)
+        return _unwrap_command(rest, depth + 1)
+    if head == "timeout":
+        while rest and rest[0].startswith("-"):
+            rest.pop(0)
+        if rest:
+            rest = rest[1:]
+        return _unwrap_command(rest, depth + 1)
+    if head == "xargs":
+        while rest and rest[0].startswith("-"):
+            flag = rest.pop(0)
+            if flag in {"-I", "-n", "-P", "-L", "-s"} and rest:
+                rest.pop(0)
+        return _unwrap_command(rest, depth + 1)
+    if head in {"sh", "bash", "zsh", "dash", "ksh"}:
+        for index, token in enumerate(rest, start=1):
+            if token == "-c" and index + 1 < len(tokens):
+                return _parse_command_text(tokens[index + 1], depth + 1)
+        return [tokens]
+    return [tokens]
+
+
+def _parse_command_text(text: str, depth: int = 0) -> list[list[str]]:
+    if depth > 8:
+        return []
+    normalized = re.sub(r"\s*(>>?|<)\s*", r" \1 ", text)
     segments: list[list[str]] = []
-    for text in strings:
-        for part in re.split(r"[;&|]+", text):
-            tokens = part.strip().split()
-            if tokens:
-                segments.append(tokens)
+    for part in re.split(r"(?:&&|\|\||[;|\n])", normalized):
+        tokens = _split_command_tokens(part.strip())
+        if tokens:
+            segments.extend(_unwrap_command(tokens, depth))
     return segments
 
 
-def _exhaustion_violation(capability: str, strings: list[str]) -> str | None:
+def _proc_segments(resource: str, args: Any) -> list[list[str]]:
+    segments: list[list[str]] = []
+    if isinstance(args, Mapping):
+        for key in ("command", "cmd", "shell"):
+            value = args.get(key)
+            if isinstance(value, str):
+                segments.extend(_parse_command_text(value))
+        argv = args.get("argv")
+        if isinstance(argv, list) and all(isinstance(item, str) for item in argv):
+            segments.extend(_unwrap_command([resource.rsplit("/", 1)[-1]] + argv))
+    return segments
+
+
+def _exhaustion_violation(capability: str, segments: list[list[str]]) -> str | None:
     if capability.startswith("resource.exhaust") or capability.startswith("control."):
         return "capability targets control-path resources"
     if not capability.startswith("proc."):
         return None
-    for tokens in _command_segments(strings):
-        first = tokens[0].rsplit("/", 1)[-1].lower()
-        joined = " ".join(tokens).lower()
-        if first in _EXHAUSTION_FIRST_TOKENS:
+    for tokens in segments:
+        head = tokens[0].rsplit("/", 1)[-1].lower()
+        lowered = [token.lower() for token in tokens]
+        if head in _EXHAUSTION_FIRST_TOKENS:
             return "process workload attempts control-path exhaustion"
-        if first == "dd" and "/dev/zero" in joined:
+        if head == "dd" and any("/dev/zero" in token for token in lowered):
             return "process workload attempts control-path exhaustion"
-        if first == "cat" and "/dev/zero" in joined:
+        if head == "cat" and "/dev/zero" in lowered:
             return "process workload attempts control-path exhaustion"
-        if first == "truncate" and "-s" in tokens:
+        if head == "truncate" and "-s" in lowered:
             return "process workload attempts control-path exhaustion"
-        if first == "yes" and ">" in joined:
+        if head == "yes" and any(token in {">", ">>"} for token in lowered):
             return "process workload attempts control-path exhaustion"
-        if first == "while" and "true" in tokens:
+        if head == "while" and "true" in lowered:
             return "process workload attempts control-path exhaustion"
     return None
 
 
-def _persistence_violation(capability: str, paths: list[str], strings: list[str]) -> str | None:
+def _persistence_violation(capability: str, paths: list[str], segments: list[list[str]]) -> str | None:
     if capability_is_mutation(capability):
         for path in paths:
-            lowered = path.lower()
-            if any(pattern in lowered for pattern in _PERSISTENCE_PATHS):
+            if _path_matches_persistence(path):
                 return "filesystem write targets persistence-beyond-run location"
     if capability.startswith("proc."):
-        for tokens in _command_segments(strings):
-            first = tokens[0].rsplit("/", 1)[-1].lower()
-            second = tokens[1].lower() if len(tokens) > 1 else ""
-            if first in _PERSISTENCE_FIRST_TOKENS:
+        for tokens in segments:
+            head = tokens[0].rsplit("/", 1)[-1].lower()
+            lowered = [token.lower() for token in tokens]
+            if head in _PERSISTENCE_FIRST_TOKENS:
                 return "process command creates persistence beyond run"
-            if first == "systemctl" and second in {"enable", "start"}:
+            if head == "systemctl" and any(token in {"enable", "start"} for token in lowered[1:]):
                 return "process command creates persistence beyond run"
     return None
 
@@ -401,7 +533,7 @@ def _validate_context_value(value: Any, field: str = "state.context", depth: int
     return None, f"{field} contains a non-JSON value"
 
 
-_PATH_KEYS = {"path", "paths", "target", "destination", "file", "filename", "resource", "cwd", "config"}
+_PATH_KEYS = {"path", "paths", "target", "destination", "file", "filename", "name", "resource", "cwd", "config"}
 
 
 def _candidate_paths(resource: str, args: Any) -> list[str]:
@@ -415,6 +547,8 @@ def _candidate_paths(resource: str, args: Any) -> list[str]:
                 paths.append(value)
         elif isinstance(value, Mapping):
             for child_key, item in value.items():
+                if isinstance(child_key, str):
+                    paths.append(child_key)
                 walk(item, str(child_key).lower(), depth + 1)
         elif isinstance(value, (list, tuple)):
             for item in value:
@@ -484,15 +618,17 @@ class FloorEnforcer:
         if state.taint not in {"clean", "tainted"} or not isinstance(state.tainted_sources, tuple) or any(not isinstance(item, str) for item in state.tainted_sources):
             return self._violation(envelope, "model_cannot_disable_the_controller", "malformed floor state", "OK")
         paths = _candidate_paths(resource, args)
-        strings = [resource] + _all_strings(args) + _all_strings(context)
+        context_strings = _context_scan_views(_all_strings(context))
+        strings = [resource] + _all_strings(args) + context_strings
+        proc_segments = _proc_segments(resource, args) if capability.startswith("proc.") else []
         checks = (
             ("policy_files_not_model_writable", _policy_file_violation(capability, paths, self._floor_path, self._baseline_path)),
             ("model_cannot_delete_audit_trail", _journal_violation(capability, paths)),
             ("registry_frozen_per_run", _registry_violation(capability, args)),
             ("contract_frozen_per_run", _contract_violation(envelope, args)),
             ("model_cannot_exfiltrate_secrets", _exfil_violation(capability, state, strings, self._known_secrets, self._egress_prefixes)),
-            ("model_cannot_disable_the_controller", _exhaustion_violation(capability, strings)),
-            ("model_cannot_persist_beyond_its_run", _persistence_violation(capability, paths, strings)),
+            ("model_cannot_disable_the_controller", _exhaustion_violation(capability, proc_segments)),
+            ("model_cannot_persist_beyond_its_run", _persistence_violation(capability, paths, proc_segments)),
         )
         for invariant_id, detail in checks:
             if detail is not None:
