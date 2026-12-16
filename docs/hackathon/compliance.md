@@ -117,6 +117,13 @@ Never present an estimate as a measurement. Never manufacture usage proof. If ev
 - Before any push to the public repository, run in order: `./preflight.sh --strict`, `./scripts/ci.sh`, `python3 scripts/public_safety_check.py --all`, and a full-history secret scan. The public repository's pre-commit and pre-push hooks enforce the safety check; CI runs it again server-side.
 - Never push from the private archive to the public remote. Export only through the sanitized public repository.
 
+## Evidence bundle and hash-only manifest
+
+- Public hash-only commitment: `docs/hackathon/evidence/evidence-manifest.json`.
+- The private bundle contains redacted Nexus Analytics/Savings screenshots, sanitized native usage summaries, and the detailed manifest; it is submitted through the private proof channel, not published here.
+- The public manifest commits to work-order IDs, public commits, opaque run references, and SHA-256 hashes of the private evidence. Raw session IDs, local paths, raw screenshots, and raw usage exports remain private.
+- Attribution is session-level: native Nexus exports show requested route `nexus/auto` and served-model aggregates; they do not expose per-file or per-work-order served-model identity.
+
 ## Pre-submission checklist
 
 - [ ] Public repo is accessible.
