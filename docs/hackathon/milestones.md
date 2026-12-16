@@ -2,7 +2,7 @@
 
 The full Myceline build plan is larger than the hackathon. These milestones keep the submission focused.
 
-**Delivery-order interpretation:** Hackathon M0–M7 milestones define vertical-slice integration order; the architecture build-plan phases define component dependency order for the complete runtime. Neither overrides the other. See `docs/build-controller/DELIVERY-ORDER.md` for the approved reconciliation.
+**Delivery-order interpretation:** Hackathon M0–M8 milestones define vertical-slice integration order; the architecture build-plan phases define component dependency order for the complete runtime. Neither overrides the other. Detailed work orders live in the private audit archive.
 
 ## Minimum viable agent harness
 
@@ -54,9 +54,8 @@ Every slice has:
 
 Scope:
 
-- `docs/build-controller/BUILD-CONTRACT.md`
-- `docs/build-controller/WORK-ORDER-TEMPLATE.md`
-- `docs/build-controller/WO-001-controller-denial-slice.md`
+- `docs/validation-contracts/` — falsifiable component contracts
+- `docs/public-snapshot.md` — public/private boundary
 - Minimal allow/deny decision path
 - Hash-chained decision journal
 - In-memory no-op executor
