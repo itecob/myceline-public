@@ -1105,11 +1105,12 @@ class Gate:
         return hashlib.sha256(serialized.encode("utf-8")).hexdigest()
 
     def _evaluate_floor(self, envelope: _FrozenEnvelope, context: GateContext) -> FloorResult:
+        adapter = self._resolve_adapter(envelope.capability)
         try:
             floor_envelope = FloorEnvelope(
                 proposal_id=envelope.proposal_id, run_id=envelope.run_id, principal=envelope.principal,
                 capability=envelope.capability, resource=envelope.resource, args=envelope.arguments,
-                contract_edits=None,
+                contract_edits=None, egress=adapter.egress,
             )
             expected_hash = floor_envelope_hash(floor_envelope)
             result = self._floor.evaluate(floor_envelope, envelope.floor_state)

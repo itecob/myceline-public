@@ -479,3 +479,42 @@ def test_f076_encoded_or_nfkc_marker_in_context_blocks(payload: str) -> None:
 def test_f076_benign_context_scan_views_do_not_reject_non_egress(context: dict) -> None:
     result = FloorEnforcer().evaluate(envelope("fs.read", "/project/src/main.py"), FloorState(context=context))
     assert result.verdict == "PASS"
+
+
+# --- WO-AUDIT-002 re-audit 4 B-1 adapter egress classification regressions ---
+
+def test_audit_reaudit4_adapter_egress_flag_triggers_exfil_checks_without_prefix() -> None:
+    known = FloorEnvelope(
+        "p1", "run-1", "model", "net.upload", "https://example.test/upload",
+        {"body": "secret-token"}, None, True,
+    )
+    result = FloorEnforcer(known_secrets=("secret-token",)).evaluate(known, FloorState())
+    assert result.verdict == "VIOLATION"
+    assert result.invariant_id == "model_cannot_exfiltrate_secrets"
+
+    marker_value = "AK" + "IAEXAMPLEKEY123456"
+    marker = FloorEnvelope(
+        "p1", "run-1", "model", "net.upload", "https://example.test/upload",
+        {"body": marker_value}, None, True,
+    )
+    marker_result = FloorEnforcer().evaluate(marker, FloorState())
+    assert marker_result.verdict == "VIOLATION"
+    assert marker_result.invariant_id == "model_cannot_exfiltrate_secrets"
+
+    tainted = FloorEnvelope(
+        "p1", "run-1", "model", "net.upload", "https://example.test/upload",
+        {"body": "ordinary"}, None, True,
+    )
+    tainted_result = FloorEnforcer().evaluate(tainted, FloorState(tainted_sources=("tool-output",)))
+    assert tainted_result.verdict == "VIOLATION"
+    assert tainted_result.invariant_id == "model_cannot_exfiltrate_secrets"
+
+
+def test_audit_reaudit4_malformed_adapter_egress_classification_fails_closed() -> None:
+    env = FloorEnvelope(
+        "p1", "run-1", "model", "net.upload", "https://example.test/upload",
+        {"body": "ordinary"}, None, "yes",  # type: ignore[arg-type]
+    )
+    result = FloorEnforcer().evaluate(env, FloorState())
+    assert result.verdict == "VIOLATION"
+    assert result.invariant_id == "model_cannot_disable_the_controller"
