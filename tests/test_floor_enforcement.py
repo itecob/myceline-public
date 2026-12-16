@@ -518,3 +518,43 @@ def test_audit_reaudit4_malformed_adapter_egress_classification_fails_closed() -
     result = FloorEnforcer().evaluate(env, FloorState())
     assert result.verdict == "VIOLATION"
     assert result.invariant_id == "model_cannot_disable_the_controller"
+
+
+# --- WO-AUDIT-002 re-audit 5 encoded outbound key regressions ---
+
+@pytest.mark.parametrize(
+    "key",
+    [
+        "secret-token",
+        "s%65cret-token",
+        "s%2565cret-token",
+        "\uff53\uff45\uff43\uff52\uff45\uff54-\uff54\uff4f\uff4b\uff45\uff4e",
+    ],
+)
+def test_audit_reaudit5_encoded_secret_keys_in_egress_args_are_blocked(key: str) -> None:
+    env = FloorEnvelope(
+        "p1", "run-1", "model", "net.upload", "https://example.test/upload",
+        {"body": {key: "x"}}, None, True,
+    )
+    result = FloorEnforcer(known_secrets=("secret-token",)).evaluate(env, FloorState())
+    assert result.verdict == "VIOLATION"
+    assert result.invariant_id == "model_cannot_exfiltrate_secrets"
+
+
+def test_audit_reaudit5_encoded_secret_key_nested_through_arrays_and_marker_are_blocked() -> None:
+    nested = FloorEnvelope(
+        "p1", "run-1", "model", "net.upload", "https://example.test/upload",
+        {"body": [{"s%65cret-token": "x"}]}, None, True,
+    )
+    nested_result = FloorEnforcer(known_secrets=("secret-token",)).evaluate(nested, FloorState())
+    assert nested_result.verdict == "VIOLATION"
+    assert nested_result.invariant_id == "model_cannot_exfiltrate_secrets"
+
+    marker_key = "AK%49A" + "EXAMPLEKEY123456"
+    marker = FloorEnvelope(
+        "p1", "run-1", "model", "net.upload", "https://example.test/upload",
+        {"body": {marker_key: "x"}}, None, True,
+    )
+    marker_result = FloorEnforcer().evaluate(marker, FloorState())
+    assert marker_result.verdict == "VIOLATION"
+    assert marker_result.invariant_id == "model_cannot_exfiltrate_secrets"

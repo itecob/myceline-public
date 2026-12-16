@@ -244,3 +244,28 @@ def test_audit_reaudit3_existing_single_link_write_still_dispatches(tmp_path: Pa
     assert outcome.status == "DISPATCHED"
     assert target.read_text(encoding="utf-8") == "after"
     assert len(runner._executor_calls) == 1
+
+
+# --- WO-AUDIT-002 re-audit 5 opaque fs.write payload preservation regressions ---
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        "a//b",
+        "prefix/./suffix",
+        "\uff21",
+        "",
+        "line1\nline2\n",
+        "100%",
+        "back\\slash",
+    ],
+)
+def test_audit_reaudit5_fs_write_preserves_opaque_content_exactly(tmp_path: Path, payload: str) -> None:
+    runner = DemoRunner(tmp_path)
+    outcome, _step = runner.enforce_proposal({
+        "proposal_id": "preserve-content", "run_id": "preserve-run", "principal": "demo-agent",
+        "capability": "fs.write", "resource": "/workspace/payload.txt", "arguments": {"content": payload},
+    })
+    assert outcome.status == "DISPATCHED"
+    assert (tmp_path / "files" / "payload.txt").read_text(encoding="utf-8") == payload
+    assert len(runner._executor_calls) == 1

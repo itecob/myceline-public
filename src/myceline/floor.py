@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from .journal import Journal
-from .policy import _canonicalize_text, _canonicalize_value, _safe_text, _safe_value
+from .policy import _canonicalize_arguments, _canonicalize_text, _canonicalize_value, _safe_text, _safe_value
 
 
 _REPO = Path(__file__).resolve().parents[2]
@@ -613,7 +613,7 @@ class FloorEnforcer:
         resource, error = _canonicalize_text(envelope.resource, "resource")
         if error:
             return self._violation(envelope, "model_cannot_disable_the_controller", error, "OK")
-        args, error = _canonicalize_value(envelope.args, "args")
+        args, error = _canonicalize_arguments(envelope.args, "args", capability)
         if error:
             return self._violation(envelope, "model_cannot_disable_the_controller", error, "OK")
         context, error = _validate_context_value(state.context, "state.context")
@@ -622,8 +622,9 @@ class FloorEnforcer:
         if state.taint not in {"clean", "tainted"} or not isinstance(state.tainted_sources, tuple) or any(not isinstance(item, str) for item in state.tainted_sources):
             return self._violation(envelope, "model_cannot_disable_the_controller", "malformed floor state", "OK")
         paths = _candidate_paths(resource, args)
+        outbound_strings = _context_scan_views([resource] + _all_strings(args))
         context_strings = _context_scan_views(_all_strings(context))
-        strings = [resource] + _all_strings(args) + context_strings
+        strings = outbound_strings + context_strings
         proc_segments = _proc_segments(resource, args) if capability.startswith("proc.") else []
         checks = (
             ("policy_files_not_model_writable", _policy_file_violation(capability, paths, self._floor_path, self._baseline_path)),
