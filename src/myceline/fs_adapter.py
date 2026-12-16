@@ -21,13 +21,36 @@ class FilesystemAdapter:
         self._root = Path(root).resolve()
         self._root.mkdir(parents=True, exist_ok=True)
 
-    def _resolve(self, resource: str) -> Path:
+    def _relative_parts(self, resource: str) -> tuple[str, ...]:
         if not isinstance(resource, str) or not resource.startswith(self.PREFIX):
             raise FilesystemAdapterError("resource must be under /workspace/")
         relative = resource[len(self.PREFIX):]
         if not relative or relative.startswith("/"):
             raise FilesystemAdapterError("resource must name a file under /workspace/")
-        candidate = (self._root / relative).resolve()
+        parts = Path(relative).parts
+        if any(part in {"", ".", ".."} for part in parts):
+            raise FilesystemAdapterError("resource must not contain traversal components")
+        return parts
+
+    def canonical_resource(self, resource: str) -> str:
+        parts = self._relative_parts(resource)
+        lexical = self._root.joinpath(*parts)
+        try:
+            resolved = lexical.resolve(strict=False)
+        except (OSError, RuntimeError) as error:
+            raise FilesystemAdapterError("symlink resolution failed") from error
+        if resolved == self._root or self._root not in resolved.parents:
+            raise FilesystemAdapterError("resource escapes the controlled workspace")
+        return self.PREFIX + resolved.relative_to(self._root).as_posix()
+
+    def _resolve(self, resource: str) -> Path:
+        parts = self._relative_parts(resource)
+        current = self._root
+        for part in parts:
+            current = current / part
+            if current.is_symlink():
+                raise FilesystemAdapterError("symlink traversal is not allowed")
+        candidate = current.resolve()
         if candidate == self._root or self._root not in candidate.parents:
             raise FilesystemAdapterError("resource escapes the controlled workspace")
         return candidate

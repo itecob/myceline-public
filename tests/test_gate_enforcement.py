@@ -9,6 +9,7 @@ controlled substitutes.
 from __future__ import annotations
 
 import hashlib
+import shutil
 import sqlite3
 import decimal
 import threading
@@ -1366,3 +1367,194 @@ def test_f083_large_integer_multipleof_accepts_zero_and_exact_multiple_and_rejec
     assert bad.status == "BLOCKED" and bad.invariant_id == "validator_failed"
     assert bad_calls == []
     assert bad_store.get("run-1").version == 1
+
+
+# --- WO-AUDIT-002 B-2 floor integrity revalidation regressions ---
+
+def _temp_floor(tmp_path: Path) -> tuple[Path, Path]:
+    floor_path = tmp_path / "floor.json"
+    baseline = tmp_path / ".floor-baseline"
+    shutil.copyfile(Path("policy/floor.json"), floor_path)
+    baseline.write_text(hashlib.sha256(floor_path.read_bytes()).hexdigest() + "\n", encoding="utf-8")
+    return floor_path, baseline
+
+
+def _gate_with_temp_floor(tmp_path: Path, *, always_human: tuple[str, ...] = ()):
+    floor_path, baseline = _temp_floor(tmp_path)
+    gate, store, journal, calls = setup(tmp_path / "run", always_human=always_human)
+    gate._floor = FloorEnforcer(floor_path, baseline, journal=journal)
+    return gate, store, journal, calls, floor_path, baseline
+
+
+def _tamper_on_prepared(journal: Journal, action) -> None:
+    original = journal.append
+    done = {"v": False}
+
+    def wrapper(record: dict[str, Any], **kwargs: Any) -> Any:
+        result = original(record, **kwargs)
+        if not done["v"] and "stage=PREPARED" in record.get("reason", ""):
+            done["v"] = True
+            action()
+        return result
+
+    journal.append = wrapper  # type: ignore[method-assign]
+
+
+def test_audit_b2_floor_tamper_after_prepared_blocks(tmp_path: Path) -> None:
+    gate, store, journal, calls, floor_path, _baseline = _gate_with_temp_floor(tmp_path)
+    _tamper_on_prepared(journal, lambda: floor_path.write_text("{}", encoding="utf-8"))
+    outcome = gate.enforce(make_proposal(), make_context())
+    assert outcome.status == "BLOCKED" and outcome.invariant_id == "floor_integrity_tampered"
+    assert calls == [] and store.get("run-1").version == 1
+
+
+def test_audit_b2_removed_floor_after_prepared_blocks(tmp_path: Path) -> None:
+    gate, store, journal, calls, floor_path, _baseline = _gate_with_temp_floor(tmp_path)
+    _tamper_on_prepared(journal, lambda: floor_path.unlink())
+    outcome = gate.enforce(make_proposal(), make_context())
+    assert outcome.status == "BLOCKED" and outcome.invariant_id == "floor_integrity_tampered"
+    assert calls == [] and store.get("run-1").version == 1
+
+
+def test_audit_b2_approved_park_cannot_override_final_floor_tamper(tmp_path: Path) -> None:
+    base = datetime.now(timezone.utc)
+    gate, store, journal, calls, floor_path, _baseline = _gate_with_temp_floor(tmp_path, always_human=("fs",))
+    gate._now = lambda: base  # type: ignore[method-assign]
+    proposal = make_proposal()
+    context = make_context()
+    envelope = gate._freeze_envelope(proposal, context)
+    approval = ApprovalRecord("approval-1", envelope.envelope_hash, (base + timedelta(hours=1)).isoformat(), "human")
+    _tamper_on_prepared(journal, lambda: floor_path.write_text("{}", encoding="utf-8"))
+    outcome = gate.enforce(proposal, context, approval=approval)
+    assert outcome.status == "BLOCKED" and outcome.invariant_id == "floor_integrity_tampered"
+    assert calls == [] and store.get("run-1").version == 1
+    conn = sqlite3.connect(store.db_path)
+    try:
+        rows = conn.execute("SELECT COUNT(*) FROM gate_approval_uses WHERE approval_hash = ?", (hashlib.sha256(b"approval-1").hexdigest(),)).fetchone()
+    except sqlite3.OperationalError:
+        rows = (0,)
+    finally:
+        conn.close()
+    assert rows[0] == 0
+
+
+def test_audit_b2_malformed_final_floor_verdict_blocks(tmp_path: Path) -> None:
+    gate, store, journal, calls, _floor_path, _baseline = _gate_with_temp_floor(tmp_path)
+    inner = gate._floor
+
+    class SecondVerdictTampered:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        def evaluate(self, env: Any, state: Any) -> FloorResult:
+            self.calls += 1
+            if self.calls >= 2:
+                return FloorResult("PASS", None, "TAMPERED", "injected", "0" * 64)
+            return inner.evaluate(env, state)
+
+    gate._floor = SecondVerdictTampered()  # type: ignore[assignment]
+    outcome = gate.enforce(make_proposal(), make_context())
+    assert outcome.status == "BLOCKED" and outcome.invariant_id == "floor_integrity_tampered"
+    assert calls == [] and store.get("run-1").version == 1
+
+
+# --- WO-AUDIT-002 re-audit B-1 final floor boundary regressions ---
+
+class _AdvancingFloor:
+    def __init__(self, inner: Any, action) -> None:
+        self.inner = inner
+        self.action = action
+        self.calls = 0
+
+    def evaluate(self, env: Any, state: Any) -> FloorResult:
+        result = self.inner.evaluate(env, state)
+        self.calls += 1
+        if self.calls == 2:
+            self.action()
+        return result
+
+
+def _claim_status(store: StateStore, envelope_hash: str) -> str | None:
+    conn = sqlite3.connect(store.db_path)
+    try:
+        try:
+            row = conn.execute("SELECT status FROM gate_dispatch_claims WHERE envelope_hash = ?", (envelope_hash,)).fetchone()
+            return None if row is None else row[0]
+        except sqlite3.OperationalError:
+            return None
+    finally:
+        conn.close()
+
+
+def _approval_use_count(store: StateStore, approval_id: str) -> int:
+    conn = sqlite3.connect(store.db_path)
+    try:
+        try:
+            row = conn.execute("SELECT COUNT(*) FROM gate_approval_uses WHERE approval_hash = ?", (hashlib.sha256(approval_id.encode("utf-8")).hexdigest(),)).fetchone()
+            return int(row[0])
+        except sqlite3.OperationalError:
+            return 0
+    finally:
+        conn.close()
+
+
+def test_audit_reaudit_approval_expiring_during_final_floor_blocks(tmp_path: Path) -> None:
+    base = datetime.now(timezone.utc)
+    gate, store, _journal, calls = setup(tmp_path, always_human=("fs",))
+    gate._now = lambda: base  # type: ignore[method-assign]
+    proposal = make_proposal()
+    context = make_context()
+    envelope = gate._freeze_envelope(proposal, context)
+    approval = ApprovalRecord("approval-1", envelope.envelope_hash, (base + timedelta(minutes=1)).isoformat(), "human")
+    gate._floor = _AdvancingFloor(gate._floor, lambda: setattr(gate, "_now", lambda: base + timedelta(minutes=2)))  # type: ignore[assignment]
+    outcome = gate.enforce(proposal, context, approval=approval)
+    assert outcome.status == "BLOCKED" and outcome.invariant_id == "approval_expired"
+    assert calls == [] and store.get("run-1").version == 1
+    assert _approval_use_count(store, "approval-1") == 0
+    assert _claim_status(store, envelope.envelope_hash) != "ACCEPTED"
+
+
+def test_audit_reaudit_allow_grant_expiring_during_final_floor_blocks(tmp_path: Path) -> None:
+    base = datetime.now(timezone.utc)
+    gate, store, _journal, calls = setup(tmp_path)
+    gate._now = lambda: base  # type: ignore[method-assign]
+    allow = Grant("expiring-allow", "agent", "ALLOW", "fs", "/workspace/**", expires_at=(base + timedelta(minutes=1)).isoformat(), issued_by="human", issued_at="2026-12-15T00:00:00Z")
+    context = make_context(grants=(allow,))
+    proposal = make_proposal()
+    envelope = gate._freeze_envelope(proposal, context)
+    gate._floor = _AdvancingFloor(gate._floor, lambda: setattr(gate, "_now", lambda: base + timedelta(minutes=2)))  # type: ignore[assignment]
+    outcome = gate.enforce(proposal, context)
+    assert outcome.status == "BLOCKED" and outcome.invariant_id == "policy_denied"
+    assert calls == [] and store.get("run-1").version == 1
+    assert _claim_status(store, envelope.envelope_hash) != "ACCEPTED"
+
+
+def test_audit_reaudit_before_deadline_expiring_during_final_floor_blocks(tmp_path: Path) -> None:
+    base = datetime.now(timezone.utc)
+    gate, store, _journal, calls = setup(tmp_path)
+    gate._now = lambda: base  # type: ignore[method-assign]
+    allow = Grant("deadline-allow", "agent", "ALLOW", "fs", "/workspace/**", condition_type="before_deadline", condition_value=(base + timedelta(minutes=1)).isoformat(), issued_by="human", issued_at="2026-12-15T00:00:00Z")
+    context = make_context(grants=(allow,))
+    proposal = make_proposal()
+    gate._floor = _AdvancingFloor(gate._floor, lambda: setattr(gate, "_now", lambda: base + timedelta(minutes=2)))  # type: ignore[assignment]
+    outcome = gate.enforce(proposal, context)
+    assert outcome.status == "BLOCKED" and outcome.invariant_id == "approval_missing"
+    assert calls == [] and store.get("run-1").version == 1
+
+
+def test_audit_reaudit_policy_epoch_change_during_final_floor_blocks(tmp_path: Path) -> None:
+    gate, store, _journal, calls = setup(tmp_path)
+    proposal = make_proposal()
+    context = make_context()
+    envelope = gate._freeze_envelope(proposal, context)
+    gate._floor = _AdvancingFloor(gate._floor, lambda: setattr(gate, "_policy_version", "v2"))  # type: ignore[assignment]
+    outcome = gate.enforce(proposal, context)
+    assert outcome.status == "BLOCKED" and outcome.invariant_id == "policy_version_mismatch"
+    assert calls == [] and store.get("run-1").version == 1
+    assert _claim_status(store, envelope.envelope_hash) != "ACCEPTED"
+
+
+def test_audit_reaudit_live_control_still_dispatches_once(tmp_path: Path) -> None:
+    gate, store, _journal, calls = setup(tmp_path)
+    outcome = gate.enforce(make_proposal(), make_context())
+    assert outcome.status == "DISPATCHED" and len(calls) == 1 and store.get("run-1").version == 2

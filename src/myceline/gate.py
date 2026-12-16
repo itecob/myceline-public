@@ -688,6 +688,13 @@ class Gate:
                 raise _GateBlock("policy version changed before dispatch", "policy_version_mismatch")
             current = self._revalidate_time_sensitive_policy(envelope, context, approval)
             self._assert_linearized_approval(approval, envelope, current)
+            floor_result = self._evaluate_floor(envelope, context)
+            if floor_result.verdict == "VIOLATION":
+                raise _GateBlock(floor_result.reason, floor_result.invariant_id or "floor_violation")
+            if self._current_policy_version() != envelope.policy_version:
+                raise _GateBlock("policy version changed before dispatch", "policy_version_mismatch")
+            current = self._revalidate_time_sensitive_policy(envelope, context, approval)
+            self._assert_linearized_approval(approval, envelope, current)
             if approval is not None and current.verdict == "PARK":
                 try:
                     conn.execute("INSERT INTO gate_approval_uses (approval_hash, envelope_hash, approved_by, used_at) VALUES (?, ?, ?, ?)", (
