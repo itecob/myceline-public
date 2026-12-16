@@ -113,6 +113,8 @@ Demo narrative:
 - If journal tampering is not detected, the journal package is rewritten.
 - If state changes after approval and the stale action still runs, the gate package is rewritten.
 
+**Status:** complete — WO-M1.2 vertical-slice demo; run `./scripts/demo.sh` (no GPU required).
+
 ---
 
 ## M2 — Human authority: approval, presets, observe mode

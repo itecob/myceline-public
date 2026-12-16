@@ -6,7 +6,7 @@ Myceline is being built for the **Fireworks Ultra-fast Buildathon** under the **
 
 **Sanitized public repository:** https://github.com/itecob/myceline-public
 
-> Current status: Phase 2.4 complete. Journal, State Store, Evidence Store, Capability Registry, Policy Engine, Floor Enforcement, and the full Gate are implemented and independently reviewed. The Phase 2 milestone audit is next; executor adapters, broker, live model integration, and end-to-end demo remain future work. Nexus Auto runtime integration is planned as the final build phase.
+> Current status: Phase 2.4 complete and M1 vertical-slice demo complete. The controller kernel, persistence, registry, policy, floor, Gate, controlled filesystem adapter, and one-command demo are implemented and reviewed. The GPT Phase 2 milestone audit is next; M2 human authority, M3 real local model, M4 broker, and Nexus Auto runtime integration remain future work.
 
 This public repository is a **sanitized mirror** of the working build. Raw Nexus evidence, internal review records, detailed security findings, machine specifications, and local paths remain in a private audit archive. See `docs/public-snapshot.md`.
 
@@ -47,14 +47,14 @@ The model has a mouth, not hands.
 - `docs/hackathon/` — submission compliance, disclosures, benchmark notes, milestone plan, and sanitized model attribution ledger.
 - `docs/attribution/` — attribution rules and commit-trailer convention.
 - `src/myceline/` — controller kernel plus journal, state store, evidence store, capability registry, policy engine, and floor enforcement.
+- `scripts/demo.sh` — one-command, no-GPU M1 vertical-slice demo.
 - `tests/` — pytest suite run by `./scripts/ci.sh`.
 
 ## What is not implemented yet
 
-- Broker, executor framework, and capability adapters.
-- Live local model integration, orchestrator, scheduler, and approval manager.
-- Nexus Auto runtime provider adapter (Phase 9, final phase).
-- End-to-end demo and demo video.
+- Full M2–M4 minimum viable harness: human approval UI/presets/observe mode, live local model, and broker.
+- Broader executor/adapters, orchestrator, scheduler, and multi-model support.
+- Nexus Auto runtime provider adapter (Phase 9, final phase) and demo video.
 
 ## Safety model
 
@@ -76,6 +76,12 @@ Key invariants:
 - Privileged operations fail closed when policy or state is unavailable.
 
 ## Quick start
+
+Run the one-command vertical-slice demo:
+
+```bash
+./scripts/demo.sh
+```
 
 Install the local Git guardrails once per clone:
 
