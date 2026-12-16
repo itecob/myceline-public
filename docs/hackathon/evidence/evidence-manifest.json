@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "bundle_id": "myceline-build-evidence-20261216",
-  "generated_at_utc": "2026-12-16T13:24:33Z",
+  "generated_at_utc": "2026-12-16T13:28:23Z",
   "public_repository": "https://github.com/itecob/myceline-public",
   "private_archive": "private; available to organizers on request or via private submission channel",
   "purpose": "Hash-only commitment to the private evidence bundle. Raw native exports, raw screenshots, session IDs, local paths, and internal review records are not published.",
@@ -1321,7 +1321,9 @@
       "execution_surface": "nexus-auto",
       "requested_model": "nexus/auto",
       "attribution_scope": "session-aggregate",
-      "public_commits": [],
+      "public_commits": [
+        "45b864d"
+      ],
       "private_source_commits": [
         "cfc5801"
       ],
