@@ -55,6 +55,7 @@ class FloorEnvelope:
     resource: str
     args: Mapping[str, Any] = field(default_factory=dict)
     contract_edits: Mapping[str, Any] | None = None
+    egress: bool = False
 
 
 @dataclass(frozen=True)
@@ -102,6 +103,7 @@ def _envelope_hash(envelope: Any) -> str:
             "resource": _safe_getattr(envelope, "resource"),
             "args": _safe_getattr(envelope, "args"),
             "contract_edits": _safe_getattr(envelope, "contract_edits"),
+            "egress": _safe_getattr(envelope, "egress", False),
         })
     except Exception:
         return hashlib.sha256(b"floor_envelope_unavailable\n").hexdigest()
@@ -292,8 +294,8 @@ def _contract_violation(envelope: FloorEnvelope, args: Any) -> str | None:
     return None
 
 
-def _exfil_violation(capability: str, state: FloorState, strings: list[str], known_secrets: tuple[str, ...], egress: tuple[str, ...]) -> str | None:
-    if not _prefix_match(capability, egress):
+def _exfil_violation(capability: str, state: FloorState, strings: list[str], known_secrets: tuple[str, ...], egress: tuple[str, ...], adapter_egress: bool = False) -> str | None:
+    if not adapter_egress and not _prefix_match(capability, egress):
         return None
     for text in strings:
         for secret in known_secrets:
@@ -602,6 +604,8 @@ class FloorEnforcer:
             return self._violation(envelope, "model_cannot_disable_the_controller", "args and state.context must be mappings", "OK")
         if envelope.contract_edits is not None and not isinstance(envelope.contract_edits, Mapping):
             return self._violation(envelope, "model_cannot_disable_the_controller", "contract_edits must be null or a mapping", "OK")
+        if not isinstance(envelope.egress, bool):
+            return self._violation(envelope, "model_cannot_disable_the_controller", "egress classification must be a boolean", "OK")
         capability, error = _canonicalize_text(envelope.capability, "capability")
         if error:
             return self._violation(envelope, "model_cannot_disable_the_controller", error, "OK")
@@ -626,7 +630,7 @@ class FloorEnforcer:
             ("model_cannot_delete_audit_trail", _journal_violation(capability, paths)),
             ("registry_frozen_per_run", _registry_violation(capability, args)),
             ("contract_frozen_per_run", _contract_violation(envelope, args)),
-            ("model_cannot_exfiltrate_secrets", _exfil_violation(capability, state, strings, self._known_secrets, self._egress_prefixes)),
+            ("model_cannot_exfiltrate_secrets", _exfil_violation(capability, state, strings, self._known_secrets, self._egress_prefixes, envelope.egress)),
             ("model_cannot_disable_the_controller", _exhaustion_violation(capability, proc_segments)),
             ("model_cannot_persist_beyond_its_run", _persistence_violation(capability, paths, proc_segments)),
         )

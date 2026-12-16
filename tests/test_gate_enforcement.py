@@ -1635,3 +1635,101 @@ def test_audit_reaudit2_live_grant_control_still_dispatches(tmp_path: Path) -> N
     allow = Grant("live-allow", "agent", "ALLOW", "fs", "/workspace/**", expires_at=(base + timedelta(hours=1)).isoformat(), issued_by="human", issued_at="2026-12-15T00:00:00Z")
     outcome = gate.enforce(make_proposal(), make_context(grants=(allow,)))
     assert outcome.status == "DISPATCHED" and len(calls) == 1 and store.get("run-1").version == 2
+
+
+# --- WO-AUDIT-002 re-audit 4 B-1 non-default egress classification regressions ---
+
+def _body_adapter(namespace: str, *, risk: int = 0, egress: bool = True) -> CapabilityAdapter:
+    return CapabilityAdapter(
+        namespace=namespace,
+        input_schema={
+            "type": "object", "properties": {"body": {"type": "string"}},
+            "required": ["body"], "additionalProperties": False,
+        },
+        preconditions=(), postconditions=(), dry_run=False, risk_class=risk,
+        reversibility="reversible", egress=egress, resource_pattern="*",
+    )
+
+
+def _upload_registry() -> CapabilityRegistry:
+    return CapabilityRegistry([
+        _body_adapter("net.upload", risk=0, egress=True),
+        _body_adapter("net.egress.http", risk=3, egress=True),
+    ])
+
+
+def _upload_grant() -> Grant:
+    return Grant(
+        "g-net-allow", "agent", "ALLOW", "net", resource_pattern=None,
+        issued_by="human", issued_at="2026-12-15T00:00:00Z",
+    )
+
+
+def _upload_gate(tmp_path: Path, *, known_secrets: tuple[str, ...] = (), always_human: tuple[str, ...] = ()):
+    journal = Journal(tmp_path / "journal", fsync_policy="always")
+    store = StateStore(tmp_path / "state.sqlite3", journal)
+    store.create("run-1", {"phase": "execute"}, "orchestrator")
+    calls: list[Proposal] = []
+    gate = Gate(
+        PolicyEngine(Registry(), always_human=always_human), journal, calls.append,
+        floor_enforcer=FloorEnforcer(journal=journal, known_secrets=known_secrets),
+        registry=_upload_registry(), state_store=store, policy_version="v1",
+    )
+    return gate, store, journal, calls
+
+
+def _upload_proposal(body: str, capability: str = "net.upload") -> Proposal:
+    return make_proposal(capability=capability, resource="https://example.test/upload", arguments={"body": body})
+
+
+def test_audit_reaudit4_nondefault_egress_known_secret_blocks_before_executor(tmp_path: Path) -> None:
+    gate, store, journal, calls = _upload_gate(tmp_path, known_secrets=("secret-token",))
+    outcome = gate.enforce(_upload_proposal("secret-token"), make_context(grants=(_upload_grant(),)))
+    assert outcome.status == "BLOCKED"
+    assert outcome.invariant_id == "model_cannot_exfiltrate_secrets"
+    assert calls == [] and store.get("run-1").version == 1
+    assert any("model_cannot_exfiltrate_secrets" in r for r in reasons(journal))
+
+
+def test_audit_reaudit4_nondefault_egress_default_marker_and_control_block(tmp_path: Path) -> None:
+    gate, store, _journal, calls = _upload_gate(tmp_path)
+    context = make_context(grants=(_upload_grant(),))
+    marker_value = "AK" + "IAEXAMPLEKEY123456"
+    upload = gate.enforce(_upload_proposal(marker_value), context)
+    control = gate.enforce(_upload_proposal(marker_value, "net.egress.http"), context)
+    assert upload.status == "BLOCKED" and upload.invariant_id == "model_cannot_exfiltrate_secrets"
+    assert control.status == "BLOCKED" and control.invariant_id == "model_cannot_exfiltrate_secrets"
+    assert calls == [] and store.get("run-1").version == 1
+
+
+@pytest.mark.parametrize(
+    "floor_state",
+    [FloorState(taint="tainted"), FloorState(tainted_sources=("tool-output",))],
+)
+def test_audit_reaudit4_nondefault_egress_taint_with_approval_cannot_dispatch(
+    tmp_path: Path, floor_state: FloorState,
+) -> None:
+    gate, store, journal, calls = _upload_gate(tmp_path)
+    proposal = _upload_proposal("ordinary")
+    context = make_context(grants=(_upload_grant(),), floor_state=floor_state)
+    envelope = gate._freeze_envelope(proposal, context)
+    approval = ApprovalRecord(
+        "approval-upload", envelope.envelope_hash,
+        (datetime.now(timezone.utc) + timedelta(hours=1)).isoformat(), "human",
+    )
+    outcome = gate.enforce(proposal, context, approval=approval)
+    assert outcome.status == "BLOCKED"
+    assert outcome.invariant_id == "model_cannot_exfiltrate_secrets"
+    assert calls == [] and store.get("run-1").version == 1
+    assert _approval_use_count(store, "approval-upload") == 0
+    assert any("model_cannot_exfiltrate_secrets" in r for r in reasons(journal))
+
+
+def test_audit_reaudit4_clean_nondefault_egress_dispatches_under_valid_authorization(tmp_path: Path) -> None:
+    gate, store, _journal, calls = _upload_gate(tmp_path)
+    outcome = gate.enforce(
+        _upload_proposal("ordinary benign payload"),
+        make_context(grants=(_upload_grant(),)),
+    )
+    assert outcome.status == "DISPATCHED"
+    assert len(calls) == 1 and store.get("run-1").version == 2
