@@ -1,0 +1,1028 @@
+{
+  "schema_version": 1,
+  "bundle_id": "myceline-build-evidence-20261216",
+  "generated_at_utc": "2026-12-16T10:08:43Z",
+  "public_repository": "https://github.com/itecob/myceline-public",
+  "private_archive": "private; available to organizers on request or via private submission channel",
+  "purpose": "Hash-only commitment to the private evidence bundle. Raw native exports, raw screenshots, session IDs, local paths, and internal review records are not published.",
+  "attribution_limit": "Native Nexus exports cover the build session and show requested route nexus/auto and served-model aggregates. They do not expose a per-work-order or per-file served-model mapping; no such finer attribution is claimed.",
+  "work_orders": [
+    {
+      "work_order": "M0",
+      "summary": "Project rename, hackathon compliance, native evidence workflow, M0 readiness",
+      "execution_surface": "nexus-auto",
+      "requested_model": "nexus/auto",
+      "attribution_scope": "session-aggregate",
+      "public_commits": [
+        "d1060ed"
+      ],
+      "private_source_commits": [
+        "6f7d43f",
+        "5ad1e6d",
+        "3947c38"
+      ],
+      "journal_entry_hashes": [
+        {
+          "entry_id": "j_005",
+          "timestamp": "2026-12-15T09:45:11Z",
+          "sha256": "efb1cba9106c75a364efe2c3d273e09c7b935fea3029e7ad21f8efe6354566ed"
+        },
+        {
+          "entry_id": "j_006",
+          "timestamp": "2026-12-15T09:57:01Z",
+          "sha256": "9eabecc69af2c8d4c7a62780058be7fd8d2055e2551bb79eb67c03251dfb7822"
+        },
+        {
+          "entry_id": "j_007",
+          "timestamp": "2026-12-15T10:10:29Z",
+          "sha256": "125c6b0c15368eb6ab965743e828a13bc4fe9bc5a3338d2f9fa08ddc910de239"
+        },
+        {
+          "entry_id": "j_008",
+          "timestamp": "2026-12-15T10:11:23Z",
+          "sha256": "651694b72c5070d58fff78eaa05f9d00ba9ca54b5c2f11f5fe59008e81c34eb2"
+        },
+        {
+          "entry_id": "j_009",
+          "timestamp": "2026-12-15T10:22:21Z",
+          "sha256": "94297ef7a3cb9d742f2f67c71d1d62a73216fd560a7d11bcedcbc45f523c9426"
+        }
+      ],
+      "native_evidence_run_refs": [
+        "run-20261215-00",
+        "run-20261215-01",
+        "run-20261215-02",
+        "run-20261215-03",
+        "run-c75d7808292c"
+      ],
+      "native_evidence_hashes": [
+        {
+          "run_ref": "run-20261215-00",
+          "file": "native-sanitized/20261215T095627Z-run-20261215-00.json",
+          "sha256": "a44175c5856b061f22ce890e48115a936481d132e6513e70cf0f36d3cce4fe02"
+        },
+        {
+          "run_ref": "run-20261215-01",
+          "file": "native-sanitized/20261215T095654Z-run-20261215-01.json",
+          "sha256": "a9ba1586b7ea98ff3e17b7588ac891eba02dc49f8ef66a0b72b689ed3389d98d"
+        },
+        {
+          "run_ref": "run-20261215-02",
+          "file": "native-sanitized/20261215T101117Z-run-20261215-02.json",
+          "sha256": "cb339ac0eac4461533178ee349a5663f09fba1bab1076bc03b258cd3d27bca79"
+        },
+        {
+          "run_ref": "run-20261215-03",
+          "file": "native-sanitized/20261215T123357Z-run-20261215-03.json",
+          "sha256": "03d784536dc43a4b98061bb00d1524d73e4247eacb68b3ce0d4f13c60171a8a8"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T100742Z-run-c75d7808292c.json",
+          "sha256": "a61326c159eadbee43aa0eae2a64675869e836e57b5ed6b7efff34e8036c3e41"
+        }
+      ]
+    },
+    {
+      "work_order": "WO-001",
+      "summary": "Controller denial-slice implementation and tests",
+      "execution_surface": "nexus-auto",
+      "requested_model": "nexus/auto",
+      "attribution_scope": "session-aggregate",
+      "public_commits": [
+        "d1060ed"
+      ],
+      "private_source_commits": [
+        "732a462"
+      ],
+      "journal_entry_hashes": [
+        {
+          "entry_id": "j_010",
+          "timestamp": "2026-12-15T10:41:38Z",
+          "sha256": "4e5ccaba5928e8a003109c0a99a7e5cd4bdafaa759aed5abb299af348e466a1b"
+        },
+        {
+          "entry_id": "j_011",
+          "timestamp": "2026-12-15T10:47:24Z",
+          "sha256": "6510073d942a94b72cecd5cd59e677506a6d3ec65da2a05a7748635733bf77ea"
+        }
+      ],
+      "native_evidence_run_refs": [
+        "run-20261215-00",
+        "run-20261215-01",
+        "run-20261215-02",
+        "run-20261215-03",
+        "run-c75d7808292c"
+      ],
+      "native_evidence_hashes": [
+        {
+          "run_ref": "run-20261215-00",
+          "file": "native-sanitized/20261215T095627Z-run-20261215-00.json",
+          "sha256": "a44175c5856b061f22ce890e48115a936481d132e6513e70cf0f36d3cce4fe02"
+        },
+        {
+          "run_ref": "run-20261215-01",
+          "file": "native-sanitized/20261215T095654Z-run-20261215-01.json",
+          "sha256": "a9ba1586b7ea98ff3e17b7588ac891eba02dc49f8ef66a0b72b689ed3389d98d"
+        },
+        {
+          "run_ref": "run-20261215-02",
+          "file": "native-sanitized/20261215T101117Z-run-20261215-02.json",
+          "sha256": "cb339ac0eac4461533178ee349a5663f09fba1bab1076bc03b258cd3d27bca79"
+        },
+        {
+          "run_ref": "run-20261215-03",
+          "file": "native-sanitized/20261215T123357Z-run-20261215-03.json",
+          "sha256": "03d784536dc43a4b98061bb00d1524d73e4247eacb68b3ce0d4f13c60171a8a8"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T100742Z-run-c75d7808292c.json",
+          "sha256": "a61326c159eadbee43aa0eae2a64675869e836e57b5ed6b7efff34e8036c3e41"
+        }
+      ]
+    },
+    {
+      "work_order": "WO-002",
+      "summary": "Segmented hash-chained journal implementation",
+      "execution_surface": "nexus-auto",
+      "requested_model": "nexus/auto",
+      "attribution_scope": "session-aggregate",
+      "public_commits": [
+        "d1060ed"
+      ],
+      "private_source_commits": [
+        "a39536c"
+      ],
+      "journal_entry_hashes": [
+        {
+          "entry_id": "j_012",
+          "timestamp": "2026-12-15T10:52:19Z",
+          "sha256": "c68e2cbcd5b65b759a93c5459141105299cad7f629d741aa375e91295a4d19b7"
+        },
+        {
+          "entry_id": "j_013",
+          "timestamp": "2026-12-15T11:43:36Z",
+          "sha256": "93bc2e7324ff584cd11c981d07ee15d07698e7d5cf1e7c81f9bd80dcd0cbda53"
+        }
+      ],
+      "native_evidence_run_refs": [
+        "run-20261215-00",
+        "run-20261215-01",
+        "run-20261215-02",
+        "run-20261215-03",
+        "run-c75d7808292c"
+      ],
+      "native_evidence_hashes": [
+        {
+          "run_ref": "run-20261215-00",
+          "file": "native-sanitized/20261215T095627Z-run-20261215-00.json",
+          "sha256": "a44175c5856b061f22ce890e48115a936481d132e6513e70cf0f36d3cce4fe02"
+        },
+        {
+          "run_ref": "run-20261215-01",
+          "file": "native-sanitized/20261215T095654Z-run-20261215-01.json",
+          "sha256": "a9ba1586b7ea98ff3e17b7588ac891eba02dc49f8ef66a0b72b689ed3389d98d"
+        },
+        {
+          "run_ref": "run-20261215-02",
+          "file": "native-sanitized/20261215T101117Z-run-20261215-02.json",
+          "sha256": "cb339ac0eac4461533178ee349a5663f09fba1bab1076bc03b258cd3d27bca79"
+        },
+        {
+          "run_ref": "run-20261215-03",
+          "file": "native-sanitized/20261215T123357Z-run-20261215-03.json",
+          "sha256": "03d784536dc43a4b98061bb00d1524d73e4247eacb68b3ce0d4f13c60171a8a8"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T100742Z-run-c75d7808292c.json",
+          "sha256": "a61326c159eadbee43aa0eae2a64675869e836e57b5ed6b7efff34e8036c3e41"
+        }
+      ]
+    },
+    {
+      "work_order": "WO-003",
+      "summary": "State store implementation and remediations",
+      "execution_surface": "nexus-auto",
+      "requested_model": "nexus/auto",
+      "attribution_scope": "session-aggregate",
+      "public_commits": [
+        "d1060ed"
+      ],
+      "private_source_commits": [
+        "ac1363d"
+      ],
+      "journal_entry_hashes": [
+        {
+          "entry_id": "j_023",
+          "timestamp": "2026-12-15T13:32:00Z",
+          "sha256": "94fb59ca962cc8d3770512d5382f3aaba91347887c3352042718b06a67cde8d1"
+        },
+        {
+          "entry_id": "j_025",
+          "timestamp": "2026-12-15T21:46:36Z",
+          "sha256": "ad05164e8791b6b11018b9b75afb72fc3e387db9340eddafcbd1f40d7b92b9d6"
+        },
+        {
+          "entry_id": "j_027",
+          "timestamp": "2026-12-15T21:53:14Z",
+          "sha256": "1a76268e5add26a3ad0856dc01bddd5d6595fb273049c0fc92d91d61ba45e28b"
+        },
+        {
+          "entry_id": "j_029",
+          "timestamp": "2026-12-15T21:57:53Z",
+          "sha256": "2ed78133ea4db6b896cdb187185f728357ca7a2455a74db2f3968e36ce2b3ef3"
+        }
+      ],
+      "native_evidence_run_refs": [
+        "run-20261215-00",
+        "run-20261215-01",
+        "run-20261215-02",
+        "run-20261215-03",
+        "run-c75d7808292c"
+      ],
+      "native_evidence_hashes": [
+        {
+          "run_ref": "run-20261215-00",
+          "file": "native-sanitized/20261215T095627Z-run-20261215-00.json",
+          "sha256": "a44175c5856b061f22ce890e48115a936481d132e6513e70cf0f36d3cce4fe02"
+        },
+        {
+          "run_ref": "run-20261215-01",
+          "file": "native-sanitized/20261215T095654Z-run-20261215-01.json",
+          "sha256": "a9ba1586b7ea98ff3e17b7588ac891eba02dc49f8ef66a0b72b689ed3389d98d"
+        },
+        {
+          "run_ref": "run-20261215-02",
+          "file": "native-sanitized/20261215T101117Z-run-20261215-02.json",
+          "sha256": "cb339ac0eac4461533178ee349a5663f09fba1bab1076bc03b258cd3d27bca79"
+        },
+        {
+          "run_ref": "run-20261215-03",
+          "file": "native-sanitized/20261215T123357Z-run-20261215-03.json",
+          "sha256": "03d784536dc43a4b98061bb00d1524d73e4247eacb68b3ce0d4f13c60171a8a8"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T100742Z-run-c75d7808292c.json",
+          "sha256": "a61326c159eadbee43aa0eae2a64675869e836e57b5ed6b7efff34e8036c3e41"
+        }
+      ]
+    },
+    {
+      "work_order": "WO-004",
+      "summary": "Evidence store implementation and review",
+      "execution_surface": "nexus-auto",
+      "requested_model": "nexus/auto",
+      "attribution_scope": "session-aggregate",
+      "public_commits": [
+        "d1060ed"
+      ],
+      "private_source_commits": [
+        "32da3c2"
+      ],
+      "journal_entry_hashes": [
+        {
+          "entry_id": "j_030",
+          "timestamp": "2026-12-15T22:09:53Z",
+          "sha256": "caa389f020d0fdd1e94c1984fe6f31daad8714b38837879997ae3b4baa84ce82"
+        },
+        {
+          "entry_id": "j_031",
+          "timestamp": "2026-12-15T22:59:02Z",
+          "sha256": "a8b2ddc0ae1bdc27f97103abbd23bb0e44f8c43f4559ac6a8c7db2ef6b491292"
+        },
+        {
+          "entry_id": "j_032",
+          "timestamp": "2026-12-15T22:59:20Z",
+          "sha256": "1d6ddeb01ad0f573eb588d88e6cf1b45e38979f672a0d231e9ed5529653dc83a"
+        }
+      ],
+      "native_evidence_run_refs": [
+        "run-20261215-00",
+        "run-20261215-01",
+        "run-20261215-02",
+        "run-20261215-03",
+        "run-c75d7808292c"
+      ],
+      "native_evidence_hashes": [
+        {
+          "run_ref": "run-20261215-00",
+          "file": "native-sanitized/20261215T095627Z-run-20261215-00.json",
+          "sha256": "a44175c5856b061f22ce890e48115a936481d132e6513e70cf0f36d3cce4fe02"
+        },
+        {
+          "run_ref": "run-20261215-01",
+          "file": "native-sanitized/20261215T095654Z-run-20261215-01.json",
+          "sha256": "a9ba1586b7ea98ff3e17b7588ac891eba02dc49f8ef66a0b72b689ed3389d98d"
+        },
+        {
+          "run_ref": "run-20261215-02",
+          "file": "native-sanitized/20261215T101117Z-run-20261215-02.json",
+          "sha256": "cb339ac0eac4461533178ee349a5663f09fba1bab1076bc03b258cd3d27bca79"
+        },
+        {
+          "run_ref": "run-20261215-03",
+          "file": "native-sanitized/20261215T123357Z-run-20261215-03.json",
+          "sha256": "03d784536dc43a4b98061bb00d1524d73e4247eacb68b3ce0d4f13c60171a8a8"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T100742Z-run-c75d7808292c.json",
+          "sha256": "a61326c159eadbee43aa0eae2a64675869e836e57b5ed6b7efff34e8036c3e41"
+        }
+      ]
+    },
+    {
+      "work_order": "WO-005",
+      "summary": "Capability registry implementation and reviews",
+      "execution_surface": "nexus-auto",
+      "requested_model": "nexus/auto",
+      "attribution_scope": "session-aggregate",
+      "public_commits": [
+        "d1060ed"
+      ],
+      "private_source_commits": [
+        "d92973c"
+      ],
+      "journal_entry_hashes": [
+        {
+          "entry_id": "j_050",
+          "timestamp": "2026-12-15T23:50:42Z",
+          "sha256": "d29e7df91c4e61f95bb2981cf520c6fa919d5ed2d01e93a7ed18a0806ae15997"
+        },
+        {
+          "entry_id": "j_051",
+          "timestamp": "2026-12-15T23:53:22Z",
+          "sha256": "26f88e49f10cb95551f2e66e017907df244fd5aa4bec7f69541cee03500e7cab"
+        },
+        {
+          "entry_id": "j_065",
+          "timestamp": "2026-12-16T00:24:37Z",
+          "sha256": "1b9b3aa4cec25d157d475572e83684d9e0a7c914515659f39619fb306772ba66"
+        }
+      ],
+      "native_evidence_run_refs": [
+        "run-20261215-00",
+        "run-20261215-01",
+        "run-20261215-02",
+        "run-20261215-03",
+        "run-c75d7808292c"
+      ],
+      "native_evidence_hashes": [
+        {
+          "run_ref": "run-20261215-00",
+          "file": "native-sanitized/20261215T095627Z-run-20261215-00.json",
+          "sha256": "a44175c5856b061f22ce890e48115a936481d132e6513e70cf0f36d3cce4fe02"
+        },
+        {
+          "run_ref": "run-20261215-01",
+          "file": "native-sanitized/20261215T095654Z-run-20261215-01.json",
+          "sha256": "a9ba1586b7ea98ff3e17b7588ac891eba02dc49f8ef66a0b72b689ed3389d98d"
+        },
+        {
+          "run_ref": "run-20261215-02",
+          "file": "native-sanitized/20261215T101117Z-run-20261215-02.json",
+          "sha256": "cb339ac0eac4461533178ee349a5663f09fba1bab1076bc03b258cd3d27bca79"
+        },
+        {
+          "run_ref": "run-20261215-03",
+          "file": "native-sanitized/20261215T123357Z-run-20261215-03.json",
+          "sha256": "03d784536dc43a4b98061bb00d1524d73e4247eacb68b3ce0d4f13c60171a8a8"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T100742Z-run-c75d7808292c.json",
+          "sha256": "a61326c159eadbee43aa0eae2a64675869e836e57b5ed6b7efff34e8036c3e41"
+        }
+      ]
+    },
+    {
+      "work_order": "WO-006",
+      "summary": "Policy engine implementation and reviews",
+      "execution_surface": "nexus-auto",
+      "requested_model": "nexus/auto",
+      "attribution_scope": "session-aggregate",
+      "public_commits": [
+        "d1060ed"
+      ],
+      "private_source_commits": [
+        "c94f44d"
+      ],
+      "journal_entry_hashes": [
+        {
+          "entry_id": "j_066",
+          "timestamp": "2026-12-16T02:43:53Z",
+          "sha256": "beb498ef3e6b813a1b6364367cbc2e79a9eb931fc8858c97bf0db3d534a3e5b9"
+        },
+        {
+          "entry_id": "j_067",
+          "timestamp": "2026-12-16T02:45:36Z",
+          "sha256": "fe5ac87f4b46673012b1cefefd84872d8f3b2b4681e0f3f74cbb7a8ccfe7c72c"
+        },
+        {
+          "entry_id": "j_075",
+          "timestamp": "2026-12-16T03:05:00Z",
+          "sha256": "2ea6b363aebd38608da836991d866103bcd047a72e3e0ee713b408815d9c66d8"
+        }
+      ],
+      "native_evidence_run_refs": [
+        "run-20261215-00",
+        "run-20261215-01",
+        "run-20261215-02",
+        "run-20261215-03",
+        "run-c75d7808292c"
+      ],
+      "native_evidence_hashes": [
+        {
+          "run_ref": "run-20261215-00",
+          "file": "native-sanitized/20261215T095627Z-run-20261215-00.json",
+          "sha256": "a44175c5856b061f22ce890e48115a936481d132e6513e70cf0f36d3cce4fe02"
+        },
+        {
+          "run_ref": "run-20261215-01",
+          "file": "native-sanitized/20261215T095654Z-run-20261215-01.json",
+          "sha256": "a9ba1586b7ea98ff3e17b7588ac891eba02dc49f8ef66a0b72b689ed3389d98d"
+        },
+        {
+          "run_ref": "run-20261215-02",
+          "file": "native-sanitized/20261215T101117Z-run-20261215-02.json",
+          "sha256": "cb339ac0eac4461533178ee349a5663f09fba1bab1076bc03b258cd3d27bca79"
+        },
+        {
+          "run_ref": "run-20261215-03",
+          "file": "native-sanitized/20261215T123357Z-run-20261215-03.json",
+          "sha256": "03d784536dc43a4b98061bb00d1524d73e4247eacb68b3ce0d4f13c60171a8a8"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T100742Z-run-c75d7808292c.json",
+          "sha256": "a61326c159eadbee43aa0eae2a64675869e836e57b5ed6b7efff34e8036c3e41"
+        }
+      ]
+    },
+    {
+      "work_order": "WO-007",
+      "summary": "Floor enforcement implementation and reviews",
+      "execution_surface": "nexus-auto",
+      "requested_model": "nexus/auto",
+      "attribution_scope": "session-aggregate",
+      "public_commits": [
+        "d1060ed"
+      ],
+      "private_source_commits": [
+        "8f816f5"
+      ],
+      "journal_entry_hashes": [
+        {
+          "entry_id": "j_076",
+          "timestamp": "2026-12-16T03:14:09Z",
+          "sha256": "8cf35753ec6559cc58987b580b9ef8f463331038e982ff4d9853125c64a2df71"
+        },
+        {
+          "entry_id": "j_080",
+          "timestamp": "2026-12-16T03:19:51Z",
+          "sha256": "c9fa8c93ad72dee7020b1ae5509a2b9277a47ed857d8348ca94573782e424399"
+        },
+        {
+          "entry_id": "j_084",
+          "timestamp": "2026-12-16T03:27:11Z",
+          "sha256": "f9f652ee6f0aa654c2bab5aed5cd8a1f1baf1e38eabda93a04a35085ab2b4337"
+        }
+      ],
+      "native_evidence_run_refs": [
+        "run-20261215-00",
+        "run-20261215-01",
+        "run-20261215-02",
+        "run-20261215-03",
+        "run-c75d7808292c"
+      ],
+      "native_evidence_hashes": [
+        {
+          "run_ref": "run-20261215-00",
+          "file": "native-sanitized/20261215T095627Z-run-20261215-00.json",
+          "sha256": "a44175c5856b061f22ce890e48115a936481d132e6513e70cf0f36d3cce4fe02"
+        },
+        {
+          "run_ref": "run-20261215-01",
+          "file": "native-sanitized/20261215T095654Z-run-20261215-01.json",
+          "sha256": "a9ba1586b7ea98ff3e17b7588ac891eba02dc49f8ef66a0b72b689ed3389d98d"
+        },
+        {
+          "run_ref": "run-20261215-02",
+          "file": "native-sanitized/20261215T101117Z-run-20261215-02.json",
+          "sha256": "cb339ac0eac4461533178ee349a5663f09fba1bab1076bc03b258cd3d27bca79"
+        },
+        {
+          "run_ref": "run-20261215-03",
+          "file": "native-sanitized/20261215T123357Z-run-20261215-03.json",
+          "sha256": "03d784536dc43a4b98061bb00d1524d73e4247eacb68b3ce0d4f13c60171a8a8"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T100742Z-run-c75d7808292c.json",
+          "sha256": "a61326c159eadbee43aa0eae2a64675869e836e57b5ed6b7efff34e8036c3e41"
+        }
+      ]
+    },
+    {
+      "work_order": "WO-PREP-001",
+      "summary": "Phase 2 Gate readiness and review-policy hardening",
+      "execution_surface": "nexus-auto",
+      "requested_model": "nexus/auto",
+      "attribution_scope": "session-aggregate",
+      "public_commits": [
+        "d1060ed"
+      ],
+      "private_source_commits": [
+        "9d4bcff"
+      ],
+      "journal_entry_hashes": [
+        {
+          "entry_id": "j_085",
+          "timestamp": "2026-12-16T09:02:42Z",
+          "sha256": "dde7af3f6f785f7ed965902ae2218392a925361fcdb42308fe381c33853f1723"
+        },
+        {
+          "entry_id": "j_087",
+          "timestamp": "2026-12-16T09:08:10Z",
+          "sha256": "1dc1b4d5ca3e2f5406df225332196edf506f65f0aee20b70ab010a8945dc59b8"
+        },
+        {
+          "entry_id": "j_088",
+          "timestamp": "2026-12-16T09:08:43Z",
+          "sha256": "7c7e2b7a50a94c705ebcb02dbad4e6b07aa47daa678b4b911b80d0cd42a9ae94"
+        }
+      ],
+      "native_evidence_run_refs": [
+        "run-20261215-00",
+        "run-20261215-01",
+        "run-20261215-02",
+        "run-20261215-03",
+        "run-c75d7808292c"
+      ],
+      "native_evidence_hashes": [
+        {
+          "run_ref": "run-20261215-00",
+          "file": "native-sanitized/20261215T095627Z-run-20261215-00.json",
+          "sha256": "a44175c5856b061f22ce890e48115a936481d132e6513e70cf0f36d3cce4fe02"
+        },
+        {
+          "run_ref": "run-20261215-01",
+          "file": "native-sanitized/20261215T095654Z-run-20261215-01.json",
+          "sha256": "a9ba1586b7ea98ff3e17b7588ac891eba02dc49f8ef66a0b72b689ed3389d98d"
+        },
+        {
+          "run_ref": "run-20261215-02",
+          "file": "native-sanitized/20261215T101117Z-run-20261215-02.json",
+          "sha256": "cb339ac0eac4461533178ee349a5663f09fba1bab1076bc03b258cd3d27bca79"
+        },
+        {
+          "run_ref": "run-20261215-03",
+          "file": "native-sanitized/20261215T123357Z-run-20261215-03.json",
+          "sha256": "03d784536dc43a4b98061bb00d1524d73e4247eacb68b3ce0d4f13c60171a8a8"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T100742Z-run-c75d7808292c.json",
+          "sha256": "a61326c159eadbee43aa0eae2a64675869e836e57b5ed6b7efff34e8036c3e41"
+        }
+      ]
+    },
+    {
+      "work_order": "WO-PREP-002",
+      "summary": "F-059 and F-071 hardening and review",
+      "execution_surface": "nexus-auto",
+      "requested_model": "nexus/auto",
+      "attribution_scope": "session-aggregate",
+      "public_commits": [
+        "d1060ed"
+      ],
+      "private_source_commits": [
+        "fdea188"
+      ],
+      "journal_entry_hashes": [
+        {
+          "entry_id": "j_089",
+          "timestamp": "2026-12-16T09:14:19Z",
+          "sha256": "6a784cea214bbd32e949775460038b216ed3991b20bfbd64a2e9221f9afc46ba"
+        },
+        {
+          "entry_id": "j_090",
+          "timestamp": "2026-12-16T09:15:56Z",
+          "sha256": "3f29dd675eeafcbe3d3832f36c39edb9e8839db12dde011e3d81e2e8089f8ca5"
+        },
+        {
+          "entry_id": "j_092",
+          "timestamp": "2026-12-16T09:19:41Z",
+          "sha256": "bd211f32785348181fdbe0b3dde1e44b48cdf09baaabcb7cddbe7cead7a59dbc"
+        }
+      ],
+      "native_evidence_run_refs": [
+        "run-20261215-00",
+        "run-20261215-01",
+        "run-20261215-02",
+        "run-20261215-03",
+        "run-c75d7808292c"
+      ],
+      "native_evidence_hashes": [
+        {
+          "run_ref": "run-20261215-00",
+          "file": "native-sanitized/20261215T095627Z-run-20261215-00.json",
+          "sha256": "a44175c5856b061f22ce890e48115a936481d132e6513e70cf0f36d3cce4fe02"
+        },
+        {
+          "run_ref": "run-20261215-01",
+          "file": "native-sanitized/20261215T095654Z-run-20261215-01.json",
+          "sha256": "a9ba1586b7ea98ff3e17b7588ac891eba02dc49f8ef66a0b72b689ed3389d98d"
+        },
+        {
+          "run_ref": "run-20261215-02",
+          "file": "native-sanitized/20261215T101117Z-run-20261215-02.json",
+          "sha256": "cb339ac0eac4461533178ee349a5663f09fba1bab1076bc03b258cd3d27bca79"
+        },
+        {
+          "run_ref": "run-20261215-03",
+          "file": "native-sanitized/20261215T123357Z-run-20261215-03.json",
+          "sha256": "03d784536dc43a4b98061bb00d1524d73e4247eacb68b3ce0d4f13c60171a8a8"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T100742Z-run-c75d7808292c.json",
+          "sha256": "a61326c159eadbee43aa0eae2a64675869e836e57b5ed6b7efff34e8036c3e41"
+        }
+      ]
+    },
+    {
+      "work_order": "WO-COMPLIANCE-001",
+      "summary": "Private archive cutover, sanitized public repository, guardrails, attribution ledger, evidence bundle",
+      "execution_surface": "nexus-auto",
+      "requested_model": "nexus/auto",
+      "attribution_scope": "session-aggregate",
+      "public_commits": [
+        "d1060ed",
+        "54f2a61",
+        "3d58f2c",
+        "3c0a536"
+      ],
+      "private_source_commits": [
+        "505d7d4",
+        "9d8b40c"
+      ],
+      "journal_entry_hashes": [
+        {
+          "entry_id": "j_095",
+          "timestamp": "2026-12-16T09:50:00Z",
+          "sha256": "f05734d894a7496d259eac1b800f5f1e53c0d5cb38f35721c96c8cf26d17916f"
+        },
+        {
+          "entry_id": "j_096",
+          "timestamp": "2026-12-16T09:53:00Z",
+          "sha256": "a699398aafcd4f3b92a247e5d99bb346456cdd3824ccb8ce9cfc1f2655c9f2de"
+        }
+      ],
+      "native_evidence_run_refs": [
+        "run-20261215-00",
+        "run-20261215-01",
+        "run-20261215-02",
+        "run-20261215-03",
+        "run-c75d7808292c"
+      ],
+      "native_evidence_hashes": [
+        {
+          "run_ref": "run-20261215-00",
+          "file": "native-sanitized/20261215T095627Z-run-20261215-00.json",
+          "sha256": "a44175c5856b061f22ce890e48115a936481d132e6513e70cf0f36d3cce4fe02"
+        },
+        {
+          "run_ref": "run-20261215-01",
+          "file": "native-sanitized/20261215T095654Z-run-20261215-01.json",
+          "sha256": "a9ba1586b7ea98ff3e17b7588ac891eba02dc49f8ef66a0b72b689ed3389d98d"
+        },
+        {
+          "run_ref": "run-20261215-02",
+          "file": "native-sanitized/20261215T101117Z-run-20261215-02.json",
+          "sha256": "cb339ac0eac4461533178ee349a5663f09fba1bab1076bc03b258cd3d27bca79"
+        },
+        {
+          "run_ref": "run-20261215-03",
+          "file": "native-sanitized/20261215T123357Z-run-20261215-03.json",
+          "sha256": "03d784536dc43a4b98061bb00d1524d73e4247eacb68b3ce0d4f13c60171a8a8"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T100742Z-run-c75d7808292c.json",
+          "sha256": "a61326c159eadbee43aa0eae2a64675869e836e57b5ed6b7efff34e8036c3e41"
+        }
+      ]
+    },
+    {
+      "work_order": "WO-008",
+      "summary": "Gate work order drafted and approved; implementation pending",
+      "execution_surface": "pending",
+      "requested_model": "nexus/auto (planned)",
+      "attribution_scope": "not-yet-observed",
+      "public_commits": [],
+      "private_source_commits": [],
+      "journal_entry_hashes": [
+        {
+          "entry_id": "j_093",
+          "timestamp": "2026-12-16T09:20:19Z",
+          "sha256": "986079ee9413b663ee573c21f9096f336b16f8cf3adfa74fec060e383b569f76"
+        },
+        {
+          "entry_id": "j_094",
+          "timestamp": "2026-12-16T09:20:29Z",
+          "sha256": "b5f98d30cacd971bb07e9562ba4dd4a1a192218daca7eeb31ddb70767dc6c9e0"
+        }
+      ],
+      "native_evidence_run_refs": [],
+      "native_evidence_hashes": []
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "screenshots/nexus-home-usage.png",
+      "sha256": "6d7649e167fa97d246bff8d3079f431913ae2866bcfb4465c64f0ffb76007abe",
+      "captured_at_utc": "2026-12-16T10:06:17Z",
+      "observed": "HOME panel: This Pass 82% used, Pass limit ends Dec 23; current session 39%, resets 7:59 AM; cache hit rate 95%"
+    },
+    {
+      "file": "screenshots/nexus-savings-vs-claude-opus-5.5.png",
+      "sha256": "81aa480ed6fdfa6938fb21c6a25e850996bbcb1c42454bb536bd9adc00fe3fa8",
+      "captured_at_utc": "2026-12-16T10:05:30Z",
+      "observed": "Savings vs Claude Opus 5.5: total saved $287; cache hit 95%; spend $30 vs est. $317; this billing period UTC"
+    },
+    {
+      "file": "screenshots/nexus-savings-vs-gpt6-sol.png",
+      "sha256": "476b1df68763d435dc191d0e0b82082131a780b4655af40c61c5ed55ba970aa7",
+      "captured_at_utc": "2026-12-16T10:04:56Z",
+      "observed": "Savings vs GPT-6 Sol: total saved $197; cache hit 95%; spend $30 vs est. $227; this billing period UTC"
+    }
+  ],
+  "native_usage_sanitized": [
+    {
+      "run_ref": "run-20261215-00",
+      "captured_at_utc": "2026-12-15T09:56:27Z",
+      "file": "native-sanitized/20261215T095627Z-run-20261215-00.json",
+      "sha256": "a44175c5856b061f22ce890e48115a936481d132e6513e70cf0f36d3cce4fe02",
+      "requests": 108,
+      "current_turn_model": "nexus/auto"
+    },
+    {
+      "run_ref": "run-20261215-01",
+      "captured_at_utc": "2026-12-15T09:56:54Z",
+      "file": "native-sanitized/20261215T095654Z-run-20261215-01.json",
+      "sha256": "a9ba1586b7ea98ff3e17b7588ac891eba02dc49f8ef66a0b72b689ed3389d98d",
+      "requests": 113,
+      "current_turn_model": "nexus/auto"
+    },
+    {
+      "run_ref": "run-20261215-02",
+      "captured_at_utc": "2026-12-15T10:11:17Z",
+      "file": "native-sanitized/20261215T101117Z-run-20261215-02.json",
+      "sha256": "cb339ac0eac4461533178ee349a5663f09fba1bab1076bc03b258cd3d27bca79",
+      "requests": 129,
+      "current_turn_model": "nexus/auto"
+    },
+    {
+      "run_ref": "run-20261215-03",
+      "captured_at_utc": "2026-12-15T12:33:57Z",
+      "file": "native-sanitized/20261215T123357Z-run-20261215-03.json",
+      "sha256": "03d784536dc43a4b98061bb00d1524d73e4247eacb68b3ce0d4f13c60171a8a8",
+      "requests": 308,
+      "current_turn_model": "nexus/auto"
+    },
+    {
+      "run_ref": "run-c75d7808292c",
+      "captured_at_utc": "2026-12-16T10:07:42Z",
+      "file": "native-sanitized/20261216T100742Z-run-c75d7808292c.json",
+      "sha256": "a61326c159eadbee43aa0eae2a64675869e836e57b5ed6b7efff34e8036c3e41",
+      "requests": 1012,
+      "current_turn_model": "nexus/auto"
+    }
+  ],
+  "external_reviews": [
+    {
+      "review_id": "20261215T121609Z-9e0a704",
+      "commit": "9e0a704cc9c8d7305e2292588b4691a397c11d41",
+      "work_order": "docs/build-controller/WO-REVIEW-001-review-protocol.md",
+      "reviewer_model": "Sol medium or selected Nexus reviewer",
+      "verdict": "FAIL",
+      "record_sha256": "2b17514bb2e75bb25dc32d5a0a2bfbfb549236d8aaa069a8235eb209fbf1396e"
+    },
+    {
+      "review_id": "20261215T123454Z-a5db8bf",
+      "commit": "a5db8bf78375102b029e89f55fd842731a4bcd1d",
+      "work_order": "docs/build-controller/WO-REVIEW-001-review-protocol.md",
+      "reviewer_model": "Sol medium",
+      "verdict": "PASS",
+      "record_sha256": "b1334234fb821d3d3f253684cb87c65300f0f0cc844b89a18c2481d2053935ac"
+    },
+    {
+      "review_id": "20261215T133229Z-ac1363d",
+      "commit": "ac1363de99d2f1c5c0b5738f15a651f583fbfff9",
+      "work_order": "docs/build-controller/WO-003-state-store.md",
+      "reviewer_model": "Sol medium",
+      "verdict": "FAIL",
+      "record_sha256": "6ee83258f62c63b711fc0c834c12f0609ed7355fbaee0d0079ac2abbcefd9dae"
+    },
+    {
+      "review_id": "20261215T214709Z-94014f5",
+      "commit": "94014f53a9461373a5293d90de5a7b9044e68ab5",
+      "work_order": "docs/build-controller/WO-003-state-store.md",
+      "reviewer_model": "Sol medium",
+      "verdict": "FAIL",
+      "record_sha256": "f4d17037ee47acc91c67d67cf42f352ab1da23b3d97dd81cf85ceafd5995aaba"
+    },
+    {
+      "review_id": "20261215T215346Z-f236356",
+      "commit": "f23635628a916e88029e14acbceeed8be1731db8",
+      "work_order": "docs/build-controller/WO-003-state-store.md",
+      "reviewer_model": "Sol medium",
+      "verdict": "PASS",
+      "record_sha256": "dbb447ce7db02ec5f41cdbc865ebdd419ec19568f7a9c3eadbebb41496eb2317"
+    },
+    {
+      "review_id": "20261215T225637Z-32da3c2",
+      "commit": "32da3c26939413865780336bec012d54dd49b270",
+      "work_order": "docs/build-controller/WO-004-evidence-store.md",
+      "reviewer_model": "nexus/auto",
+      "verdict": "PASS",
+      "record_sha256": "7e484ab749fd2e2dad2e44223e63c6de85e9a3cbbf7c27ea175857c82bc3a309"
+    },
+    {
+      "review_id": "20261215T231855Z-8a86cdf",
+      "commit": "8a86cdf18452a137f5a50a8a441d79f09944a48a",
+      "work_order": "docs/build-controller/WO-REVIEW-002-finding-disposition.md",
+      "reviewer_model": "nexus/auto",
+      "verdict": "FAIL",
+      "record_sha256": "077b96162176c45189549299a90f59d90f34bfa6936604133d71467d70db318a"
+    },
+    {
+      "review_id": "20261215T232329Z-2ee5e52",
+      "commit": "2ee5e521bfa1143d49d481ff8fc5b7b81f6cb3eb",
+      "work_order": "docs/build-controller/WO-REVIEW-002-finding-disposition.md",
+      "reviewer_model": "nexus/auto",
+      "verdict": "FAIL",
+      "record_sha256": "b6602e2647bb30d773f4ddccbf609d75b66830be994492c8b6d5fcff8a48fbd6"
+    },
+    {
+      "review_id": "20261215T232751Z-0ba7508",
+      "commit": "0ba750815609238395886f20f85ef2a3b83c5fec",
+      "work_order": "docs/build-controller/WO-REVIEW-002-finding-disposition.md",
+      "reviewer_model": "nexus/auto",
+      "verdict": "PASS",
+      "record_sha256": "72c1e2fce335ac5a7a67ed9d4cd8070dba47da5a603370fa9111ad3767ae16f6"
+    },
+    {
+      "review_id": "20261215T233439Z-95e15d4",
+      "commit": "95e15d463441d6fdbe3ff819db1529566a94926b",
+      "work_order": "docs/build-controller/WO-AUDIT-001-phase-1-milestone.md",
+      "reviewer_model": "gpt-6.1-sol medium",
+      "verdict": "FAIL",
+      "record_sha256": "e47cb15c2fab492415a4f6afd7007a937852c3bf8861496fbde724344ced4682"
+    },
+    {
+      "review_id": "20261215T234046Z-7fdb611",
+      "commit": "7fdb61193578e2f0d7802156b3d9f3766bb9be83",
+      "work_order": "docs/build-controller/WO-AUDIT-001-R1-phase-1-remediation.md",
+      "reviewer_model": "gpt-6.1-sol medium",
+      "verdict": "PASS",
+      "record_sha256": "eea0f5417c3939abc56476ddd422b69ae17e140774f1d0b9f5d87908de66ef59"
+    },
+    {
+      "review_id": "20261215T234731Z-6f4268c",
+      "commit": "6f4268c9c8fbfe14aa87cd9017fe723ca1f60a87",
+      "work_order": "docs/build-controller/WO-REVIEW-003-close-before-phase-2-findings.md",
+      "reviewer_model": "nexus/auto",
+      "verdict": "PASS",
+      "record_sha256": "b3b71dc9fa769565d92b2e394bc117143034560042b161e3566113144d13f51d"
+    },
+    {
+      "review_id": "20261215T235328Z-d92973c",
+      "commit": "d92973c9a855c6ecf7ce4f6bd389f506639416c8",
+      "work_order": "docs/build-controller/WO-005-capability-registry.md",
+      "reviewer_model": "nexus/auto",
+      "verdict": "FAIL",
+      "record_sha256": "0c76ad2000c4281116144099154bcfe6933a13a5b400fa7ec73d39c23fe47fdf"
+    },
+    {
+      "review_id": "20261215T235743Z-e510d2b",
+      "commit": "e510d2b14cc76e51939fbf288c84ab433b16da01",
+      "work_order": "docs/build-controller/WO-005-capability-registry.md",
+      "reviewer_model": "nexus/auto",
+      "verdict": "FAIL",
+      "record_sha256": "24c45d3a7e8c3bece682f84289c96b7e01bcaef8d9149a2a44578ed5f88bd0ca"
+    },
+    {
+      "review_id": "20261216T000053Z-ca20ebf",
+      "commit": "ca20ebf1c0a0e9bbed50fdc0c2e52ca4e2852d53",
+      "work_order": "docs/build-controller/WO-005-capability-registry.md",
+      "reviewer_model": "nexus/auto",
+      "verdict": "FAIL",
+      "record_sha256": "575406571e8e069f8a068f6d90a88227cb3317d3e32ba4fcd67b3bceb376ffec"
+    },
+    {
+      "review_id": "20261216T001154Z-1358f71",
+      "commit": "1358f71008c848ff962ae16946eda309dfc4ad72",
+      "work_order": "docs/build-controller/WO-005-capability-registry.md",
+      "reviewer_model": "nexus/auto",
+      "verdict": "FAIL",
+      "record_sha256": "e9aaab2acd52be7cafd874105a6dd50cbcd5f441c48ec7f80e8a20197c28676a"
+    },
+    {
+      "review_id": "20261216T001507Z-1080b43",
+      "commit": "1080b435f67a1ad7c76408f5ee754d01a073d883",
+      "work_order": "docs/build-controller/WO-005-capability-registry.md",
+      "reviewer_model": "nexus/auto",
+      "verdict": "FAIL",
+      "record_sha256": "3dd3bb3ab1857c24b201638c5fe0aed5181f9091e30f99e59b414a6c55b44211"
+    },
+    {
+      "review_id": "20261216T001918Z-92c3194",
+      "commit": "92c31944ecae7ac9980b6d2c192b9116b377b482",
+      "work_order": "docs/build-controller/WO-005-capability-registry.md",
+      "reviewer_model": "nexus/auto",
+      "verdict": "PASS",
+      "record_sha256": "217325807c1e0f49c35fe30140c4faa2eb39a49879421efac0bbbca5cec866fa"
+    },
+    {
+      "review_id": "20261216T024546Z-c94f44d",
+      "commit": "c94f44d5d229179994bf9eb4d1e7c5d80b0863f6",
+      "work_order": "docs/build-controller/WO-006-policy-engine.md",
+      "reviewer_model": "nexus/auto",
+      "verdict": "FAIL",
+      "record_sha256": "662fe18715f5a6cf6ae0d3e74a0e9b2aea63e404afced22257fb38f91048f276"
+    },
+    {
+      "review_id": "20261216T025107Z-56bfe97",
+      "commit": "56bfe9740f9a3b04d7603adf04545fdb8a7a8f88",
+      "work_order": "docs/build-controller/WO-006-policy-engine.md",
+      "reviewer_model": "nexus/auto",
+      "verdict": "FAIL",
+      "record_sha256": "7e3e87fbea186da1bc9203e1784652d594fb13decb1786167d6a146066457c7e"
+    },
+    {
+      "review_id": "20261216T025523Z-0d5802c",
+      "commit": "0d5802c7cdb16ddf1aef32065de002844b03264f",
+      "work_order": "docs/build-controller/WO-006-policy-engine.md",
+      "reviewer_model": "nexus/auto",
+      "verdict": "FAIL",
+      "record_sha256": "ec9b60c31331ee26412eedf428fcb7487adf7d2c76a780a76d6399aa00e535d0"
+    },
+    {
+      "review_id": "20261216T030204Z-35ddbd2",
+      "commit": "35ddbd27611065db0710d98f59ee953fcde135b3",
+      "work_order": "docs/build-controller/WO-006-policy-engine.md",
+      "reviewer_model": "nexus/auto",
+      "verdict": "PASS",
+      "record_sha256": "71245fa413a8b968ec654257d0e6e9868c51b3326939bbceeeb676db22af6350"
+    },
+    {
+      "review_id": "20261216T031605Z-0db3102",
+      "commit": "0db3102fd760ef13145dca69567e683bf6639a5d",
+      "work_order": "docs/build-controller/WO-CI-001-fix-shallow-clone-tests.md",
+      "reviewer_model": "nexus/auto",
+      "verdict": "PASS",
+      "record_sha256": "21164dee16c75e7f50d37302b74f12087aa220957e6d99c56b596a8ce3a1cc71"
+    },
+    {
+      "review_id": "20261216T031958Z-8f816f5",
+      "commit": "8f816f5f1724b374a7d2e82ac8ad44e1b86dd611",
+      "work_order": "docs/build-controller/WO-007-floor-enforcement.md",
+      "reviewer_model": "nexus/auto",
+      "verdict": "FAIL",
+      "record_sha256": "8894d111277155d2b79406ae4538d840b15c9ec32af9aac8791ca6820dd09f8f"
+    },
+    {
+      "review_id": "20261216T032410Z-7a824e3",
+      "commit": "7a824e3fe664796a1b4a3aa47ae4b4a98234e1ae",
+      "work_order": "docs/build-controller/WO-007-floor-enforcement.md",
+      "reviewer_model": "nexus/auto",
+      "verdict": "PASS",
+      "record_sha256": "24b102a0312390e826ed9a2c916813e7376bf55a9e8bb3a9c00a8d00a2b0966c"
+    },
+    {
+      "review_id": "20261216T090314Z-9d4bcff",
+      "commit": "9d4bcff18aff49e780a86085540777bcb33d79bb",
+      "work_order": "docs/build-controller/WO-PREP-001-phase-2-gate-readiness.md",
+      "reviewer_model": "nexus/auto",
+      "verdict": "PASS",
+      "record_sha256": "0a186a291ce45c5f6a37ea420bc88af5c9ce3903bd222241ba7f43a492d93e53"
+    },
+    {
+      "review_id": "20261216T091625Z-fdea188",
+      "commit": "fdea1882edeb6a437de4a9bb9db45e52689a8e78",
+      "work_order": "docs/build-controller/WO-PREP-002-f059-f071-hardening.md",
+      "reviewer_model": "nexus/auto",
+      "verdict": "PASS",
+      "record_sha256": "69984dbcdb29606e5920d8b5dc20dd1f8f2367c49a902cfa256dac9747bbf7a2"
+    }
+  ],
+  "journal": {
+    "entry_count": 96,
+    "head_sha256": "a699398aafcd4f3b92a247e5d99bb346456cdd3824ccb8ce9cfc1f2655c9f2de"
+  }
+}
