@@ -2,7 +2,7 @@
 
 **Phase:** 2 — Policy and gate
 **Last completed:** WO-007 Floor Enforcement (2.3) complete — independent review PASS; P1-P10/A1-A7 verified
-**Next:** Implement approved WO-008 Gate (`docs/build-controller/WO-008-gate.md`); then independent GPT Phase 2 milestone audit before Phase 3
+**Next:** Implement the approved WO-008 Gate work order (private build-controller record); contract: `docs/validation-contracts/07-gate.md`; then independent GPT Phase 2 milestone audit before Phase 3
 **Blocked by:** nothing — WO-008 Gate work order approved by CEO on 2026-12-16
 **Review protocol:** GPT reviewers via Codex for all new reviews (external to Nexus Auto, separately attributed); Nexus Auto remains primary implementation surface
 **Public repository:** sanitized mirror. Detailed review records, raw findings, and raw evidence remain in the private audit archive.

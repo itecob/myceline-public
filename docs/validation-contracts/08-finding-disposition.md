@@ -107,7 +107,7 @@ This is the product form of the build-time rule adopted in WO-REVIEW-002: findin
 
 ## Out of scope
 
-- The build-time review workflow itself (governed by `docs/build-controller/BUILD-CONTRACT.md` and `docs/reviews/REVIEW-PROTOCOL.md`)
+- The build-time review workflow itself (governed by the private build-controller contract and review protocol)
 - Evaluator quality scoring (7.4)
 - Recovery of orphan write-ahead records (8.3 / M7)
 - UI presentation of findings

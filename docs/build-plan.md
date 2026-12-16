@@ -310,7 +310,7 @@ These rules apply to both the generated code (work items) and the framework's ow
 
 ## 7. Build order
 
-**Delivery-order interpretation:** Architecture phases define component dependency order for the full runtime; hackathon M0–M7 milestones define vertical-slice integration order using interfaces or controlled substitutes. See `docs/build-controller/DELIVERY-ORDER.md` for the approved reconciliation.
+**Delivery-order interpretation:** Architecture phases define component dependency order for the full runtime; hackathon M0–M7 milestones define vertical-slice integration order using interfaces or controlled substitutes.
 
 Dependencies flow downward. Each phase must pass its validation contract before the next begins.
 
