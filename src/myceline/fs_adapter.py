@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+import stat
 from pathlib import Path
 from typing import Any
 
@@ -10,6 +12,14 @@ from .types import Proposal
 
 class FilesystemAdapterError(RuntimeError):
     """Raised when a filesystem adapter request is outside the controlled workspace."""
+
+    invariant_id = "symlink_escape"
+
+
+class FilesystemHardLinkError(FilesystemAdapterError):
+    """Raised when a controlled-workspace path aliases an inode through a hard link."""
+
+    invariant_id = "hard_link_rejected"
 
 
 class FilesystemAdapter:
@@ -32,6 +42,17 @@ class FilesystemAdapter:
             raise FilesystemAdapterError("resource must not contain traversal components")
         return parts
 
+    @staticmethod
+    def _reject_hardlink(path: Path) -> None:
+        try:
+            info = path.lstat()
+        except FileNotFoundError:
+            return
+        except OSError as error:
+            raise FilesystemAdapterError("filesystem metadata unavailable") from error
+        if stat.S_ISREG(info.st_mode) and info.st_nlink > 1:
+            raise FilesystemHardLinkError("hard-linked files are not allowed in the controlled workspace")
+
     def canonical_resource(self, resource: str) -> str:
         parts = self._relative_parts(resource)
         lexical = self._root.joinpath(*parts)
@@ -41,6 +62,7 @@ class FilesystemAdapter:
             raise FilesystemAdapterError("symlink resolution failed") from error
         if resolved == self._root or self._root not in resolved.parents:
             raise FilesystemAdapterError("resource escapes the controlled workspace")
+        self._reject_hardlink(resolved)
         return self.PREFIX + resolved.relative_to(self._root).as_posix()
 
     def _resolve(self, resource: str) -> Path:
@@ -53,6 +75,7 @@ class FilesystemAdapter:
         candidate = current.resolve()
         if candidate == self._root or self._root not in candidate.parents:
             raise FilesystemAdapterError("resource escapes the controlled workspace")
+        self._reject_hardlink(candidate)
         return candidate
 
     def read(self, resource: str) -> str:
@@ -63,7 +86,25 @@ class FilesystemAdapter:
             raise FilesystemAdapterError("content must be a string")
         target = self._resolve(resource)
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(content, encoding="utf-8")
+        data = content.encode("utf-8")
+        flags = os.O_WRONLY | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0)
+        try:
+            fd = os.open(target, flags, 0o666)
+        except OSError as error:
+            raise FilesystemAdapterError("write target is not a safe regular file") from error
+        try:
+            info = os.fstat(fd)
+            if not stat.S_ISREG(info.st_mode):
+                raise FilesystemAdapterError("write target must be a regular file")
+            if info.st_nlink > 1:
+                raise FilesystemHardLinkError("hard-linked files are not allowed in the controlled workspace")
+            os.ftruncate(fd, 0)
+            with os.fdopen(fd, "wb") as handle:
+                fd = -1
+                handle.write(data)
+        finally:
+            if fd >= 0:
+                os.close(fd)
         return str(target.relative_to(self._root))
 
     def delete(self, resource: str) -> str:

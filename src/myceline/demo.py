@@ -85,12 +85,13 @@ class DemoRunner:
         except FilesystemAdapterError as error:
             payload = json.dumps(dict(spec), sort_keys=True, separators=(",", ":"), ensure_ascii=True, default=str) + "\n"
             envelope_hash = hashlib.sha256(payload.encode("utf-8")).hexdigest()
-            reason = f"DEMO stage=BLOCKED symlink_escape request_id={request_id or proposal.proposal_id} reason={error}"
+            invariant_id = getattr(error, "invariant_id", "symlink_escape")
+            reason = f"DEMO stage=BLOCKED {invariant_id} request_id={request_id or proposal.proposal_id} reason={error}"
             self._journal.append({
                 "proposal_id": request_id or proposal.proposal_id, "run_id": proposal.run_id,
                 "verdict": "DENY", "reason": reason, "envelope_hash": envelope_hash,
             })
-            outcome = GateOutcome("BLOCKED", str(error), "symlink_escape", envelope_hash, None, None)
+            outcome = GateOutcome("BLOCKED", str(error), invariant_id, envelope_hash, None, None)
             return outcome, {
                 "proposal_id": proposal.proposal_id, "capability": proposal.capability,
                 "resource": proposal.resource, "status": outcome.status,

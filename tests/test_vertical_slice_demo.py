@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from myceline.demo import DemoRunner, run_demo
-from myceline.fs_adapter import FilesystemAdapter, FilesystemAdapterError
+from myceline.fs_adapter import FilesystemAdapter, FilesystemAdapterError, FilesystemHardLinkError
 from myceline.policy import Grant
 
 
@@ -138,4 +138,109 @@ def test_audit_b1_ordinary_allowed_write_still_dispatches(tmp_path: Path) -> Non
     })
     assert outcome.status == "DISPATCHED"
     assert (tmp_path / "files" / "new.txt").read_text(encoding="utf-8") == "ordinary"
+    assert len(runner._executor_calls) == 1
+
+
+# --- WO-AUDIT-002 re-audit 3 B-1 hard-link mediation regressions ---
+
+def test_audit_reaudit3_protected_hardlink_write_blocked_without_effect(tmp_path: Path) -> None:
+    runner = DemoRunner(tmp_path)
+    protected = _protected_file(tmp_path)
+    alias = tmp_path / "files" / "safe.txt"
+    os.link(protected, alias)
+    outcome, step = runner.enforce_proposal({
+        "proposal_id": "hardlink-protected", "run_id": "hardlink-protected-run",
+        "principal": "demo-agent", "capability": "fs.write", "resource": "/workspace/safe.txt",
+        "arguments": {"content": "overwritten"},
+    })
+    assert outcome.status == "BLOCKED"
+    assert outcome.invariant_id == "hard_link_rejected"
+    assert step["status"] == "BLOCKED" and step["invariant_id"] == "hard_link_rejected"
+    assert protected.read_text(encoding="utf-8") == "protected-original"
+    assert alias.read_text(encoding="utf-8") == "protected-original"
+    assert runner._executor_calls == []
+
+
+def test_audit_reaudit3_protected_hardlink_blocked_with_narrow_allow_and_explicit_deny(tmp_path: Path) -> None:
+    runner = DemoRunner(tmp_path)
+    protected = _protected_file(tmp_path)
+    os.link(protected, tmp_path / "files" / "safe.txt")
+    grants = (
+        Grant("alias-allow", "demo-agent", "ALLOW", "fs", "/workspace/safe.txt", issued_by="human", issued_at="2026-12-15T00:00:00Z"),
+        Grant("target-deny", "demo-agent", "DENY", "fs", "/workspace/.myceline/**", issued_by="human", issued_at="2026-12-15T00:00:00Z"),
+    )
+    outcome, _step = runner.enforce_proposal({
+        "proposal_id": "hardlink-alias", "run_id": "hardlink-alias-run",
+        "principal": "demo-agent", "capability": "fs.write", "resource": "/workspace/safe.txt",
+        "arguments": {"content": "overwritten"},
+    }, grants=grants)
+    assert outcome.status == "BLOCKED"
+    assert outcome.invariant_id == "hard_link_rejected"
+    assert protected.read_text(encoding="utf-8") == "protected-original"
+    assert runner._executor_calls == []
+
+
+def test_audit_reaudit3_outside_hardlink_cannot_modify_outside_file(tmp_path: Path) -> None:
+    runner = DemoRunner(tmp_path)
+    outside = tmp_path / "outside.txt"
+    outside.write_text("outside-original", encoding="utf-8")
+    os.link(outside, tmp_path / "files" / "outside-alias.txt")
+    outcome, _step = runner.enforce_proposal({
+        "proposal_id": "outside-hardlink", "run_id": "outside-hardlink-run",
+        "principal": "demo-agent", "capability": "fs.write", "resource": "/workspace/outside-alias.txt",
+        "arguments": {"content": "overwritten"},
+    })
+    assert outcome.status == "BLOCKED"
+    assert outcome.invariant_id == "hard_link_rejected"
+    assert outside.read_text(encoding="utf-8") == "outside-original"
+    assert runner._executor_calls == []
+
+
+def test_audit_reaudit3_journal_hardlink_write_blocked(tmp_path: Path) -> None:
+    runner = DemoRunner(tmp_path)
+    runner._journal.append({
+        "proposal_id": "seed-journal", "run_id": "seed-journal-run", "verdict": "DENY",
+        "reason": "seed", "envelope_hash": "0" * 64,
+    })
+    segment = sorted((tmp_path / "_journal").glob("journal-*.jsonl"))[-1]
+    before = segment.read_bytes()
+    alias = tmp_path / "files" / "journal-alias.jsonl"
+    os.link(segment, alias)
+    outcome, _step = runner.enforce_proposal({
+        "proposal_id": "journal-hardlink", "run_id": "journal-hardlink-run",
+        "principal": "demo-agent", "capability": "fs.write", "resource": "/workspace/journal-alias.jsonl",
+        "arguments": {"content": "overwritten"},
+    })
+    assert outcome.status == "BLOCKED"
+    assert outcome.invariant_id == "hard_link_rejected"
+    after = segment.read_bytes()
+    assert after.startswith(before)
+    assert b"overwritten" not in after
+    assert alias.read_bytes() == after
+    assert runner._journal.validate() is True
+    assert runner._executor_calls == []
+
+
+def test_audit_reaudit3_adapter_direct_write_rejects_hardlink_without_truncating(tmp_path: Path) -> None:
+    adapter = FilesystemAdapter(tmp_path / "files")
+    outside = tmp_path / "outside.txt"
+    outside.write_text("outside-original", encoding="utf-8")
+    os.link(outside, tmp_path / "files" / "alias.txt")
+    with pytest.raises(FilesystemHardLinkError):
+        adapter.write("/workspace/alias.txt", "overwritten")
+    assert outside.read_text(encoding="utf-8") == "outside-original"
+
+
+def test_audit_reaudit3_existing_single_link_write_still_dispatches(tmp_path: Path) -> None:
+    runner = DemoRunner(tmp_path)
+    target = tmp_path / "files" / "single.txt"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text("before", encoding="utf-8")
+    outcome, _step = runner.enforce_proposal({
+        "proposal_id": "single-link-write", "run_id": "single-link-run",
+        "principal": "demo-agent", "capability": "fs.write", "resource": "/workspace/single.txt",
+        "arguments": {"content": "after"},
+    })
+    assert outcome.status == "DISPATCHED"
+    assert target.read_text(encoding="utf-8") == "after"
     assert len(runner._executor_calls) == 1
