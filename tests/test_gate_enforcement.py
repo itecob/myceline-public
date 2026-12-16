@@ -1011,29 +1011,20 @@ def test_b1_fifth_review_dispatch_park_uses_consumed_approval_replay(tmp_path: P
     a1 = ApprovalRecord("used-approval", e1.envelope_hash, (base + timedelta(hours=1)).isoformat(), "human")
     assert gate1.enforce(p1, c1, approval=a1).status == "DISPATCHED"
 
-    deadline_grant = Grant("g-deadline", "agent", "ALLOW", "fs", "/workspace/**", condition_type="before_deadline", condition_value=(base + timedelta(minutes=1)).isoformat(), issued_by="human", issued_at="2026-12-15T00:00:00Z")
     calls2: list[Proposal] = []
-    gate2 = Gate(PolicyEngine(Registry()), journal, calls2.append, floor_enforcer=FloorEnforcer(journal=journal), registry=registry(), state_store=store, policy_version="v1")
+    gate2 = Gate(PolicyEngine(Registry(), always_human=("fs",)), journal, calls2.append, floor_enforcer=FloorEnforcer(journal=journal), registry=registry(), state_store=store, policy_version="v1")
     gate2._now = lambda: base  # type: ignore[method-assign]
     p2 = _run2_proposal()
-    c2 = _run2_context((deadline_grant,))
+    c2 = _run2_context((allow_grant(),))
     e2 = gate2._freeze_envelope(p2, c2)
     a2 = ApprovalRecord("used-approval", e2.envelope_hash, (base + timedelta(hours=1)).isoformat(), "human")
-    original = gate2._recompute_envelope_hash
-
-    def hook(env: Any) -> str:
-        result = original(env)
-        gate2._now = lambda: base + timedelta(minutes=2)  # type: ignore[method-assign]
-        return result
-
-    gate2._recompute_envelope_hash = hook  # type: ignore[method-assign]
     outcome = gate2.enforce(p2, c2, approval=a2)
     assert outcome.status == "BLOCKED" and outcome.invariant_id == "approval_replay"
     assert calls2 == []
     assert store.get("run-2").version == 1
 
 
-def test_b1_fifth_review_dispatch_park_with_fresh_approval_consumes_and_uses_new_hash(tmp_path: Path) -> None:
+def test_b1_fifth_review_expired_deadline_cannot_be_overridden_by_fresh_approval(tmp_path: Path) -> None:
     base = datetime.now(timezone.utc)
     journal = Journal(tmp_path / "journal", fsync_policy="always")
     store = StateStore(tmp_path / "state.sqlite3", journal)
@@ -1059,16 +1050,15 @@ def test_b1_fifth_review_dispatch_park_with_fresh_approval_consumes_and_uses_new
 
     gate._recompute_envelope_hash = hook  # type: ignore[method-assign]
     outcome = gate.enforce(p, c, approval=approval)
-    assert outcome.status == "DISPATCHED" and len(calls) == 1
-    assert outcome.verdict_hash != initial.verdict_hash
-    assert store.get("run-2").version == 2
+    assert outcome.status == "BLOCKED" and outcome.invariant_id == "policy_authorization_expired"
+    assert calls == [] and store.get("run-2").version == 1
     conn = sqlite3.connect(store.db_path)
-    rows = conn.execute("SELECT envelope_hash FROM gate_approval_uses WHERE approval_hash = ?", (hashlib.sha256(b"fresh-approval").hexdigest(),)).fetchall()
+    try:
+        rows = conn.execute("SELECT envelope_hash FROM gate_approval_uses WHERE approval_hash = ?", (hashlib.sha256(b"fresh-approval").hexdigest(),)).fetchall()
+    except sqlite3.OperationalError:
+        rows = []
     conn.close()
-    assert rows == [(envelope.envelope_hash,)]
-    lifecycle = reasons(journal)
-    assert any("stage=DISPATCHED" in r and str(outcome.verdict_hash) in r for r in lifecycle)
-    assert any("stage=PREPARED" in r and str(initial.verdict_hash) in r for r in lifecycle)
+    assert rows == []
 
 
 def test_b2_fifth_review_revalidation_fault_is_audited_and_flushed(tmp_path: Path) -> None:
@@ -1557,4 +1547,91 @@ def test_audit_reaudit_policy_epoch_change_during_final_floor_blocks(tmp_path: P
 def test_audit_reaudit_live_control_still_dispatches_once(tmp_path: Path) -> None:
     gate, store, _journal, calls = setup(tmp_path)
     outcome = gate.enforce(make_proposal(), make_context())
+    assert outcome.status == "DISPATCHED" and len(calls) == 1 and store.get("run-1").version == 2
+
+
+# --- WO-AUDIT-002 re-audit 2 final policy/provenance boundary regressions ---
+
+def _advance_after_policy_hash(gate: Gate, calls: int, action) -> None:
+    original = gate._expected_policy_hash
+    count = {"n": 0}
+
+    def wrapper(*args: Any, **kwargs: Any) -> str | None:
+        result = original(*args, **kwargs)
+        count["n"] += 1
+        if count["n"] == calls:
+            action()
+        return result
+
+    gate._expected_policy_hash = wrapper  # type: ignore[method-assign]
+
+
+def test_audit_reaudit2_allow_grant_expires_during_final_policy_verification(tmp_path: Path) -> None:
+    base = datetime.now(timezone.utc)
+    gate, store, _journal, calls = setup(tmp_path)
+    gate._now = lambda: base  # type: ignore[method-assign]
+    allow = Grant("expiring-allow", "agent", "ALLOW", "fs", "/workspace/**", expires_at=(base + timedelta(minutes=1)).isoformat(), issued_by="human", issued_at="2026-12-15T00:00:00Z")
+    context = make_context(grants=(allow,))
+    proposal = make_proposal()
+    envelope = gate._freeze_envelope(proposal, context)
+    _advance_after_policy_hash(gate, 3, lambda: setattr(gate, "_now", lambda: base + timedelta(minutes=2)))
+    outcome = gate.enforce(proposal, context)
+    assert outcome.status == "BLOCKED" and outcome.invariant_id == "policy_authorization_expired"
+    assert calls == [] and store.get("run-1").version == 1
+    assert _claim_status(store, envelope.envelope_hash) != "ACCEPTED"
+
+
+def test_audit_reaudit2_before_deadline_expires_during_final_policy_verification(tmp_path: Path) -> None:
+    base = datetime.now(timezone.utc)
+    gate, store, _journal, calls = setup(tmp_path)
+    gate._now = lambda: base  # type: ignore[method-assign]
+    allow = Grant("deadline-allow", "agent", "ALLOW", "fs", "/workspace/**", condition_type="before_deadline", condition_value=(base + timedelta(minutes=1)).isoformat(), issued_by="human", issued_at="2026-12-15T00:00:00Z")
+    context = make_context(grants=(allow,))
+    proposal = make_proposal()
+    envelope = gate._freeze_envelope(proposal, context)
+    _advance_after_policy_hash(gate, 3, lambda: setattr(gate, "_now", lambda: base + timedelta(minutes=2)))
+    outcome = gate.enforce(proposal, context)
+    assert outcome.status == "BLOCKED" and outcome.invariant_id == "policy_authorization_expired"
+    assert calls == [] and store.get("run-1").version == 1
+    assert _claim_status(store, envelope.envelope_hash) != "ACCEPTED"
+
+
+def test_audit_reaudit2_approval_expires_during_final_policy_verification(tmp_path: Path) -> None:
+    base = datetime.now(timezone.utc)
+    gate, store, _journal, calls = setup(tmp_path, always_human=("fs",))
+    gate._now = lambda: base  # type: ignore[method-assign]
+    proposal = make_proposal()
+    context = make_context()
+    envelope = gate._freeze_envelope(proposal, context)
+    approval = ApprovalRecord("approval-1", envelope.envelope_hash, (base + timedelta(minutes=1)).isoformat(), "human")
+    _advance_after_policy_hash(gate, 3, lambda: setattr(gate, "_now", lambda: base + timedelta(minutes=2)))
+    outcome = gate.enforce(proposal, context, approval=approval)
+    assert outcome.status == "BLOCKED" and outcome.invariant_id in {"approval_expired", "policy_authorization_expired"}
+    assert calls == [] and store.get("run-1").version == 1
+    assert _approval_use_count(store, "approval-1") == 0
+    assert _claim_status(store, envelope.envelope_hash) != "ACCEPTED"
+
+
+def test_audit_reaudit2_live_approval_cannot_override_expired_grant(tmp_path: Path) -> None:
+    base = datetime.now(timezone.utc)
+    gate, store, _journal, calls = setup(tmp_path)
+    gate._now = lambda: base  # type: ignore[method-assign]
+    allow = Grant("expiring-allow", "agent", "ALLOW", "fs", "/workspace/**", expires_at=(base + timedelta(minutes=1)).isoformat(), issued_by="human", issued_at="2026-12-15T00:00:00Z")
+    context = make_context(grants=(allow,))
+    proposal = make_proposal()
+    envelope = gate._freeze_envelope(proposal, context)
+    approval = ApprovalRecord("approval-live", envelope.envelope_hash, (base + timedelta(hours=1)).isoformat(), "human")
+    _advance_after_policy_hash(gate, 3, lambda: setattr(gate, "_now", lambda: base + timedelta(minutes=2)))
+    outcome = gate.enforce(proposal, context, approval=approval)
+    assert outcome.status == "BLOCKED" and outcome.invariant_id == "policy_authorization_expired"
+    assert calls == [] and store.get("run-1").version == 1
+    assert _approval_use_count(store, "approval-live") == 0
+
+
+def test_audit_reaudit2_live_grant_control_still_dispatches(tmp_path: Path) -> None:
+    base = datetime.now(timezone.utc)
+    gate, store, _journal, calls = setup(tmp_path)
+    gate._now = lambda: base  # type: ignore[method-assign]
+    allow = Grant("live-allow", "agent", "ALLOW", "fs", "/workspace/**", expires_at=(base + timedelta(hours=1)).isoformat(), issued_by="human", issued_at="2026-12-15T00:00:00Z")
+    outcome = gate.enforce(make_proposal(), make_context(grants=(allow,)))
     assert outcome.status == "DISPATCHED" and len(calls) == 1 and store.get("run-1").version == 2
