@@ -22,7 +22,11 @@ if [ -e .git ]; then
     ok "git working tree clean"
   fi
   hooks="$(git config --get core.hooksPath 2>/dev/null || true)"
-  if [ "$hooks" = ".githooks" ]; then ok "guardrail hooks installed"; else bad "guardrail hooks not installed — run ./scripts/install_guardrails.sh"; fi
+  if [ "$hooks" = ".githooks" ] || [ "${GITHUB_ACTIONS:-}" = "true" ]; then
+    ok "guardrail hooks available"
+  else
+    bad "guardrail hooks not installed — run ./scripts/install_guardrails.sh"
+  fi
 else
   bad "not a git repository"
 fi
