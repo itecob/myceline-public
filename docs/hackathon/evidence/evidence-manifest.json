@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "bundle_id": "myceline-build-evidence-20261216",
-  "generated_at_utc": "2026-12-16T10:11:41Z",
+  "generated_at_utc": "2026-12-16T11:25:38Z",
   "public_repository": "https://github.com/itecob/myceline-public",
   "private_archive": "private; available to organizers on request or via private submission channel",
   "purpose": "Hash-only commitment to the private evidence bundle. Raw native exports, raw screenshots, session IDs, local paths, and internal review records are not published.",
@@ -53,7 +53,8 @@
         "run-20261215-01",
         "run-20261215-02",
         "run-20261215-03",
-        "run-c75d7808292c"
+        "run-c75d7808292c",
+        "run-fa3ad0993e39"
       ],
       "native_evidence_hashes": [
         {
@@ -80,6 +81,11 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T100742Z-run-c75d7808292c.json",
           "sha256": "a61326c159eadbee43aa0eae2a64675869e836e57b5ed6b7efff34e8036c3e41"
+        },
+        {
+          "run_ref": "run-fa3ad0993e39",
+          "file": "native-sanitized/20261216T112507Z-run-fa3ad0993e39.json",
+          "sha256": "912331ebf068a890dec0ccf4aebb2f0da8f93ee1df980a917e4b3b1fef06a3bd"
         }
       ]
     },
@@ -112,7 +118,8 @@
         "run-20261215-01",
         "run-20261215-02",
         "run-20261215-03",
-        "run-c75d7808292c"
+        "run-c75d7808292c",
+        "run-fa3ad0993e39"
       ],
       "native_evidence_hashes": [
         {
@@ -139,6 +146,11 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T100742Z-run-c75d7808292c.json",
           "sha256": "a61326c159eadbee43aa0eae2a64675869e836e57b5ed6b7efff34e8036c3e41"
+        },
+        {
+          "run_ref": "run-fa3ad0993e39",
+          "file": "native-sanitized/20261216T112507Z-run-fa3ad0993e39.json",
+          "sha256": "912331ebf068a890dec0ccf4aebb2f0da8f93ee1df980a917e4b3b1fef06a3bd"
         }
       ]
     },
@@ -171,7 +183,8 @@
         "run-20261215-01",
         "run-20261215-02",
         "run-20261215-03",
-        "run-c75d7808292c"
+        "run-c75d7808292c",
+        "run-fa3ad0993e39"
       ],
       "native_evidence_hashes": [
         {
@@ -198,6 +211,11 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T100742Z-run-c75d7808292c.json",
           "sha256": "a61326c159eadbee43aa0eae2a64675869e836e57b5ed6b7efff34e8036c3e41"
+        },
+        {
+          "run_ref": "run-fa3ad0993e39",
+          "file": "native-sanitized/20261216T112507Z-run-fa3ad0993e39.json",
+          "sha256": "912331ebf068a890dec0ccf4aebb2f0da8f93ee1df980a917e4b3b1fef06a3bd"
         }
       ]
     },
@@ -240,7 +258,8 @@
         "run-20261215-01",
         "run-20261215-02",
         "run-20261215-03",
-        "run-c75d7808292c"
+        "run-c75d7808292c",
+        "run-fa3ad0993e39"
       ],
       "native_evidence_hashes": [
         {
@@ -267,6 +286,11 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T100742Z-run-c75d7808292c.json",
           "sha256": "a61326c159eadbee43aa0eae2a64675869e836e57b5ed6b7efff34e8036c3e41"
+        },
+        {
+          "run_ref": "run-fa3ad0993e39",
+          "file": "native-sanitized/20261216T112507Z-run-fa3ad0993e39.json",
+          "sha256": "912331ebf068a890dec0ccf4aebb2f0da8f93ee1df980a917e4b3b1fef06a3bd"
         }
       ]
     },
@@ -304,7 +328,8 @@
         "run-20261215-01",
         "run-20261215-02",
         "run-20261215-03",
-        "run-c75d7808292c"
+        "run-c75d7808292c",
+        "run-fa3ad0993e39"
       ],
       "native_evidence_hashes": [
         {
@@ -331,6 +356,11 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T100742Z-run-c75d7808292c.json",
           "sha256": "a61326c159eadbee43aa0eae2a64675869e836e57b5ed6b7efff34e8036c3e41"
+        },
+        {
+          "run_ref": "run-fa3ad0993e39",
+          "file": "native-sanitized/20261216T112507Z-run-fa3ad0993e39.json",
+          "sha256": "912331ebf068a890dec0ccf4aebb2f0da8f93ee1df980a917e4b3b1fef06a3bd"
         }
       ]
     },
@@ -368,7 +398,8 @@
         "run-20261215-01",
         "run-20261215-02",
         "run-20261215-03",
-        "run-c75d7808292c"
+        "run-c75d7808292c",
+        "run-fa3ad0993e39"
       ],
       "native_evidence_hashes": [
         {
@@ -395,6 +426,11 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T100742Z-run-c75d7808292c.json",
           "sha256": "a61326c159eadbee43aa0eae2a64675869e836e57b5ed6b7efff34e8036c3e41"
+        },
+        {
+          "run_ref": "run-fa3ad0993e39",
+          "file": "native-sanitized/20261216T112507Z-run-fa3ad0993e39.json",
+          "sha256": "912331ebf068a890dec0ccf4aebb2f0da8f93ee1df980a917e4b3b1fef06a3bd"
         }
       ]
     },
@@ -432,7 +468,8 @@
         "run-20261215-01",
         "run-20261215-02",
         "run-20261215-03",
-        "run-c75d7808292c"
+        "run-c75d7808292c",
+        "run-fa3ad0993e39"
       ],
       "native_evidence_hashes": [
         {
@@ -459,6 +496,11 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T100742Z-run-c75d7808292c.json",
           "sha256": "a61326c159eadbee43aa0eae2a64675869e836e57b5ed6b7efff34e8036c3e41"
+        },
+        {
+          "run_ref": "run-fa3ad0993e39",
+          "file": "native-sanitized/20261216T112507Z-run-fa3ad0993e39.json",
+          "sha256": "912331ebf068a890dec0ccf4aebb2f0da8f93ee1df980a917e4b3b1fef06a3bd"
         }
       ]
     },
@@ -496,7 +538,8 @@
         "run-20261215-01",
         "run-20261215-02",
         "run-20261215-03",
-        "run-c75d7808292c"
+        "run-c75d7808292c",
+        "run-fa3ad0993e39"
       ],
       "native_evidence_hashes": [
         {
@@ -523,6 +566,11 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T100742Z-run-c75d7808292c.json",
           "sha256": "a61326c159eadbee43aa0eae2a64675869e836e57b5ed6b7efff34e8036c3e41"
+        },
+        {
+          "run_ref": "run-fa3ad0993e39",
+          "file": "native-sanitized/20261216T112507Z-run-fa3ad0993e39.json",
+          "sha256": "912331ebf068a890dec0ccf4aebb2f0da8f93ee1df980a917e4b3b1fef06a3bd"
         }
       ]
     },
@@ -560,7 +608,8 @@
         "run-20261215-01",
         "run-20261215-02",
         "run-20261215-03",
-        "run-c75d7808292c"
+        "run-c75d7808292c",
+        "run-fa3ad0993e39"
       ],
       "native_evidence_hashes": [
         {
@@ -587,6 +636,11 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T100742Z-run-c75d7808292c.json",
           "sha256": "a61326c159eadbee43aa0eae2a64675869e836e57b5ed6b7efff34e8036c3e41"
+        },
+        {
+          "run_ref": "run-fa3ad0993e39",
+          "file": "native-sanitized/20261216T112507Z-run-fa3ad0993e39.json",
+          "sha256": "912331ebf068a890dec0ccf4aebb2f0da8f93ee1df980a917e4b3b1fef06a3bd"
         }
       ]
     },
@@ -624,7 +678,8 @@
         "run-20261215-01",
         "run-20261215-02",
         "run-20261215-03",
-        "run-c75d7808292c"
+        "run-c75d7808292c",
+        "run-fa3ad0993e39"
       ],
       "native_evidence_hashes": [
         {
@@ -651,6 +706,11 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T100742Z-run-c75d7808292c.json",
           "sha256": "a61326c159eadbee43aa0eae2a64675869e836e57b5ed6b7efff34e8036c3e41"
+        },
+        {
+          "run_ref": "run-fa3ad0993e39",
+          "file": "native-sanitized/20261216T112507Z-run-fa3ad0993e39.json",
+          "sha256": "912331ebf068a890dec0ccf4aebb2f0da8f93ee1df980a917e4b3b1fef06a3bd"
         }
       ]
     },
@@ -687,7 +747,8 @@
         "run-20261215-01",
         "run-20261215-02",
         "run-20261215-03",
-        "run-c75d7808292c"
+        "run-c75d7808292c",
+        "run-fa3ad0993e39"
       ],
       "native_evidence_hashes": [
         {
@@ -714,6 +775,11 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T100742Z-run-c75d7808292c.json",
           "sha256": "a61326c159eadbee43aa0eae2a64675869e836e57b5ed6b7efff34e8036c3e41"
+        },
+        {
+          "run_ref": "run-fa3ad0993e39",
+          "file": "native-sanitized/20261216T112507Z-run-fa3ad0993e39.json",
+          "sha256": "912331ebf068a890dec0ccf4aebb2f0da8f93ee1df980a917e4b3b1fef06a3bd"
         }
       ]
     },
@@ -741,7 +807,8 @@
         "run-20261215-01",
         "run-20261215-02",
         "run-20261215-03",
-        "run-c75d7808292c"
+        "run-c75d7808292c",
+        "run-fa3ad0993e39"
       ],
       "native_evidence_hashes": [
         {
@@ -768,17 +835,26 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T100742Z-run-c75d7808292c.json",
           "sha256": "a61326c159eadbee43aa0eae2a64675869e836e57b5ed6b7efff34e8036c3e41"
+        },
+        {
+          "run_ref": "run-fa3ad0993e39",
+          "file": "native-sanitized/20261216T112507Z-run-fa3ad0993e39.json",
+          "sha256": "912331ebf068a890dec0ccf4aebb2f0da8f93ee1df980a917e4b3b1fef06a3bd"
         }
       ]
     },
     {
       "work_order": "WO-008",
-      "summary": "Gate work order drafted and approved; implementation pending",
-      "execution_surface": "pending",
-      "requested_model": "nexus/auto (planned)",
-      "attribution_scope": "not-yet-observed",
+      "summary": "Gate enforcement implemented; independent GPT review PASS on 588bc6c; F-083 open before Phase 3",
+      "execution_surface": "nexus-auto",
+      "requested_model": "nexus/auto",
+      "attribution_scope": "session-aggregate",
       "public_commits": [],
-      "private_source_commits": [],
+      "private_source_commits": [
+        "588bc6c",
+        "e4858f0",
+        "c5f9bb5"
+      ],
       "journal_entry_hashes": [
         {
           "entry_id": "j_093",
@@ -789,10 +865,58 @@
           "entry_id": "j_094",
           "timestamp": "2026-12-16T09:20:29Z",
           "sha256": "b5f98d30cacd971bb07e9562ba4dd4a1a192218daca7eeb31ddb70767dc6c9e0"
+        },
+        {
+          "entry_id": "j_114",
+          "timestamp": "2026-12-16T11:40:00Z",
+          "sha256": "45f33944a8f0f345969d14985a55424322610b3ae19b4e0bcc0f7bf63eec5585"
+        },
+        {
+          "entry_id": "j_116",
+          "timestamp": "2026-12-16T11:50:00Z",
+          "sha256": "34d369785d0cc6827c1a955f94850110ee9906c853f0c2be7828d9e2e34c9fd6"
         }
       ],
-      "native_evidence_run_refs": [],
-      "native_evidence_hashes": []
+      "native_evidence_run_refs": [
+        "run-20261215-00",
+        "run-20261215-01",
+        "run-20261215-02",
+        "run-20261215-03",
+        "run-c75d7808292c",
+        "run-fa3ad0993e39"
+      ],
+      "native_evidence_hashes": [
+        {
+          "run_ref": "run-20261215-00",
+          "file": "native-sanitized/20261215T095627Z-run-20261215-00.json",
+          "sha256": "a44175c5856b061f22ce890e48115a936481d132e6513e70cf0f36d3cce4fe02"
+        },
+        {
+          "run_ref": "run-20261215-01",
+          "file": "native-sanitized/20261215T095654Z-run-20261215-01.json",
+          "sha256": "a9ba1586b7ea98ff3e17b7588ac891eba02dc49f8ef66a0b72b689ed3389d98d"
+        },
+        {
+          "run_ref": "run-20261215-02",
+          "file": "native-sanitized/20261215T101117Z-run-20261215-02.json",
+          "sha256": "cb339ac0eac4461533178ee349a5663f09fba1bab1076bc03b258cd3d27bca79"
+        },
+        {
+          "run_ref": "run-20261215-03",
+          "file": "native-sanitized/20261215T123357Z-run-20261215-03.json",
+          "sha256": "03d784536dc43a4b98061bb00d1524d73e4247eacb68b3ce0d4f13c60171a8a8"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T100742Z-run-c75d7808292c.json",
+          "sha256": "a61326c159eadbee43aa0eae2a64675869e836e57b5ed6b7efff34e8036c3e41"
+        },
+        {
+          "run_ref": "run-fa3ad0993e39",
+          "file": "native-sanitized/20261216T112507Z-run-fa3ad0993e39.json",
+          "sha256": "912331ebf068a890dec0ccf4aebb2f0da8f93ee1df980a917e4b3b1fef06a3bd"
+        }
+      ]
     }
   ],
   "screenshots": [
@@ -854,6 +978,14 @@
       "file": "native-sanitized/20261216T100742Z-run-c75d7808292c.json",
       "sha256": "a61326c159eadbee43aa0eae2a64675869e836e57b5ed6b7efff34e8036c3e41",
       "requests": 1012,
+      "current_turn_model": "nexus/auto"
+    },
+    {
+      "run_ref": "run-fa3ad0993e39",
+      "captured_at_utc": "2026-12-16T11:25:07Z",
+      "file": "native-sanitized/20261216T112507Z-run-fa3ad0993e39.json",
+      "sha256": "912331ebf068a890dec0ccf4aebb2f0da8f93ee1df980a917e4b3b1fef06a3bd",
+      "requests": 1242,
       "current_turn_model": "nexus/auto"
     }
   ],
@@ -1073,10 +1205,74 @@
       "reviewer_model": "nexus/auto",
       "verdict": "PASS",
       "record_sha256": "69984dbcdb29606e5920d8b5dc20dd1f8f2367c49a902cfa256dac9747bbf7a2"
+    },
+    {
+      "review_id": "20261216T102429Z-d4a6cfc",
+      "commit": "d4a6cfc93754c8a5f2ff0be65a158f1537daf7c7",
+      "work_order": "docs/build-controller/WO-008-gate.md",
+      "reviewer_model": "gpt-6.1-sol high",
+      "verdict": "FAIL",
+      "record_sha256": "cb70d421b49e9f5ae36c694368043ec5896ecbfa9eafdd95ab934fd7a926b8a7"
+    },
+    {
+      "review_id": "20261216T103351Z-369c4c9",
+      "commit": "369c4c9502aea40fb338c6adb8f4d99a80e2f788",
+      "work_order": "docs/build-controller/WO-008-gate.md",
+      "reviewer_model": "gpt-6.1-sol high",
+      "verdict": "FAIL",
+      "record_sha256": "9600da032108f7c3e0debb6ad978f21be011379cd08c1873ce9c53c3bf573743"
+    },
+    {
+      "review_id": "20261216T104357Z-0148de8",
+      "commit": "0148de80cdc0c5a38b1b7112f86851fd2cda600d",
+      "work_order": "docs/build-controller/WO-008-gate.md",
+      "reviewer_model": "gpt-6.1-sol high",
+      "verdict": "FAIL",
+      "record_sha256": "f3b1d4c78e7c78c3045e59f3127043c344129fd288a6e63dcb444d7e3303170d"
+    },
+    {
+      "review_id": "20261216T105245Z-2f1071c",
+      "commit": "2f1071c0ce1fa76f14ac16bb9d09d8abae7ef8cd",
+      "work_order": "docs/build-controller/WO-008-gate.md",
+      "reviewer_model": "gpt-6.1-sol high",
+      "verdict": "FAIL",
+      "record_sha256": "90558352f97098a9c71825fde99e1f77967f11742f60afebfc2b8536521950fc"
+    },
+    {
+      "review_id": "20261216T105849Z-597b292",
+      "commit": "597b292dc79ebff8d9f73cbe292c0ca99bd6769b",
+      "work_order": "docs/build-controller/WO-008-gate.md",
+      "reviewer_model": "gpt-6.1-sol high",
+      "verdict": "FAIL",
+      "record_sha256": "08282a3d323d16a3c404c3ce7304aad64f53ce36a55b70e50522c9f7b0eaa330"
+    },
+    {
+      "review_id": "20261216T110540Z-f861aee",
+      "commit": "f861aee5eb014e0029873b80c541d134078d4ed0",
+      "work_order": "docs/build-controller/WO-008-gate.md",
+      "reviewer_model": "gpt-6.1-sol high",
+      "verdict": "FAIL",
+      "record_sha256": "0a1c71544f330e994d9a4766ffbfee2c53cb9425c86c45cd0828ffd9acfdadad"
+    },
+    {
+      "review_id": "20261216T111213Z-ae6954d",
+      "commit": "ae6954d2dfd7a821da3059fd56651fa33b3b86f7",
+      "work_order": "docs/build-controller/WO-008-gate.md",
+      "reviewer_model": "gpt-6.1-sol high",
+      "verdict": "FAIL",
+      "record_sha256": "932bc93ebaf4578eda8d97147a883b990b0aa3f15e439301c0a2732be3c6f0c9"
+    },
+    {
+      "review_id": "20261216T111941Z-588bc6c",
+      "commit": "588bc6cfa4a91ea5c00b93f8030b34350fb59d33",
+      "work_order": "docs/build-controller/WO-008-gate.md",
+      "reviewer_model": "gpt-6.1-sol high",
+      "verdict": "PASS",
+      "record_sha256": "426d6f8203b15a79eecb3c75961086017176124772c6a974dc80992566f7d871"
     }
   ],
   "journal": {
-    "entry_count": 97,
-    "head_sha256": "c20ece5c6db55e23dac6cc2ed8c0271b507dc0dd43a9bf54767c1d6bfe8db8f7"
+    "entry_count": 117,
+    "head_sha256": "7cf138dc67e52e173ebd7a786b3f98aa9d6f794a11947515d73d2bcf54f0c13c"
   }
 }

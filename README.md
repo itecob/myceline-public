@@ -6,7 +6,7 @@ Myceline is being built for the **Fireworks Ultra-fast Buildathon** under the **
 
 **Sanitized public repository:** https://github.com/itecob/myceline-public
 
-> Current status: Phase 2.3 complete. Journal, State Store, Evidence Store, Capability Registry, Policy Engine, and Floor Enforcement are implemented and independently reviewed. WO-008 Gate (2.4) is approved and next; executor adapters, broker, live model integration, and end-to-end demo remain future work. Nexus Auto runtime integration is planned as the final build phase.
+> Current status: Phase 2.4 complete. Journal, State Store, Evidence Store, Capability Registry, Policy Engine, Floor Enforcement, and the full Gate are implemented and independently reviewed. The Phase 2 milestone audit is next; executor adapters, broker, live model integration, and end-to-end demo remain future work. Nexus Auto runtime integration is planned as the final build phase.
 
 This public repository is a **sanitized mirror** of the working build. Raw Nexus evidence, internal review records, detailed security findings, machine specifications, and local paths remain in a private audit archive. See `docs/public-snapshot.md`.
 
@@ -51,7 +51,6 @@ The model has a mouth, not hands.
 
 ## What is not implemented yet
 
-- Full Gate (2.4) — only the WO-001 denial-slice Gate exists.
 - Broker, executor framework, and capability adapters.
 - Live local model integration, orchestrator, scheduler, and approval manager.
 - Nexus Auto runtime provider adapter (Phase 9, final phase).
