@@ -1934,3 +1934,85 @@ def test_audit_reaudit6_untampered_final_floor_control_dispatches_once(
     assert outcome.status == "DISPATCHED"
     assert len(calls) == 1 and store.get("run-1").version == 2
     assert _claim_status(store, envelope.envelope_hash) == "ACCEPTED"
+
+
+# --- WO-AUDIT-002 re-audit 7 terminal guards after actual final floor evaluation ---
+
+class _ActionBeforeFloorCall:
+    def __init__(self, inner: Any, call_number: int, action) -> None:
+        self.inner = inner
+        self.call_number = call_number
+        self.action = action
+        self.calls = 0
+
+    def evaluate(self, env: Any, state: Any) -> FloorResult:
+        self.calls += 1
+        if self.calls == self.call_number:
+            self.action()
+        return self.inner.evaluate(env, state)
+
+
+def _gate_for_final_floor_case(tmp_path: Path, *, always_human: tuple[str, ...] = ()):
+    base = datetime.now(timezone.utc)
+    gate, store, journal, calls = setup(tmp_path, always_human=always_human)
+    gate._now = lambda: base  # type: ignore[method-assign]
+    return gate, store, journal, calls, base
+
+
+def test_audit_reaudit7_grant_expiry_during_actual_final_floor_blocks(tmp_path: Path) -> None:
+    gate, store, _journal, calls, base = _gate_for_final_floor_case(tmp_path)
+    allow = Grant("expiring-allow", "agent", "ALLOW", "fs", "/workspace/**", expires_at=(base + timedelta(minutes=1)).isoformat(), issued_by="human", issued_at="2026-12-15T00:00:00Z")
+    proposal = make_proposal()
+    context = make_context(grants=(allow,))
+    envelope = gate._freeze_envelope(proposal, context)
+    gate._floor = _ActionBeforeFloorCall(gate._floor, 3, lambda: setattr(gate, "_now", lambda: base + timedelta(minutes=2)))  # type: ignore[assignment]
+    outcome = gate.enforce(proposal, context)
+    assert outcome.status == "BLOCKED" and outcome.invariant_id == "policy_authorization_expired"
+    assert calls == [] and store.get("run-1").version == 1
+    assert _claim_status(store, envelope.envelope_hash) != "ACCEPTED"
+
+
+@pytest.mark.parametrize("with_approval", [False, True])
+def test_audit_reaudit7_before_deadline_during_actual_final_floor_blocks(tmp_path: Path, with_approval: bool) -> None:
+    gate, store, _journal, calls, base = _gate_for_final_floor_case(tmp_path, always_human=("fs",) if with_approval else ())
+    allow = Grant("deadline-allow", "agent", "ALLOW", "fs", "/workspace/**", condition_type="before_deadline", condition_value=(base + timedelta(minutes=1)).isoformat(), issued_by="human", issued_at="2026-12-15T00:00:00Z")
+    proposal = make_proposal()
+    context = make_context(grants=(allow,))
+    envelope = gate._freeze_envelope(proposal, context)
+    approval = None
+    if with_approval:
+        approval = ApprovalRecord("approval-deadline", envelope.envelope_hash, (base + timedelta(hours=1)).isoformat(), "human")
+    gate._floor = _ActionBeforeFloorCall(gate._floor, 3, lambda: setattr(gate, "_now", lambda: base + timedelta(minutes=2)))  # type: ignore[assignment]
+    outcome = gate.enforce(proposal, context, approval=approval)
+    assert outcome.status == "BLOCKED" and outcome.invariant_id == "policy_authorization_expired"
+    assert calls == [] and store.get("run-1").version == 1
+    assert _claim_status(store, envelope.envelope_hash) != "ACCEPTED"
+    assert _approval_use_count(store, "approval-deadline") == 0
+
+
+def test_audit_reaudit7_approval_expiry_during_actual_final_floor_blocks(tmp_path: Path) -> None:
+    gate, store, _journal, calls, base = _gate_for_final_floor_case(tmp_path, always_human=("fs",))
+    proposal = make_proposal()
+    context = make_context()
+    envelope = gate._freeze_envelope(proposal, context)
+    approval = ApprovalRecord("approval-1", envelope.envelope_hash, (base + timedelta(minutes=1)).isoformat(), "human")
+    gate._floor = _ActionBeforeFloorCall(gate._floor, 3, lambda: setattr(gate, "_now", lambda: base + timedelta(minutes=2)))  # type: ignore[assignment]
+    outcome = gate.enforce(proposal, context, approval=approval)
+    assert outcome.status == "BLOCKED" and outcome.invariant_id == "approval_expired"
+    assert calls == [] and store.get("run-1").version == 1
+    assert _claim_status(store, envelope.envelope_hash) != "ACCEPTED"
+    assert _approval_use_count(store, "approval-1") == 0
+
+
+def test_audit_reaudit7_policy_version_change_during_actual_final_floor_blocks(tmp_path: Path) -> None:
+    gate, store, _journal, calls, _base = _gate_for_final_floor_case(tmp_path, always_human=("fs",))
+    proposal = make_proposal()
+    context = make_context()
+    envelope = gate._freeze_envelope(proposal, context)
+    approval = ApprovalRecord("approval-version", envelope.envelope_hash, (datetime.now(timezone.utc) + timedelta(hours=1)).isoformat(), "human")
+    gate._floor = _ActionBeforeFloorCall(gate._floor, 3, lambda: setattr(gate, "_policy_version", "v2"))  # type: ignore[assignment]
+    outcome = gate.enforce(proposal, context, approval=approval)
+    assert outcome.status == "BLOCKED" and outcome.invariant_id == "policy_version_mismatch"
+    assert calls == [] and store.get("run-1").version == 1
+    assert _claim_status(store, envelope.envelope_hash) != "ACCEPTED"
+    assert _approval_use_count(store, "approval-version") == 0

@@ -696,7 +696,15 @@ class Gate:
                 raise _GateBlock("policy version changed before dispatch", "policy_version_mismatch")
             current = self._revalidate_time_sensitive_policy(envelope, context, approval)
             self._assert_linearized_approval(approval, envelope, current)
-            self._assert_policy_deadline(envelope, current, approval)
+            deadline = self._policy_authorization_deadline(envelope, current, approval)
+            self._assert_deadline_value(deadline, current)
+            floor_result = self._evaluate_floor(envelope, context)
+            if floor_result.verdict == "VIOLATION":
+                raise _GateBlock(floor_result.reason, floor_result.invariant_id or "floor_violation")
+            if self._current_policy_version() != envelope.policy_version:
+                raise _GateBlock("policy version changed before dispatch", "policy_version_mismatch")
+            self._assert_linearized_approval(approval, envelope, current)
+            self._assert_deadline_value(deadline, current)
             if approval is not None and current.verdict == "PARK":
                 try:
                     conn.execute("INSERT INTO gate_approval_uses (approval_hash, envelope_hash, approved_by, used_at) VALUES (?, ?, ?, ?)", (
@@ -708,10 +716,7 @@ class Gate:
             if self._current_policy_version() != envelope.policy_version:
                 raise _GateBlock("policy version changed before dispatch", "policy_version_mismatch")
             self._assert_linearized_approval(approval, envelope, current)
-            self._assert_policy_deadline(envelope, current, approval)
-            floor_result = self._evaluate_floor(envelope, context)
-            if floor_result.verdict == "VIOLATION":
-                raise _GateBlock(floor_result.reason, floor_result.invariant_id or "floor_violation")
+            self._assert_deadline_value(deadline, current)
             cursor = conn.execute("UPDATE gate_dispatch_claims SET status = 'ACCEPTED' WHERE envelope_hash = ? AND owner = ? AND status = 'RESERVED'", (envelope.envelope_hash, owner))
             if cursor.rowcount != 1:
                 raise _GateBlock("dispatch claim could not be accepted", "dispatch_claim_mismatch")
@@ -780,15 +785,18 @@ class Gate:
                     deadlines.append(deadline)
         return min(deadlines) if deadlines else None
 
-    def _assert_policy_deadline(self, envelope: _FrozenEnvelope, decision: PolicyDecision,
-                                approval: ApprovalRecord | None) -> None:
-        deadline = self._policy_authorization_deadline(envelope, decision, approval)
+    def _assert_deadline_value(self, deadline: datetime | None, decision: PolicyDecision) -> None:
         if deadline is not None and self._now() >= deadline:
             raise _GateBlock(
                 "time-sensitive policy authorization expired before dispatch acceptance",
                 "policy_authorization_expired",
                 verdict_hash=decision.verdict_hash,
             )
+
+    def _assert_policy_deadline(self, envelope: _FrozenEnvelope, decision: PolicyDecision,
+                                approval: ApprovalRecord | None) -> None:
+        deadline = self._policy_authorization_deadline(envelope, decision, approval)
+        self._assert_deadline_value(deadline, decision)
 
     def _revalidate_time_sensitive_policy(self, envelope: _FrozenEnvelope, context: GateContext,
                                            approval: ApprovalRecord | None) -> PolicyDecision:
