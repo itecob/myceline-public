@@ -21,6 +21,7 @@ from typing import Any
 import pytest
 
 from myceline.floor import FloorEnforcer, FloorResult, FloorState
+from myceline.fs_adapter import FilesystemAdapter, FilesystemExecutor
 from myceline.gate import ApprovalRecord, Gate, GateContext, ValidatorVerdict
 from myceline.journal import Journal
 from myceline.policy import Grant, PolicyDecision, PolicyEngine, TaskContract
@@ -103,7 +104,7 @@ def setup(tmp_path: Path, *, always_human: tuple[str, ...] = (), validator: Any 
     policy = policy or PolicyEngine(Registry(), always_human=always_human)
     gate = Gate(
         policy, journal, executor or calls.append,
-        floor_enforcer=FloorEnforcer(journal=journal), registry=registry_obj or registry(),
+        floor_enforcer=FloorEnforcer(journal=journal), registry=registry_obj if registry_obj is not None else registry(),
         state_store=store, validator=validator, policy_version=policy_version,
         postcondition=postcondition,
     )
@@ -2016,3 +2017,72 @@ def test_audit_reaudit7_policy_version_change_during_actual_final_floor_blocks(t
     assert calls == [] and store.get("run-1").version == 1
     assert _claim_status(store, envelope.envelope_hash) != "ACCEPTED"
     assert _approval_use_count(store, "approval-version") == 0
+
+
+# --- WO-AUDIT-002 re-audit 8 explicit empty registry authority regressions ---
+
+def test_audit_reaudit8_explicit_empty_registry_blocks_and_preserves_state(tmp_path: Path) -> None:
+    gate, store, journal, calls = setup(tmp_path, registry_obj=CapabilityRegistry([]))
+    proposal = make_proposal()
+    envelope = gate._freeze_envelope(proposal, make_context())
+    outcome = gate.enforce(proposal, make_context())
+    assert outcome.status == "BLOCKED" and outcome.invariant_id == "capability_unavailable"
+    assert calls == [] and store.get("run-1").version == 1
+    assert _claim_status(store, envelope.envelope_hash) != "ACCEPTED"
+    recorded = reasons(journal)
+    assert any("stage=BLOCKED" in r for r in recorded)
+    assert not any("stage=DISPATCHED" in r for r in recorded)
+
+
+def test_audit_reaudit8_explicit_empty_registry_with_filesystem_executor_does_not_read(tmp_path: Path) -> None:
+    files_root = tmp_path / "files"
+    files_root.mkdir(parents=True, exist_ok=True)
+    (files_root / "sentinel.txt").write_text("sentinel", encoding="utf-8")
+    adapter_obj = FilesystemAdapter(files_root)
+    reads: list[str] = []
+    original_read = adapter_obj.read
+
+    def tracking_read(resource: str) -> str:
+        reads.append(resource)
+        return original_read(resource)
+
+    adapter_obj.read = tracking_read  # type: ignore[method-assign]
+    journal = Journal(tmp_path / "journal", fsync_policy="always")
+    store = StateStore(tmp_path / "state.sqlite3", journal)
+    store.create("run-1", {"phase": "execute"}, "orchestrator")
+    gate = Gate(
+        PolicyEngine(Registry()), journal, FilesystemExecutor(adapter_obj),
+        floor_enforcer=FloorEnforcer(journal=journal), registry=CapabilityRegistry([]),
+        state_store=store, policy_version="v1",
+    )
+    proposal = make_proposal(capability="fs.read", resource="/workspace/sentinel.txt", arguments={})
+    outcome = gate.enforce(proposal, make_context())
+    assert outcome.status == "BLOCKED" and outcome.invariant_id == "capability_unavailable"
+    assert reads == [] and store.get("run-1").version == 1
+
+
+def test_audit_reaudit8_nonempty_registry_missing_fs_read_blocks(tmp_path: Path) -> None:
+    gate, store, _journal, calls = setup(tmp_path, registry_obj=CapabilityRegistry([adapter("fs.write", risk=1)]))
+    outcome = gate.enforce(make_proposal(), make_context())
+    assert outcome.status == "BLOCKED" and outcome.invariant_id == "capability_unavailable"
+    assert calls == [] and store.get("run-1").version == 1
+
+
+def test_audit_reaudit8_registry_with_fs_read_dispatches_and_none_fallback_remains_covered(tmp_path: Path) -> None:
+    gate, store, _journal, calls = setup(tmp_path, registry_obj=CapabilityRegistry([adapter("fs.read", risk=0)]))
+    outcome = gate.enforce(make_proposal(), make_context())
+    assert outcome.status == "DISPATCHED" and len(calls) == 1 and store.get("run-1").version == 2
+
+    legacy_dir = tmp_path / "legacy"
+    legacy_journal = Journal(legacy_dir / "journal", fsync_policy="always")
+    legacy_store = StateStore(legacy_dir / "state.sqlite3", legacy_journal)
+    legacy_store.create("run-1", {"phase": "execute"}, "orchestrator")
+    legacy_calls: list[Proposal] = []
+    legacy_gate = Gate(
+        PolicyEngine(Registry()), legacy_journal, legacy_calls.append,
+        floor_enforcer=FloorEnforcer(journal=legacy_journal), registry=None,
+        state_store=legacy_store, policy_version="v1",
+    )
+    legacy_outcome = legacy_gate.enforce(make_proposal(), make_context())
+    assert legacy_outcome.status == "DISPATCHED" and len(legacy_calls) == 1
+    assert legacy_store.get("run-1").version == 2

@@ -990,7 +990,7 @@ class Gate:
             return False
 
     def _resolve_adapter(self, capability: str) -> CapabilityAdapter:
-        registry = self._registry or getattr(self._policy, "_registry", None)
+        registry = self._registry if self._registry is not None else getattr(self._policy, "_registry", None)
         if registry is None:
             raise _GateBlock("capability registry unavailable", "registry_unavailable")
         try:
