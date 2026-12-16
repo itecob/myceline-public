@@ -607,3 +607,28 @@ def test_f077_valid_always_human_list_and_tuple_preserved(collection) -> None:
     engine = PolicyEngine(Registry(), always_human=collection)
     decision = engine.evaluate(request(capability=adapter("secrets.read")), [grant("g1", namespace="secrets")], risk_threshold=4)
     assert decision.verdict == "PARK"
+
+
+# --- WO-AUDIT-002 NB-1 RFC3339 offset range regressions ---
+
+@pytest.mark.parametrize("bad_offset", ["+00:60", "+01:99", "+24:00", "-24:00", "+23:60"])
+def test_audit_nb1_invalid_offset_minutes_and_hours_rejected(bad_offset: str) -> None:
+    item = grant("bad-offset")
+    item["issued_at"] = f"2026-12-15T00:00:00{bad_offset}"
+    decision = make_engine().evaluate(request(), [item], risk_threshold=2)
+    assert decision.verdict == "DENY" and "malformed grant" in decision.reason
+
+
+@pytest.mark.parametrize("good_offset", ["+00:59", "+23:59", "-23:59", "-00:00"])
+def test_audit_nb1_valid_offset_boundaries_accepted(good_offset: str) -> None:
+    item = grant("good-offset")
+    item["issued_at"] = f"2026-12-15T00:00:00{good_offset}"
+    decision = make_engine().evaluate(request(), [item], risk_threshold=2)
+    assert decision.verdict == "ALLOW"
+
+
+def test_audit_nb1_invalid_condition_and_state_time_rejected() -> None:
+    bad_condition = grant("bad-condition", condition={"type": "before_deadline", "value": "2026-12-17T00:00:00+00:60"})
+    assert make_engine().evaluate(request(), [bad_condition], risk_threshold=2).verdict == "DENY"
+    bad_state = PolicyState(now_utc="2026-12-16T00:00:00+00:60")
+    assert make_engine().evaluate(request(state=bad_state), [grant("g")], risk_threshold=2).verdict == "DENY"

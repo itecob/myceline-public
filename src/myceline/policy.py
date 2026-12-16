@@ -100,7 +100,15 @@ def _parse_utc(value: Any) -> datetime | None:
     match = _RFC3339_RE.fullmatch(value)
     if match is None:
         return None
-    offset = "+00:00" if match.group("offset") in {"Z", "z"} else match.group("offset")
+    raw_offset = match.group("offset")
+    if raw_offset in {"Z", "z"}:
+        offset = "+00:00"
+    else:
+        offset_hours = int(raw_offset[1:3])
+        offset_minutes = int(raw_offset[4:6])
+        if offset_hours > 23 or offset_minutes > 59:
+            return None
+        offset = raw_offset
     normalized = f"{match.group('date')}T{match.group('hour')}:{match.group('minute')}:{match.group('second')}{match.group('fraction') or ''}{offset}"
     try:
         parsed = datetime.fromisoformat(normalized)
