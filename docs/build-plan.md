@@ -159,6 +159,20 @@ Versioned work products (code, documents). Git-backed.
 
 Evaluator, validator, and reviewer findings are data, not orders. Every finding carries a resolution target from a closed set — `now`, `before_phase_N` (N = 2..8), `M7`, or `rejected_with_reason` — plus falsifiable acceptance criteria and a rationale. A deterministic disposition rule validates the target; the model may propose but cannot decide. Findings live in an append-only, journaled register. The orchestrator and gate consult the register before a phase transition: an open `now` finding blocks completion of the current state, an open `before_phase_N` finding blocks entry to phase N, and an open `M7` finding blocks M7 Hardening (build-plan Phase 8) completion. A finding is resolved only by a gate-approved transition citing verification evidence, never by the model that produced it. `rejected_with_reason` is closed with mandatory reasoning and never blocks. Full contract: `docs/validation-contracts/08-finding-disposition.md`.
 
+### 2.6 Rolling-wave phase gating
+
+The Orchestrator must not freeze the entire task into one unchangeable plan at intake. It maintains a coarse roadmap and plans one wave at a time. A wave is a bounded phase with a concrete plan, interfaces, acceptance criteria, and a gate.
+
+1. The model proposes a roadmap and a `WavePlanDraft`; it has no authority to approve, freeze, activate, skip, or amend a wave.
+2. The Validator checks the wave plan against plan grammar and the task contract.
+3. The Policy/Approval Gate records human approval under the applicable risk policy and freezes the approved wave plan into State Store state.
+4. The runtime Gate authorizes capability dispatch only for the active approved wave. Unapproved, stale, skipped, or inactive waves fail closed.
+5. While the current wave runs, the next wave may be drafted and reviewed, but it cannot activate until the current wave's exit evidence passes and the next wave's readiness is approved. By default, the next wave must be readiness-approved before the current wave closes; a bounded, explicitly authorized deferral may delay only that readiness planning and never activation.
+6. An approved wave plan cannot be edited in place; a change creates a new revision that must pass the same gate and invalidates pending actions bound to the old revision.
+7. Parallel waves are prohibited in this initial contract; a later approved contract may add them with explicit dependency and approval rules.
+
+The product contract for this behavior is `docs/validation-contracts/15-rolling-wave-phase-gates.md`. It is drafted for review and is not implemented by Phase 3.2. Separate build-process controls that govern how Myceline is constructed remain in the private audit archive.
+
 ---
 
 ## 3. Capability model
