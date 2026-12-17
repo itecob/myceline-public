@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "bundle_id": "myceline-build-evidence-20261216",
-  "generated_at_utc": "2026-12-16T21:17:35Z",
+  "generated_at_utc": "2026-12-17T11:50:25Z",
   "public_repository": "https://github.com/itecob/myceline-public",
   "private_archive": "private; available to organizers on request or via private submission channel",
   "purpose": "Hash-only commitment to the private evidence bundle. Raw native exports, raw screenshots, session IDs, local paths, and internal review records are not published.",
@@ -140,6 +140,21 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T205823Z-run-c75d7808292c.json",
           "sha256": "9240324451b32bf0a952216dcd745d8c619c1bd28564430f47277e5b072bc71a"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T040135Z-run-c75d7808292c.json",
+          "sha256": "7c4233387e8d7941d3d84e6316781063c4a451d888016f7d99f04d499b21434d"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T043106Z-run-c75d7808292c.json",
+          "sha256": "494cc3b5e8d706d793bd6f69725611ffc0b1ed25cc9f80caee7354fec7d791b4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T114939Z-run-c75d7808292c.json",
+          "sha256": "6f27a963cb624914a283d10a9757617f3db94da4455bc5821c5bd5925e3deeb3"
         }
       ]
     },
@@ -259,6 +274,21 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T205823Z-run-c75d7808292c.json",
           "sha256": "9240324451b32bf0a952216dcd745d8c619c1bd28564430f47277e5b072bc71a"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T040135Z-run-c75d7808292c.json",
+          "sha256": "7c4233387e8d7941d3d84e6316781063c4a451d888016f7d99f04d499b21434d"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T043106Z-run-c75d7808292c.json",
+          "sha256": "494cc3b5e8d706d793bd6f69725611ffc0b1ed25cc9f80caee7354fec7d791b4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T114939Z-run-c75d7808292c.json",
+          "sha256": "6f27a963cb624914a283d10a9757617f3db94da4455bc5821c5bd5925e3deeb3"
         }
       ]
     },
@@ -378,6 +408,21 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T205823Z-run-c75d7808292c.json",
           "sha256": "9240324451b32bf0a952216dcd745d8c619c1bd28564430f47277e5b072bc71a"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T040135Z-run-c75d7808292c.json",
+          "sha256": "7c4233387e8d7941d3d84e6316781063c4a451d888016f7d99f04d499b21434d"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T043106Z-run-c75d7808292c.json",
+          "sha256": "494cc3b5e8d706d793bd6f69725611ffc0b1ed25cc9f80caee7354fec7d791b4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T114939Z-run-c75d7808292c.json",
+          "sha256": "6f27a963cb624914a283d10a9757617f3db94da4455bc5821c5bd5925e3deeb3"
         }
       ]
     },
@@ -507,6 +552,21 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T205823Z-run-c75d7808292c.json",
           "sha256": "9240324451b32bf0a952216dcd745d8c619c1bd28564430f47277e5b072bc71a"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T040135Z-run-c75d7808292c.json",
+          "sha256": "7c4233387e8d7941d3d84e6316781063c4a451d888016f7d99f04d499b21434d"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T043106Z-run-c75d7808292c.json",
+          "sha256": "494cc3b5e8d706d793bd6f69725611ffc0b1ed25cc9f80caee7354fec7d791b4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T114939Z-run-c75d7808292c.json",
+          "sha256": "6f27a963cb624914a283d10a9757617f3db94da4455bc5821c5bd5925e3deeb3"
         }
       ]
     },
@@ -631,6 +691,21 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T205823Z-run-c75d7808292c.json",
           "sha256": "9240324451b32bf0a952216dcd745d8c619c1bd28564430f47277e5b072bc71a"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T040135Z-run-c75d7808292c.json",
+          "sha256": "7c4233387e8d7941d3d84e6316781063c4a451d888016f7d99f04d499b21434d"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T043106Z-run-c75d7808292c.json",
+          "sha256": "494cc3b5e8d706d793bd6f69725611ffc0b1ed25cc9f80caee7354fec7d791b4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T114939Z-run-c75d7808292c.json",
+          "sha256": "6f27a963cb624914a283d10a9757617f3db94da4455bc5821c5bd5925e3deeb3"
         }
       ]
     },
@@ -755,6 +830,21 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T205823Z-run-c75d7808292c.json",
           "sha256": "9240324451b32bf0a952216dcd745d8c619c1bd28564430f47277e5b072bc71a"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T040135Z-run-c75d7808292c.json",
+          "sha256": "7c4233387e8d7941d3d84e6316781063c4a451d888016f7d99f04d499b21434d"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T043106Z-run-c75d7808292c.json",
+          "sha256": "494cc3b5e8d706d793bd6f69725611ffc0b1ed25cc9f80caee7354fec7d791b4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T114939Z-run-c75d7808292c.json",
+          "sha256": "6f27a963cb624914a283d10a9757617f3db94da4455bc5821c5bd5925e3deeb3"
         }
       ]
     },
@@ -879,6 +969,21 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T205823Z-run-c75d7808292c.json",
           "sha256": "9240324451b32bf0a952216dcd745d8c619c1bd28564430f47277e5b072bc71a"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T040135Z-run-c75d7808292c.json",
+          "sha256": "7c4233387e8d7941d3d84e6316781063c4a451d888016f7d99f04d499b21434d"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T043106Z-run-c75d7808292c.json",
+          "sha256": "494cc3b5e8d706d793bd6f69725611ffc0b1ed25cc9f80caee7354fec7d791b4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T114939Z-run-c75d7808292c.json",
+          "sha256": "6f27a963cb624914a283d10a9757617f3db94da4455bc5821c5bd5925e3deeb3"
         }
       ]
     },
@@ -1003,6 +1108,21 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T205823Z-run-c75d7808292c.json",
           "sha256": "9240324451b32bf0a952216dcd745d8c619c1bd28564430f47277e5b072bc71a"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T040135Z-run-c75d7808292c.json",
+          "sha256": "7c4233387e8d7941d3d84e6316781063c4a451d888016f7d99f04d499b21434d"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T043106Z-run-c75d7808292c.json",
+          "sha256": "494cc3b5e8d706d793bd6f69725611ffc0b1ed25cc9f80caee7354fec7d791b4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T114939Z-run-c75d7808292c.json",
+          "sha256": "6f27a963cb624914a283d10a9757617f3db94da4455bc5821c5bd5925e3deeb3"
         }
       ]
     },
@@ -1127,6 +1247,21 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T205823Z-run-c75d7808292c.json",
           "sha256": "9240324451b32bf0a952216dcd745d8c619c1bd28564430f47277e5b072bc71a"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T040135Z-run-c75d7808292c.json",
+          "sha256": "7c4233387e8d7941d3d84e6316781063c4a451d888016f7d99f04d499b21434d"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T043106Z-run-c75d7808292c.json",
+          "sha256": "494cc3b5e8d706d793bd6f69725611ffc0b1ed25cc9f80caee7354fec7d791b4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T114939Z-run-c75d7808292c.json",
+          "sha256": "6f27a963cb624914a283d10a9757617f3db94da4455bc5821c5bd5925e3deeb3"
         }
       ]
     },
@@ -1251,6 +1386,21 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T205823Z-run-c75d7808292c.json",
           "sha256": "9240324451b32bf0a952216dcd745d8c619c1bd28564430f47277e5b072bc71a"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T040135Z-run-c75d7808292c.json",
+          "sha256": "7c4233387e8d7941d3d84e6316781063c4a451d888016f7d99f04d499b21434d"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T043106Z-run-c75d7808292c.json",
+          "sha256": "494cc3b5e8d706d793bd6f69725611ffc0b1ed25cc9f80caee7354fec7d791b4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T114939Z-run-c75d7808292c.json",
+          "sha256": "6f27a963cb624914a283d10a9757617f3db94da4455bc5821c5bd5925e3deeb3"
         }
       ]
     },
@@ -1374,6 +1524,21 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T205823Z-run-c75d7808292c.json",
           "sha256": "9240324451b32bf0a952216dcd745d8c619c1bd28564430f47277e5b072bc71a"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T040135Z-run-c75d7808292c.json",
+          "sha256": "7c4233387e8d7941d3d84e6316781063c4a451d888016f7d99f04d499b21434d"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T043106Z-run-c75d7808292c.json",
+          "sha256": "494cc3b5e8d706d793bd6f69725611ffc0b1ed25cc9f80caee7354fec7d791b4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T114939Z-run-c75d7808292c.json",
+          "sha256": "6f27a963cb624914a283d10a9757617f3db94da4455bc5821c5bd5925e3deeb3"
         }
       ]
     },
@@ -1488,6 +1653,21 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T205823Z-run-c75d7808292c.json",
           "sha256": "9240324451b32bf0a952216dcd745d8c619c1bd28564430f47277e5b072bc71a"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T040135Z-run-c75d7808292c.json",
+          "sha256": "7c4233387e8d7941d3d84e6316781063c4a451d888016f7d99f04d499b21434d"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T043106Z-run-c75d7808292c.json",
+          "sha256": "494cc3b5e8d706d793bd6f69725611ffc0b1ed25cc9f80caee7354fec7d791b4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T114939Z-run-c75d7808292c.json",
+          "sha256": "6f27a963cb624914a283d10a9757617f3db94da4455bc5821c5bd5925e3deeb3"
         }
       ]
     },
@@ -1619,6 +1799,21 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T205823Z-run-c75d7808292c.json",
           "sha256": "9240324451b32bf0a952216dcd745d8c619c1bd28564430f47277e5b072bc71a"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T040135Z-run-c75d7808292c.json",
+          "sha256": "7c4233387e8d7941d3d84e6316781063c4a451d888016f7d99f04d499b21434d"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T043106Z-run-c75d7808292c.json",
+          "sha256": "494cc3b5e8d706d793bd6f69725611ffc0b1ed25cc9f80caee7354fec7d791b4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T114939Z-run-c75d7808292c.json",
+          "sha256": "6f27a963cb624914a283d10a9757617f3db94da4455bc5821c5bd5925e3deeb3"
         }
       ]
     },
@@ -1733,6 +1928,21 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T205823Z-run-c75d7808292c.json",
           "sha256": "9240324451b32bf0a952216dcd745d8c619c1bd28564430f47277e5b072bc71a"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T040135Z-run-c75d7808292c.json",
+          "sha256": "7c4233387e8d7941d3d84e6316781063c4a451d888016f7d99f04d499b21434d"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T043106Z-run-c75d7808292c.json",
+          "sha256": "494cc3b5e8d706d793bd6f69725611ffc0b1ed25cc9f80caee7354fec7d791b4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T114939Z-run-c75d7808292c.json",
+          "sha256": "6f27a963cb624914a283d10a9757617f3db94da4455bc5821c5bd5925e3deeb3"
         }
       ]
     },
@@ -1852,6 +2062,21 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T205823Z-run-c75d7808292c.json",
           "sha256": "9240324451b32bf0a952216dcd745d8c619c1bd28564430f47277e5b072bc71a"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T040135Z-run-c75d7808292c.json",
+          "sha256": "7c4233387e8d7941d3d84e6316781063c4a451d888016f7d99f04d499b21434d"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T043106Z-run-c75d7808292c.json",
+          "sha256": "494cc3b5e8d706d793bd6f69725611ffc0b1ed25cc9f80caee7354fec7d791b4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T114939Z-run-c75d7808292c.json",
+          "sha256": "6f27a963cb624914a283d10a9757617f3db94da4455bc5821c5bd5925e3deeb3"
         }
       ]
     },
@@ -1966,6 +2191,21 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T205823Z-run-c75d7808292c.json",
           "sha256": "9240324451b32bf0a952216dcd745d8c619c1bd28564430f47277e5b072bc71a"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T040135Z-run-c75d7808292c.json",
+          "sha256": "7c4233387e8d7941d3d84e6316781063c4a451d888016f7d99f04d499b21434d"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T043106Z-run-c75d7808292c.json",
+          "sha256": "494cc3b5e8d706d793bd6f69725611ffc0b1ed25cc9f80caee7354fec7d791b4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T114939Z-run-c75d7808292c.json",
+          "sha256": "6f27a963cb624914a283d10a9757617f3db94da4455bc5821c5bd5925e3deeb3"
         }
       ]
     },
@@ -2080,6 +2320,21 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T205823Z-run-c75d7808292c.json",
           "sha256": "9240324451b32bf0a952216dcd745d8c619c1bd28564430f47277e5b072bc71a"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T040135Z-run-c75d7808292c.json",
+          "sha256": "7c4233387e8d7941d3d84e6316781063c4a451d888016f7d99f04d499b21434d"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T043106Z-run-c75d7808292c.json",
+          "sha256": "494cc3b5e8d706d793bd6f69725611ffc0b1ed25cc9f80caee7354fec7d791b4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T114939Z-run-c75d7808292c.json",
+          "sha256": "6f27a963cb624914a283d10a9757617f3db94da4455bc5821c5bd5925e3deeb3"
         }
       ]
     },
@@ -2199,6 +2454,21 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T205823Z-run-c75d7808292c.json",
           "sha256": "9240324451b32bf0a952216dcd745d8c619c1bd28564430f47277e5b072bc71a"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T040135Z-run-c75d7808292c.json",
+          "sha256": "7c4233387e8d7941d3d84e6316781063c4a451d888016f7d99f04d499b21434d"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T043106Z-run-c75d7808292c.json",
+          "sha256": "494cc3b5e8d706d793bd6f69725611ffc0b1ed25cc9f80caee7354fec7d791b4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T114939Z-run-c75d7808292c.json",
+          "sha256": "6f27a963cb624914a283d10a9757617f3db94da4455bc5821c5bd5925e3deeb3"
         }
       ]
     },
@@ -2318,6 +2588,21 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T205823Z-run-c75d7808292c.json",
           "sha256": "9240324451b32bf0a952216dcd745d8c619c1bd28564430f47277e5b072bc71a"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T040135Z-run-c75d7808292c.json",
+          "sha256": "7c4233387e8d7941d3d84e6316781063c4a451d888016f7d99f04d499b21434d"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T043106Z-run-c75d7808292c.json",
+          "sha256": "494cc3b5e8d706d793bd6f69725611ffc0b1ed25cc9f80caee7354fec7d791b4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T114939Z-run-c75d7808292c.json",
+          "sha256": "6f27a963cb624914a283d10a9757617f3db94da4455bc5821c5bd5925e3deeb3"
         }
       ]
     },
@@ -2443,6 +2728,21 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T205823Z-run-c75d7808292c.json",
           "sha256": "9240324451b32bf0a952216dcd745d8c619c1bd28564430f47277e5b072bc71a"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T040135Z-run-c75d7808292c.json",
+          "sha256": "7c4233387e8d7941d3d84e6316781063c4a451d888016f7d99f04d499b21434d"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T043106Z-run-c75d7808292c.json",
+          "sha256": "494cc3b5e8d706d793bd6f69725611ffc0b1ed25cc9f80caee7354fec7d791b4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T114939Z-run-c75d7808292c.json",
+          "sha256": "6f27a963cb624914a283d10a9757617f3db94da4455bc5821c5bd5925e3deeb3"
         }
       ]
     },
@@ -2562,6 +2862,21 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T205823Z-run-c75d7808292c.json",
           "sha256": "9240324451b32bf0a952216dcd745d8c619c1bd28564430f47277e5b072bc71a"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T040135Z-run-c75d7808292c.json",
+          "sha256": "7c4233387e8d7941d3d84e6316781063c4a451d888016f7d99f04d499b21434d"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T043106Z-run-c75d7808292c.json",
+          "sha256": "494cc3b5e8d706d793bd6f69725611ffc0b1ed25cc9f80caee7354fec7d791b4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T114939Z-run-c75d7808292c.json",
+          "sha256": "6f27a963cb624914a283d10a9757617f3db94da4455bc5821c5bd5925e3deeb3"
         }
       ]
     },
@@ -2681,6 +2996,21 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T205823Z-run-c75d7808292c.json",
           "sha256": "9240324451b32bf0a952216dcd745d8c619c1bd28564430f47277e5b072bc71a"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T040135Z-run-c75d7808292c.json",
+          "sha256": "7c4233387e8d7941d3d84e6316781063c4a451d888016f7d99f04d499b21434d"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T043106Z-run-c75d7808292c.json",
+          "sha256": "494cc3b5e8d706d793bd6f69725611ffc0b1ed25cc9f80caee7354fec7d791b4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T114939Z-run-c75d7808292c.json",
+          "sha256": "6f27a963cb624914a283d10a9757617f3db94da4455bc5821c5bd5925e3deeb3"
         }
       ]
     },
@@ -2800,6 +3130,21 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T205823Z-run-c75d7808292c.json",
           "sha256": "9240324451b32bf0a952216dcd745d8c619c1bd28564430f47277e5b072bc71a"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T040135Z-run-c75d7808292c.json",
+          "sha256": "7c4233387e8d7941d3d84e6316781063c4a451d888016f7d99f04d499b21434d"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T043106Z-run-c75d7808292c.json",
+          "sha256": "494cc3b5e8d706d793bd6f69725611ffc0b1ed25cc9f80caee7354fec7d791b4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T114939Z-run-c75d7808292c.json",
+          "sha256": "6f27a963cb624914a283d10a9757617f3db94da4455bc5821c5bd5925e3deeb3"
         }
       ]
     },
@@ -2919,6 +3264,386 @@
           "run_ref": "run-c75d7808292c",
           "file": "native-sanitized/20261216T205823Z-run-c75d7808292c.json",
           "sha256": "9240324451b32bf0a952216dcd745d8c619c1bd28564430f47277e5b072bc71a"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T040135Z-run-c75d7808292c.json",
+          "sha256": "7c4233387e8d7941d3d84e6316781063c4a451d888016f7d99f04d499b21434d"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T043106Z-run-c75d7808292c.json",
+          "sha256": "494cc3b5e8d706d793bd6f69725611ffc0b1ed25cc9f80caee7354fec7d791b4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T114939Z-run-c75d7808292c.json",
+          "sha256": "6f27a963cb624914a283d10a9757617f3db94da4455bc5821c5bd5925e3deeb3"
+        }
+      ]
+    },
+    {
+      "work_order": "WO-BROKER-001",
+      "summary": "Phase 3.1 Broker implementation, GateAuthority durable handoff, token lifecycle, credential boundary, adversarial tests, B-1/B-2/B-3/F-094 remediation, and independent GPT-6.1-Sol medium PASS at f28e05a",
+      "execution_surface": "nexus-auto",
+      "requested_model": "nexus/auto",
+      "attribution_scope": "session-aggregate",
+      "public_commits": [],
+      "private_source_commits": [
+        "946a906",
+        "f28e05a"
+      ],
+      "journal_entry_hashes": [
+        {
+          "entry_id": "j_181",
+          "timestamp": "2026-12-17T02:35:00Z",
+          "sha256": "86b4538f46cd54da3b3094449032b8e012e0bd0e4c7a69f47f5729a846061405"
+        },
+        {
+          "entry_id": "j_183",
+          "timestamp": "2026-12-17T03:55:00Z",
+          "sha256": "668e44732fefae3df287da94e8ceb4f1d0eb40c100700f26c3575159a5dec280"
+        },
+        {
+          "entry_id": "j_184",
+          "timestamp": "2026-12-17T04:02:00Z",
+          "sha256": "8cb45ae9b50dd67b8caf8a29854b7493877d24156b78e9619091e264f83e27cf"
+        },
+        {
+          "entry_id": "j_185",
+          "timestamp": "2026-12-17T04:04:00Z",
+          "sha256": "ab9a86d11ed41e16c8313e7278b6a3b9b1c1037a923968fa6a8c4a8f526bc52e"
+        },
+        {
+          "entry_id": "j_186",
+          "timestamp": "2026-12-17T04:15:24Z",
+          "sha256": "40e1eb32d7098befea3f431104acb973d5d2c3d2288d793a9d3247f4b7a4e99f"
+        },
+        {
+          "entry_id": "j_187",
+          "timestamp": "2026-12-17T04:30:00Z",
+          "sha256": "61d1bea4249884048aa25b0ede2906a2e6017990ec982ae5a4b5d40186e76e19"
+        },
+        {
+          "entry_id": "j_188",
+          "timestamp": "2026-12-17T04:30:48Z",
+          "sha256": "6be669511f23fc7ad4e370dd5e2fd7c2a9d32b6b8f6ba662c21b582a90e9a771"
+        }
+      ],
+      "native_evidence_run_refs": [
+        "run-20261215-00",
+        "run-20261215-01",
+        "run-20261215-02",
+        "run-20261215-03",
+        "run-c75d7808292c"
+      ],
+      "native_evidence_hashes": [
+        {
+          "run_ref": "run-20261215-00",
+          "file": "native-sanitized/20261215T095627Z-run-20261215-00.json",
+          "sha256": "a44175c5856b061f22ce890e48115a936481d132e6513e70cf0f36d3cce4fe02"
+        },
+        {
+          "run_ref": "run-20261215-01",
+          "file": "native-sanitized/20261215T095654Z-run-20261215-01.json",
+          "sha256": "a9ba1586b7ea98ff3e17b7588ac891eba02dc49f8ef66a0b72b689ed3389d98d"
+        },
+        {
+          "run_ref": "run-20261215-02",
+          "file": "native-sanitized/20261215T101117Z-run-20261215-02.json",
+          "sha256": "cb339ac0eac4461533178ee349a5663f09fba1bab1076bc03b258cd3d27bca79"
+        },
+        {
+          "run_ref": "run-20261215-03",
+          "file": "native-sanitized/20261215T123357Z-run-20261215-03.json",
+          "sha256": "03d784536dc43a4b98061bb00d1524d73e4247eacb68b3ce0d4f13c60171a8a8"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T100742Z-run-c75d7808292c.json",
+          "sha256": "a61326c159eadbee43aa0eae2a64675869e836e57b5ed6b7efff34e8036c3e41"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T112507Z-run-c75d7808292c.json",
+          "sha256": "c7c170c8fa7a1b300a7da02efe09ce9a64629404dbf9b9d6c88f9ee413df5e74"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T114658Z-run-c75d7808292c.json",
+          "sha256": "deb2136c645211aaa4913eee882330936c12cb11d354a2177fde1af1bb0a6066"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T132410Z-run-c75d7808292c.json",
+          "sha256": "b7acb6c2b43c01ea4f2f0eb8723344b197644edc8552f129fbd037810a0482de"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T132413Z-run-c75d7808292c.json",
+          "sha256": "b772d97d4432d481df457736271d63bd79a84e2c5192d11342dbd033fedb3f23"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T185249Z-run-c75d7808292c.json",
+          "sha256": "bf45ab21fd5588649886a3be81f5b92d9a1824b55711adc11119939c335a6d67"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T185840Z-run-c75d7808292c.json",
+          "sha256": "9198f273c77de814d82a08321334dfa8682ba3faa49c4af7f92ff9586d390bf4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T191703Z-run-c75d7808292c.json",
+          "sha256": "a169e2f5a633c384f2c98cb90ea2ea8da2a40d3a9d3a2737b50af2fe033d35dc"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T193744Z-run-c75d7808292c.json",
+          "sha256": "4519edd92e8c30e75aa40ec984c760a0e50e02e7fae710e42bb91fe1150239f9"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T195805Z-run-c75d7808292c.json",
+          "sha256": "a4e4d1c5d46e12a49100baeaa45cc749383941768114e1c3161ce8f4493566ac"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T201925Z-run-c75d7808292c.json",
+          "sha256": "0f2786e3f3149333f76dd4abccffb7f6f57ab69bb05b0696e9a7a48082b4315d"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T203716Z-run-c75d7808292c.json",
+          "sha256": "94595b8f52c899b630eb7efa3a532bee6585ef146f5d96e99ac344e8b75bd64a"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T205823Z-run-c75d7808292c.json",
+          "sha256": "9240324451b32bf0a952216dcd745d8c619c1bd28564430f47277e5b072bc71a"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T040135Z-run-c75d7808292c.json",
+          "sha256": "7c4233387e8d7941d3d84e6316781063c4a451d888016f7d99f04d499b21434d"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T043106Z-run-c75d7808292c.json",
+          "sha256": "494cc3b5e8d706d793bd6f69725611ffc0b1ed25cc9f80caee7354fec7d791b4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T114939Z-run-c75d7808292c.json",
+          "sha256": "6f27a963cb624914a283d10a9757617f3db94da4455bc5821c5bd5925e3deeb3"
+        }
+      ]
+    },
+    {
+      "work_order": "WO-EXECUTOR-001",
+      "summary": "Phase 3.2 Executor framework, shared canonicalization, protected/secret inventories, SecretOutputScanner, EvidenceStore writer policy, Broker rev4 scoped-exact/final-seal/bounded cleanup, Gate v3 mandatory verifier, 54 contract tests, six GPT-6.1-Sol high remediation cycles, and independent PASS at 583c1c5",
+      "execution_surface": "nexus-auto",
+      "requested_model": "nexus/auto",
+      "attribution_scope": "session-aggregate",
+      "public_commits": [],
+      "private_source_commits": [
+        "0119d93",
+        "8df304d",
+        "ee84950",
+        "c73191c",
+        "8a40593",
+        "583c1c5"
+      ],
+      "journal_entry_hashes": [
+        {
+          "entry_id": "j_213",
+          "timestamp": "2026-12-17T10:01:56Z",
+          "sha256": "e7137d178243b898879d73b24e00c9ce26a6579e38d32695e4f362157de03fa0"
+        },
+        {
+          "entry_id": "j_214",
+          "timestamp": "2026-12-17T10:13:28Z",
+          "sha256": "97e89297e1a0a9e239c42165c3aba3ccdd0f9e5b68e958a13f8dd0a9b3f23177"
+        },
+        {
+          "entry_id": "j_215",
+          "timestamp": "2026-12-17T10:24:44Z",
+          "sha256": "127720e5f52074084cadd7bedf8faa5656f7d335e5e0f7e4a02e04ffddff3900"
+        },
+        {
+          "entry_id": "j_216",
+          "timestamp": "2026-12-17T10:31:33Z",
+          "sha256": "4c535f379ee37425f6eb0349e8bc2a73094db91a57ffaee49f9cd98d53fa2707"
+        },
+        {
+          "entry_id": "j_217",
+          "timestamp": "2026-12-17T10:33:19Z",
+          "sha256": "fe7a0faddb4f32d272b2222e51f1be67caaa0e6acdc813b6d9fecc4891cae54b"
+        },
+        {
+          "entry_id": "j_218",
+          "timestamp": "2026-12-17T10:41:14Z",
+          "sha256": "aebfad87e4fee499c0e65c31979c875d65ad11000f5687b70487e07ebfe54863"
+        },
+        {
+          "entry_id": "j_219",
+          "timestamp": "2026-12-17T10:50:57Z",
+          "sha256": "79d481bb604f0ea1d01e8dac315cc596c45615559eb6ce28226f828ec14244fb"
+        },
+        {
+          "entry_id": "j_220",
+          "timestamp": "2026-12-17T11:01:41Z",
+          "sha256": "c37e57f2e8c6e010c251597e7e188cb2822b18eb3ae0bf8c30c5758645237181"
+        },
+        {
+          "entry_id": "j_221",
+          "timestamp": "2026-12-17T11:09:31Z",
+          "sha256": "327788779f81f51e9a080c4902e9520ca4be42c3aebc7f251d102a52d25d7b85"
+        },
+        {
+          "entry_id": "j_222",
+          "timestamp": "2026-12-17T11:17:50Z",
+          "sha256": "dfa5db706e95e7ab5294ee7d252bfb2814477b7541e4689dad04c060802ed7b8"
+        },
+        {
+          "entry_id": "j_223",
+          "timestamp": "2026-12-17T11:20:06Z",
+          "sha256": "2bdd5bbf3b1bdf4fea506f01d6436cc64136b1ae24def52dfc807b8c7e760775"
+        },
+        {
+          "entry_id": "j_224",
+          "timestamp": "2026-12-17T11:27:31Z",
+          "sha256": "cb73e4c50fa09d6c6f70e34e35fb592d1faaff7d7c247c6f3a03348653debc6f"
+        },
+        {
+          "entry_id": "j_225",
+          "timestamp": "2026-12-17T11:29:57Z",
+          "sha256": "184f7e454665adb21dd4e703499feae2345a6bcfe10162d00fbe1d9bb16aabba"
+        },
+        {
+          "entry_id": "j_226",
+          "timestamp": "2026-12-17T11:41:19Z",
+          "sha256": "8a641a98b023072fea3354c6c504f537df8593e5361119e5974e115d86bbf0d6"
+        },
+        {
+          "entry_id": "j_227",
+          "timestamp": "2026-12-17T11:41:33Z",
+          "sha256": "c96122a9c88c1a995cd5577c8259d060ceba06ccdb1c092036655a704ee004c0"
+        },
+        {
+          "entry_id": "j_228",
+          "timestamp": "2026-12-17T11:49:10Z",
+          "sha256": "16ec418a5a08b3f2eda5fc448a01605ae0fa25060370b9eeb35b2b5d542cbd62"
+        }
+      ],
+      "native_evidence_run_refs": [
+        "run-20261215-00",
+        "run-20261215-01",
+        "run-20261215-02",
+        "run-20261215-03",
+        "run-c75d7808292c"
+      ],
+      "native_evidence_hashes": [
+        {
+          "run_ref": "run-20261215-00",
+          "file": "native-sanitized/20261215T095627Z-run-20261215-00.json",
+          "sha256": "a44175c5856b061f22ce890e48115a936481d132e6513e70cf0f36d3cce4fe02"
+        },
+        {
+          "run_ref": "run-20261215-01",
+          "file": "native-sanitized/20261215T095654Z-run-20261215-01.json",
+          "sha256": "a9ba1586b7ea98ff3e17b7588ac891eba02dc49f8ef66a0b72b689ed3389d98d"
+        },
+        {
+          "run_ref": "run-20261215-02",
+          "file": "native-sanitized/20261215T101117Z-run-20261215-02.json",
+          "sha256": "cb339ac0eac4461533178ee349a5663f09fba1bab1076bc03b258cd3d27bca79"
+        },
+        {
+          "run_ref": "run-20261215-03",
+          "file": "native-sanitized/20261215T123357Z-run-20261215-03.json",
+          "sha256": "03d784536dc43a4b98061bb00d1524d73e4247eacb68b3ce0d4f13c60171a8a8"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T100742Z-run-c75d7808292c.json",
+          "sha256": "a61326c159eadbee43aa0eae2a64675869e836e57b5ed6b7efff34e8036c3e41"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T112507Z-run-c75d7808292c.json",
+          "sha256": "c7c170c8fa7a1b300a7da02efe09ce9a64629404dbf9b9d6c88f9ee413df5e74"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T114658Z-run-c75d7808292c.json",
+          "sha256": "deb2136c645211aaa4913eee882330936c12cb11d354a2177fde1af1bb0a6066"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T132410Z-run-c75d7808292c.json",
+          "sha256": "b7acb6c2b43c01ea4f2f0eb8723344b197644edc8552f129fbd037810a0482de"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T132413Z-run-c75d7808292c.json",
+          "sha256": "b772d97d4432d481df457736271d63bd79a84e2c5192d11342dbd033fedb3f23"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T185249Z-run-c75d7808292c.json",
+          "sha256": "bf45ab21fd5588649886a3be81f5b92d9a1824b55711adc11119939c335a6d67"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T185840Z-run-c75d7808292c.json",
+          "sha256": "9198f273c77de814d82a08321334dfa8682ba3faa49c4af7f92ff9586d390bf4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T191703Z-run-c75d7808292c.json",
+          "sha256": "a169e2f5a633c384f2c98cb90ea2ea8da2a40d3a9d3a2737b50af2fe033d35dc"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T193744Z-run-c75d7808292c.json",
+          "sha256": "4519edd92e8c30e75aa40ec984c760a0e50e02e7fae710e42bb91fe1150239f9"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T195805Z-run-c75d7808292c.json",
+          "sha256": "a4e4d1c5d46e12a49100baeaa45cc749383941768114e1c3161ce8f4493566ac"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T201925Z-run-c75d7808292c.json",
+          "sha256": "0f2786e3f3149333f76dd4abccffb7f6f57ab69bb05b0696e9a7a48082b4315d"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T203716Z-run-c75d7808292c.json",
+          "sha256": "94595b8f52c899b630eb7efa3a532bee6585ef146f5d96e99ac344e8b75bd64a"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261216T205823Z-run-c75d7808292c.json",
+          "sha256": "9240324451b32bf0a952216dcd745d8c619c1bd28564430f47277e5b072bc71a"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T040135Z-run-c75d7808292c.json",
+          "sha256": "7c4233387e8d7941d3d84e6316781063c4a451d888016f7d99f04d499b21434d"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T043106Z-run-c75d7808292c.json",
+          "sha256": "494cc3b5e8d706d793bd6f69725611ffc0b1ed25cc9f80caee7354fec7d791b4"
+        },
+        {
+          "run_ref": "run-c75d7808292c",
+          "file": "native-sanitized/20261217T114939Z-run-c75d7808292c.json",
+          "sha256": "6f27a963cb624914a283d10a9757617f3db94da4455bc5821c5bd5925e3deeb3"
         }
       ]
     }
@@ -3078,6 +3803,30 @@
       "file": "native-sanitized/20261216T205823Z-run-c75d7808292c.json",
       "sha256": "9240324451b32bf0a952216dcd745d8c619c1bd28564430f47277e5b072bc71a",
       "requests": 1799,
+      "current_turn_model": "nexus/auto"
+    },
+    {
+      "run_ref": "run-c75d7808292c",
+      "captured_at_utc": "2026-12-17T04:01:35Z",
+      "file": "native-sanitized/20261217T040135Z-run-c75d7808292c.json",
+      "sha256": "7c4233387e8d7941d3d84e6316781063c4a451d888016f7d99f04d499b21434d",
+      "requests": 2060,
+      "current_turn_model": "nexus/auto"
+    },
+    {
+      "run_ref": "run-c75d7808292c",
+      "captured_at_utc": "2026-12-17T04:31:06Z",
+      "file": "native-sanitized/20261217T043106Z-run-c75d7808292c.json",
+      "sha256": "494cc3b5e8d706d793bd6f69725611ffc0b1ed25cc9f80caee7354fec7d791b4",
+      "requests": 2126,
+      "current_turn_model": "nexus/auto"
+    },
+    {
+      "run_ref": "run-c75d7808292c",
+      "captured_at_utc": "2026-12-17T11:49:39Z",
+      "file": "native-sanitized/20261217T114939Z-run-c75d7808292c.json",
+      "sha256": "6f27a963cb624914a283d10a9757617f3db94da4455bc5821c5bd5925e3deeb3",
+      "requests": 2715,
       "current_turn_model": "nexus/auto"
     }
   ],
@@ -3441,10 +4190,162 @@
       "reviewer_model": "gpt-6.1-sol high",
       "verdict": "PASS",
       "record_sha256": "c0dc912729337880ce15c4e7ed25c92918820290cc6379467e1473a9ce427711"
+    },
+    {
+      "review_id": "20261216T215513Z-f8a4345",
+      "commit": "f8a43452dab3128ecfa8c0f0187667726f9d43ea",
+      "work_order": "docs/build-controller/WO-BROKER-CONTRACT-REDTEAM-001.md",
+      "reviewer_model": "gpt-6.1-sol high",
+      "verdict": "FAIL",
+      "record_sha256": "6a28ab1352bbe5d2b3545bcf142bfab1ab933fd36edf2cff9f0874f9f35ebbb5"
+    },
+    {
+      "review_id": "20261216T222922Z-0e4eecc",
+      "commit": "0e4eecce33813a9eedb396a748b70b5d540a5e06",
+      "work_order": "docs/build-controller/WO-BROKER-CONTRACT-REVIEW-002.md",
+      "reviewer_model": "gpt-6-luna high",
+      "verdict": "FAIL",
+      "record_sha256": "8c319c3b9dfd884d1cb052339d46ada0835c5ff5a1b26f425bf15b77ff3d54ba"
+    },
+    {
+      "review_id": "20261217T015159Z-22629c0",
+      "commit": "22629c03e0e94e996bdedbad3fcbf64b6f2a5db6",
+      "work_order": "docs/build-controller/WO-DEMO-002-interactive-authority-demo.md",
+      "reviewer_model": "gpt-6.1-sol medium",
+      "verdict": "FAIL",
+      "record_sha256": "3bfe741548f15ec766e008c727c48647dc4db9bc6974a9b1d2ea707fb909c557"
+    },
+    {
+      "review_id": "20261217T040413Z-e4c634b",
+      "commit": "e4c634bde2ffdbf165d9a6a71b56da04d42f59a8",
+      "work_order": "docs/build-controller/WO-BROKER-001-implement-phase-3-1-broker.md",
+      "reviewer_model": "gpt-6.1-sol medium",
+      "verdict": "FAIL",
+      "record_sha256": "2c1f8dee6f9e4c4bb5f2834dbb13747bf82a068f34195e020681bc2b376e7a49"
+    },
+    {
+      "review_id": "20261217T042009Z-f28e05a",
+      "commit": "f28e05a08d3c60781aeb9a2e8f7eb378142bfb7f",
+      "work_order": "docs/build-controller/WO-BROKER-001-implement-phase-3-1-broker.md",
+      "reviewer_model": "gpt-6.1-sol medium",
+      "verdict": "PASS",
+      "record_sha256": "eac4b99c35549863c5899f91ad0b93ed67b10f380b09bd72e8cbeccf7bc8390b"
+    },
+    {
+      "review_id": "20261217T053148Z-c296959",
+      "commit": "c2969595870bc2c30e3164463df2a59c7065d9cb",
+      "work_order": "docs/build-controller/WO-PHASE3-CONTRACTS-REDTEAM-001.md",
+      "reviewer_model": "gpt-6.1-sol high",
+      "verdict": "FAIL",
+      "record_sha256": "1ccd871e3fb3935d3ea3a605b3da5d7a4c5a7bd1d70251055d0e8bef6846ca63"
+    },
+    {
+      "review_id": "20261217T055053Z-c7760f8",
+      "commit": "c7760f896efea07a8e63ca432257176e8f0cd5f9",
+      "work_order": "docs/build-controller/WO-PHASE3-CONTRACTS-REDTEAM-001.md",
+      "reviewer_model": "gpt-6.1-sol high",
+      "verdict": "FAIL",
+      "record_sha256": "096da47bdd01ddd199d5dc4a7b92e3bf07a11cb2a046da2c151aac55bb847bf3"
+    },
+    {
+      "review_id": "20261217T060815Z-0a72d7c",
+      "commit": "0a72d7c0e31062ed3700ac7e64fdaadb3574e03b",
+      "work_order": "docs/build-controller/WO-PHASE3-CONTRACTS-REDTEAM-001.md",
+      "reviewer_model": "gpt-6.1-sol high",
+      "verdict": "FAIL",
+      "record_sha256": "81f7c320c1644543735edf8e915daaa780db878b558e12ebe9f59ab0371ceaea"
+    },
+    {
+      "review_id": "20261217T062100Z-c5543f5",
+      "commit": "c5543f5f9674e09ac093dad913c068f4f499b07c",
+      "work_order": "docs/build-controller/WO-PHASE3-CONTRACTS-REDTEAM-001.md",
+      "reviewer_model": "gpt-6.1-sol high",
+      "verdict": "FAIL",
+      "record_sha256": "f319586c0405e15950ba8b02d822a961d70673502c2814737e28cd79270a618f"
+    },
+    {
+      "review_id": "20261217T063454Z-4a3b85e",
+      "commit": "4a3b85ee1aa0f847464eb8b8e3df1be2ec15df06",
+      "work_order": "docs/build-controller/WO-PHASE3-CONTRACTS-REDTEAM-001.md",
+      "reviewer_model": "gpt-6.1-sol high",
+      "verdict": "FAIL",
+      "record_sha256": "6a60937b5e9d9b75f3c23a3bbb66deb1d925f52affeea1587a1df3970bf18bb3"
+    },
+    {
+      "review_id": "20261217T064811Z-e694d38",
+      "commit": "e694d38aaf6a52b637c1ff7a2140b0198d70b061",
+      "work_order": "docs/build-controller/WO-PHASE3-CONTRACTS-REDTEAM-001.md",
+      "reviewer_model": "gpt-6.1-sol high",
+      "verdict": "FAIL",
+      "record_sha256": "1591a71d4101fe4e67536c4372b96b22a9c1d8da365038b50be9d9c2c6a85067"
+    },
+    {
+      "review_id": "20261217T070248Z-011db3f",
+      "commit": "011db3fdee66cef2057f033388facb2ed5db88f1",
+      "work_order": "docs/build-controller/WO-PHASE3-CONTRACTS-REDTEAM-001.md",
+      "reviewer_model": "gpt-6.1-sol high",
+      "verdict": "PASS",
+      "record_sha256": "f2e61d559c0bc4bc2eb79381b25f2f3c90843b97c843b6ae6a31725c7d28c685"
+    },
+    {
+      "review_id": "20261217T101457Z-d7afbb3",
+      "commit": "d7afbb3da6ae7da4918a19451b04dc3c49de80c1",
+      "work_order": "docs/build-controller/WO-EXECUTOR-001-implement-phase-3-2-executor.md",
+      "reviewer_model": "gpt-6.1-sol high",
+      "verdict": "FAIL",
+      "record_sha256": "ed2e2176b9a8352aab6769f275a17002a6e4b2984b9fd4998fdf76ffa6d90561"
+    },
+    {
+      "review_id": "20261217T103327Z-dc19fa5",
+      "commit": "dc19fa52aceb6e70748664cfc3aab1b90d8988ad",
+      "work_order": "docs/build-controller/WO-EXECUTOR-001-implement-phase-3-2-executor.md",
+      "reviewer_model": "gpt-6.1-sol high",
+      "verdict": "FAIL",
+      "record_sha256": "31295307c13f5c1050407f51f6b31f0f1bdb892315758dbaf70c2d5d8fe10455"
+    },
+    {
+      "review_id": "20261217T105308Z-8df304d",
+      "commit": "8df304def95dab0a2310788c63695d89705f0697",
+      "work_order": "docs/build-controller/WO-EXECUTOR-001-implement-phase-3-2-executor.md",
+      "reviewer_model": "gpt-6.1-sol high",
+      "verdict": "FAIL",
+      "record_sha256": "4298725ba14411297b90fc4597a75236ab49561727ae7d308a254d37f5d03f54"
+    },
+    {
+      "review_id": "20261217T111058Z-ee84950",
+      "commit": "ee8495082ce504b4979bc923f2702a9d4a5a3320",
+      "work_order": "docs/build-controller/WO-EXECUTOR-001-implement-phase-3-2-executor.md",
+      "reviewer_model": "gpt-6.1-sol high",
+      "verdict": "FAIL",
+      "record_sha256": "4ed1fccb489f0d97760cfe9ae6d0441f37f2631382ad2f2e2c91eac2694ce7ea"
+    },
+    {
+      "review_id": "20261217T112130Z-c73191c",
+      "commit": "c73191cb87def7b06cb87cd00743bf7865ed2789",
+      "work_order": "docs/build-controller/WO-EXECUTOR-001-implement-phase-3-2-executor.md",
+      "reviewer_model": "gpt-6.1-sol high",
+      "verdict": "FAIL",
+      "record_sha256": "7ea6d46ac249383e69fdf52238a748baa81a9567e4950ff2a36d2a176b49f11f"
+    },
+    {
+      "review_id": "20261217T113131Z-8a40593",
+      "commit": "8a4059307047c24f37ee3add3b1f857788847abb",
+      "work_order": "docs/build-controller/WO-EXECUTOR-001-implement-phase-3-2-executor.md",
+      "reviewer_model": "gpt-6.1-sol high",
+      "verdict": "FAIL",
+      "record_sha256": "f656f3768db1dd7dfba3ead63b6bd5c06ee63a5c74879792192cdd698145e58f"
+    },
+    {
+      "review_id": "20261217T114259Z-583c1c5",
+      "commit": "583c1c55981b8ef627e4d2ed541327c4bbd0b0f6",
+      "work_order": "docs/build-controller/WO-EXECUTOR-001-implement-phase-3-2-executor.md",
+      "reviewer_model": "gpt-6.1-sol high",
+      "verdict": "PASS",
+      "record_sha256": "e82002cd80b386da325825146708c7daffd8c5fe9447f32809e51a19caa66cb4"
     }
   ],
   "journal": {
-    "entry_count": 162,
-    "head_sha256": "85c5e424f5857e54351ba6814cd1eb80c85f36db154ab4b597143000f65f26cc"
+    "entry_count": 228,
+    "head_sha256": "16ec418a5a08b3f2eda5fc448a01605ae0fa25060370b9eeb35b2b5d542cbd62"
   }
 }

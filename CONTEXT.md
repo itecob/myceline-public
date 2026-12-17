@@ -8,9 +8,9 @@ Myceline is an agentic framework for local and hosted model inference that does 
 
 ## Current state
 
-**Phase 2 complete and accepted by independent GPT-Sol high milestone audit re-run 9; Phase 3 Broker is ready to start. `BUILD-STATE.md` is authoritative.**
+**Phase 3.2 complete and accepted by independent GPT-Sol high review with zero findings; Phase 3.3 capability adapters are next. `BUILD-STATE.md` is authoritative.**
 
-Journal, State Store, Evidence Store, Capability Registry, Policy Engine, Floor Enforcement, Gate, controlled filesystem adapter, and M1 vertical-slice demo are implemented with passing tests. Nexus Auto runtime integration is planned as the final build phase.
+Journal, State Store, Evidence Store, Capability Registry, Policy Engine, Floor Enforcement, Gate, Broker, Executor framework, controlled filesystem adapter, and M1 demos are implemented with passing tests. Phase 3.3 capability adapters are specified and approved but not yet implemented. Nexus Auto runtime integration is planned as the final build phase.
 
 This is the sanitized public mirror. The canonical build journal, raw review records, detailed findings register, and private evidence are kept in a private audit archive.
 
@@ -33,11 +33,25 @@ Myceline targets a local workstation with one or more GPUs and sufficient system
 
 ## How to pick up from here
 
-1. Read `AGENT-RULES.md` — including the mandatory public-repository guardrail order before any push.
+1. Read `AGENT-RULES.md` — including the mandatory completed-turn publication gate and public-repository guardrail order before any push.
 2. Read `docs/build-plan.md` — architecture and phased build order.
 3. Read `policy/floor.json` — non-overridable constraints.
 4. Read `BUILD-STATE.md` — current state and next step.
 5. Read the validation contract for the component being worked on.
+
+## Completed-turn publication gate
+
+A turn is **completed** only when the work has been independently reviewed **PASS**, approved or accepted by the CEO, is in its final state, and the agent is returning to the CEO ready to move on. Unreviewed, unapproved, or non-final work is **not** pushed to either GitHub remote.
+
+When a turn is completed, publishing is part of being done:
+
+1. Commit and push the reviewed work and closure records to the private archive `itecob/myceline` after private preflight and CI pass.
+2. Export only public-safe files into the separate sanitized repository `itecob/myceline-public`. Never push private history or the private remote to the public remote.
+3. Sanitize every public-facing file before commit. Never publish raw session IDs, local absolute paths, personal email addresses, machine specifications or fingerprints, `.private-evidence/`, raw Nexus exports or screenshots, private review records or worktrees, the private build journal, the findings register, credentials, or unfixed exploit details.
+4. Run the public guardrails in the exact order required by `AGENT-RULES.md`, publish through a branch and protected pull request, wait for `validate` CI to pass, merge, and verify local `main` matches `origin/main`.
+5. Record the private push, public PR/merge, and any publication limitation in the private journal and `BUILD-STATE.md`.
+
+Returning to the CEO with "done" while either the private push or the sanitized public publication is missing is incomplete and must be reported explicitly.
 
 ## Vocabulary (locked)
 

@@ -8,6 +8,7 @@ import json
 import os
 import posixpath
 import re
+import time
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -60,6 +61,10 @@ class JournalCorrupt(RuntimeError):
     """Raised when existing journal history cannot be trusted."""
 
 
+class JournalBusy(RuntimeError):
+    """Raised when a bounded journal lock attempt cannot acquire the journal."""
+
+
 class Journal:
     """Append-only journal split into hash-chained segment files."""
 
@@ -88,13 +93,14 @@ class Journal:
         record: dict[str, Any],
         *,
         record_type: str = "DECISION_RECORDED",
+        lock_timeout_seconds: float | None = None,
     ) -> dict[str, Any]:
         if record_type not in {"DECISION_RECORDED", "STATE_MUTATION", "EVIDENCE_INSERT"}:
             raise ValueError("public append may only create DECISION_RECORDED, STATE_MUTATION, or EVIDENCE_INSERT records")
         clean_record = self._validate_caller_record(record, record_type)
 
         with self.lock_path.open("a+") as lock_handle:
-            fcntl.flock(lock_handle.fileno(), fcntl.LOCK_EX)
+            self._acquire_exclusive(lock_handle, lock_timeout_seconds)
             validation = self.validate_detailed()
             if not validation.valid:
                 self._seal_segments()
@@ -187,10 +193,31 @@ class Journal:
             return "record does not carry its segment's prior-segment hash", active_segment_id, segment_prev_last_hash
         return None, active_segment_id, segment_prev_last_hash
 
-    def flush(self) -> None:
+    @staticmethod
+    def _acquire_exclusive(lock_handle: Any, lock_timeout_seconds: float | None) -> None:
+        if lock_timeout_seconds is None:
+            fcntl.flock(lock_handle.fileno(), fcntl.LOCK_EX)
+            return
+        if isinstance(lock_timeout_seconds, bool) or not isinstance(lock_timeout_seconds, (int, float)):
+            raise ValueError("lock_timeout_seconds must be a non-negative finite number")
+        timeout = float(lock_timeout_seconds)
+        if timeout != timeout or timeout < 0 or timeout == float("inf"):
+            raise ValueError("lock_timeout_seconds must be a non-negative finite number")
+        deadline = time.monotonic() + timeout
+        while True:
+            try:
+                fcntl.flock(lock_handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                return
+            except BlockingIOError as error:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise JournalBusy("journal lock timeout") from error
+                time.sleep(min(0.01, remaining))
+
+    def flush(self, *, lock_timeout_seconds: float | None = None) -> None:
         """Make every journal segment durable, including any segment written before a rotation."""
         with self.lock_path.open("a+") as lock_handle:
-            fcntl.flock(lock_handle.fileno(), fcntl.LOCK_EX)
+            self._acquire_exclusive(lock_handle, lock_timeout_seconds)
             segments = self._segments()
             for path in segments:
                 self._fsync_path(path)

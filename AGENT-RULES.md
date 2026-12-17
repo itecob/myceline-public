@@ -1,6 +1,6 @@
 # Agent Operating Rules
 
-These rules apply to every agent working in the sanitized public repository. The canonical full-audit repository is private.
+These rules apply to every agent working in the sanitized public repository, including cold-start agents. The canonical full-audit repository is private (`itecob/myceline`). The sanitized public mirror is `itecob/myceline-public`. **Never push from the private archive to the public remote.**
 
 ## Before you start
 
@@ -8,22 +8,35 @@ These rules apply to every agent working in the sanitized public repository. The
 2. Read `CONTEXT.md` and `BUILD-STATE.md`.
 3. Read the validation contract for the component you are about to change.
 
-## Public repository guardrails — mandatory before any push
+## Completed-turn publication gate — mandatory for every completed turn
 
-Run these in exact order before any push:
+A turn is **completed** only when the work has been independently reviewed **PASS**, approved or accepted by the CEO, is in its final state, and the agent is returning to the CEO with the work ready to move on. Unreviewed, unapproved, or non-final work is **not** pushed to either GitHub remote.
 
-1. `./preflight.sh --strict`
-2. `./scripts/ci.sh`
-3. `python3 scripts/public_safety_check.py --all`
-4. Full-history secret scan: `gitleaks detect --source . --log-opts="--all" --redact --no-banner`
-5. `git status --short` must be clean; inspect `git diff --cached` and `git log -1 --stat`
-6. Only then `git push`.
+When a turn is completed, publishing is part of being done. Both of the following are required before the agent reports the turn complete.
 
-The repository installs `.githooks/pre-commit` and `.githooks/pre-push`, and GitHub Actions repeats the safety check and gitleaks scan server-side. Never bypass hooks with `--no-verify`. If a required tool is missing, stop and install it; do not skip the check.
+### 1. Private archive push
 
-The `main` branch is protected: changes must arrive through a pull request and the required `validate` CI check must pass. Do not force-push or delete `main`.
+1. Commit the reviewed implementation and administrative closure records locally.
+2. Run `./preflight.sh --strict` and `./scripts/ci.sh`.
+3. Push `master` to the private archive `origin` (`itecob/myceline`).
+4. Verify the working tree is clean and local `master` is not ahead of `origin/master`.
 
-Never commit raw session IDs, local absolute paths, personal email addresses, machine specifications/fingerprints, `.private-evidence/`, raw Nexus usage exports, API keys, tokens, private keys, or unfixed exploit details to the public repository. Public attribution uses opaque run references and separately records external GPT reviews; never label a GPT review as Nexus Auto activity.
+### 2. Sanitized public publication
+
+1. Export only public-safe files to `itecob/myceline-public`; never push private history or the private remote to the public remote.
+2. Sanitize every public-facing document before commit. Never publish raw session IDs, local absolute paths, personal email addresses, machine specifications or fingerprints, `.private-evidence/`, raw Nexus usage exports, raw screenshots, private review records or worktrees, the private build journal, the findings register, API keys, tokens, private keys, or unfixed exploit details. Public attribution uses opaque run references; GPT reviews are external and are not Nexus Auto activity.
+3. From the sanitized public repository, run these checks in this exact order:
+   - `./preflight.sh --strict`
+   - `./scripts/ci.sh`
+   - `python3 scripts/public_safety_check.py --all`
+   - Full-history secret scan: `gitleaks detect --source . --log-opts="--all" --redact --no-banner`
+   - Confirm `git status --short` is clean; inspect `git diff --cached` and `git log -1 --stat`.
+4. Publish through a branch and protected pull request; wait for the public `validate` CI check to pass; merge to `main`; verify local `main` matches `origin/main`.
+5. Record the private push, public PR/merge, and any publication limitation in the private build journal and `BUILD-STATE.md`.
+
+The public repository installs `.githooks/pre-commit` and `.githooks/pre-push`, and GitHub Actions repeats the safety check and gitleaks scan server-side. Never bypass hooks with `--no-verify`. If a required tool is missing or a scan fails, stop and report the failure; do not skip the check or publish unsanitized content.
+
+Returning to the CEO with "done" while either the private push or the sanitized public publication is missing is incomplete and must be reported explicitly.
 
 ## While you work
 

@@ -8,7 +8,7 @@
 **Track:** Indie
 **Model option:** Nexus Auto primary implementation; GPT/Codex independent reviews (external to Nexus Auto, separately attributed)
 **Coding agent:** ChatGPT desktop app through Nexus CLI
-**Public repository:** https://github.com/itecob/myceline
+**Public repository:** https://github.com/itecob/myceline-public
 
 ## Dates and obligations
 

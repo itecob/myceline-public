@@ -6,13 +6,27 @@ import hashlib
 import json
 import math
 import re
+import secrets
 import sqlite3
 from fractions import Fraction
+from pathlib import Path
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from typing import Any, Literal
 
+from .canonical import ENVELOPE_SCHEMA_VERSION, LEGACY_ENVELOPE_SCHEMA_VERSION
+from .broker import (
+    Broker,
+    BrokerDenied,
+    BrokerResult,
+    BrokerToken,
+    FrozenAuthorizedEnvelope,
+    GateAuthority,
+    GateDispatchAuthorization,
+    authorization_hash,
+    compute_envelope_hash,
+)
 from .floor import FloorEnforcer, FloorEnvelope, FloorResult, FloorState, _envelope_hash as floor_envelope_hash
 from .journal import Journal
 from .policy import (
@@ -93,6 +107,7 @@ class _FrozenEnvelope:
     principal: str
     capability: str
     resource: str
+    destination: str | None
     arguments_json: str
     contract_id: str
     allowed_phases: tuple[str, ...]
@@ -107,6 +122,8 @@ class _FrozenEnvelope:
     floor_tainted_sources: tuple[str, ...]
     grants_json: str | None
     envelope_hash: str
+    canonicalization_profile: str | None = None
+    schema_version: str = LEGACY_ENVELOPE_SCHEMA_VERSION
 
     @property
     def arguments(self) -> dict[str, Any]:
@@ -534,6 +551,8 @@ class Gate:
         validator: Any = None,
         policy_version: str | None = None,
         postcondition: Callable[[Proposal, Any], bool] | None = None,
+        broker: Broker | None = None,
+        canonicalizer: Any = None,
     ) -> None:
         self._policy = policy
         self._journal = journal
@@ -544,6 +563,43 @@ class Gate:
         self._validator = validator or StructuralValidator()
         self._policy_version = policy_version or getattr(policy, "policy_version", "v1")
         self._postcondition = postcondition
+        self._canonicalizer = canonicalizer
+        if canonicalizer is not None:
+            if getattr(self._policy, "_canonicalizer", None) is None:
+                self._policy._canonicalizer = canonicalizer
+            if getattr(self._floor, "_canonicalizer", None) is None:
+                self._floor._canonicalizer = canonicalizer
+        self._broker: Broker | None = None
+        db_path = getattr(state_store, "db_path", None) if state_store is not None else None
+        self._gate_authority: GateAuthority | None = None
+        if db_path is not None:
+            self._gate_authority = GateAuthority(
+                db_path,
+                policy_version_provider=lambda: self._current_policy_version(),
+                clock=lambda: self._now(),
+            )
+        if broker is not None:
+            self.attach_broker(broker)
+
+    @property
+    def gate_authority(self) -> GateAuthority | None:
+        """Gate-owned durable authority exposed to trusted Broker wiring only."""
+        return self._gate_authority
+
+    def attach_broker(self, broker: Broker) -> None:
+        if not isinstance(broker, Broker):
+            raise TypeError("broker must be a Broker")
+        if self._state_store is None:
+            raise ValueError("broker integration requires a state store")
+        db_path = Path(self._state_db_path()).resolve()
+        if Path(broker.gate_authority.db_path).resolve() != db_path:
+            raise ValueError("broker GateAuthority must use the Gate state store database")
+        self._gate_authority = broker.gate_authority
+        self._gate_authority.bind_live_authority(
+            policy_version_provider=lambda: self._current_policy_version(),
+            clock=lambda: self._now(),
+        )
+        self._broker = broker
 
     def dispatch(self, proposal: Proposal | dict[str, Any]) -> Decision:
         try:
@@ -624,7 +680,7 @@ class Gate:
         try:
             if self._recompute_envelope_hash(envelope) != envelope.envelope_hash:
                 raise _GateBlock("envelope snapshot changed after authorization", "snapshot_changed")
-            active_decision = self._linearize_dispatch(envelope, context, approval, owner)
+            active_decision, authorization, frozen_authorized = self._linearize_dispatch(envelope, context, approval, owner)
         except _GateBlock as block:
             terminal_hash = block.verdict_hash or decision.verdict_hash
             try:
@@ -636,8 +692,14 @@ class Gate:
             return self._block(envelope, context, f"dispatch linearization failed: {type(error).__name__}", "dispatch_linearization_failed", decision.verdict_hash)
         try:
             self._journal_lifecycle("DISPATCHED", envelope, context, "ALLOW", active_decision.verdict_hash)
+            self._journal.flush()
         except Exception:
-            return self._block(envelope, context, "dispatch journal failed after linearization", "journal_pre_dispatch_failed", active_decision.verdict_hash)
+            return GateOutcome(
+                "RECONCILING", "dispatch journal failed after linearization", "journal_pre_dispatch_failed",
+                envelope.envelope_hash, owner, active_decision.verdict_hash,
+            )
+        if self._broker is not None:
+            return self._execute_broker_and_commit(envelope, context, active_decision, owner, authorization, frozen_authorized)
         return self._execute_and_commit(envelope, context, active_decision, owner)
 
     def _reserve_dispatch_ownership(self, envelope: _FrozenEnvelope, context: GateContext,
@@ -671,7 +733,7 @@ class Gate:
             conn.close()
 
     def _linearize_dispatch(self, envelope: _FrozenEnvelope, context: GateContext,
-                            approval: ApprovalRecord | None, owner: str) -> PolicyDecision:
+                            approval: ApprovalRecord | None, owner: str) -> tuple[PolicyDecision, GateDispatchAuthorization | None, FrozenAuthorizedEnvelope | None]:
         conn = sqlite3.connect(self._state_db_path(), timeout=5, isolation_level=None)
         try:
             conn.execute("PRAGMA busy_timeout=5000")
@@ -717,11 +779,51 @@ class Gate:
                 raise _GateBlock("policy version changed before dispatch", "policy_version_mismatch")
             self._assert_linearized_approval(approval, envelope, current)
             self._assert_deadline_value(deadline, current)
+            registration = None
+            if self._broker is not None:
+                registration = self._broker.adapter_registry.for_capability(envelope.capability)
+                if registration is None:
+                    raise _GateBlock("broker adapter unregistered", "broker_adapter_unregistered")
             cursor = conn.execute("UPDATE gate_dispatch_claims SET status = 'ACCEPTED' WHERE envelope_hash = ? AND owner = ? AND status = 'RESERVED'", (envelope.envelope_hash, owner))
             if cursor.rowcount != 1:
                 raise _GateBlock("dispatch claim could not be accepted", "dispatch_claim_mismatch")
+            authorization: GateDispatchAuthorization | None = None
+            frozen_authorized: FrozenAuthorizedEnvelope | None = None
+            if self._broker is not None:
+                if self._gate_authority is None:
+                    raise _GateBlock("broker authority unavailable", "broker_authority_unavailable")
+                issued_at = self._now().astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+                deadline_text = None if deadline is None else deadline.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+                approval_hash = self._approval_hash(approval) if approval is not None else None
+                authorization_draft = GateDispatchAuthorization(
+                    authorization_id=secrets.token_hex(16),
+                    authorization_hash="",
+                    envelope_hash=envelope.envelope_hash,
+                    dispatch_owner=owner,
+                    run_id=envelope.run_id,
+                    request_id=envelope.request_id,
+                    principal=envelope.principal,
+                    policy_version=envelope.policy_version,
+                    capability=envelope.capability,
+                    resource=envelope.resource,
+                    destination=envelope.destination,
+                    audience=registration.adapter_id,
+                    verdict_hash=current.verdict_hash,
+                    approval_hash=approval_hash,
+                    authorization_deadline=deadline_text,
+                    state_version=envelope.state_version,
+                    issued_at_utc=issued_at,
+                )
+                authorization = replace(authorization_draft, authorization_hash=authorization_hash(authorization_draft))
+                frozen_authorized = self._frozen_authorized_envelope(envelope, authorization, registration.adapter_id)
+                if compute_envelope_hash(frozen_authorized) != envelope.envelope_hash:
+                    raise _GateBlock("authorized envelope hash mismatch", "envelope_hash_mismatch")
+                try:
+                    self._gate_authority.record_authorization(conn, authorization, frozen_authorized)
+                except BrokerDenied as error:
+                    raise _GateBlock(f"broker authorization failed: {error.reason_code}", "broker_authorization_failed") from error
             conn.execute("COMMIT")
-            return current
+            return current, authorization, frozen_authorized
         except _GateBlock:
             conn.execute("ROLLBACK")
             raise
@@ -742,6 +844,7 @@ class Gate:
 
     @staticmethod
     def _ensure_claim_tables(conn: sqlite3.Connection) -> None:
+        GateAuthority.ensure_schema(conn)
         conn.execute("CREATE TABLE IF NOT EXISTS gate_dispatch_claims (envelope_hash TEXT PRIMARY KEY, owner TEXT NOT NULL, request_id TEXT NOT NULL, state_version INTEGER NOT NULL, expected_state TEXT NOT NULL, policy_version TEXT NOT NULL, approval_hash TEXT, created_at TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'RESERVED')")
         try:
             conn.execute("ALTER TABLE gate_dispatch_claims ADD COLUMN status TEXT NOT NULL DEFAULT 'RESERVED'")
@@ -839,6 +942,96 @@ class Gate:
             raise _GateBlock("state store database unavailable", "state_store_unavailable")
         return str(path)
 
+    @staticmethod
+    def _frozen_authorized_envelope(envelope: _FrozenEnvelope, authorization: GateDispatchAuthorization,
+                                    audience: str) -> FrozenAuthorizedEnvelope:
+        return FrozenAuthorizedEnvelope(
+            authorization_id=authorization.authorization_id,
+            authorization_hash=authorization.authorization_hash,
+            envelope_hash=envelope.envelope_hash,
+            proposal_id=envelope.proposal_id,
+            run_id=envelope.run_id,
+            principal=envelope.principal,
+            capability=envelope.capability,
+            resource=envelope.resource,
+            arguments_json=envelope.arguments_json,
+            destination=envelope.destination,
+            contract_id=envelope.contract_id,
+            allowed_phases=tuple(envelope.allowed_phases),
+            allowed_capabilities=tuple(envelope.allowed_capabilities),
+            policy_version=envelope.policy_version,
+            expected_state=envelope.expected_state,
+            state_version=envelope.state_version,
+            risk_threshold=envelope.risk_threshold,
+            request_id=envelope.request_id,
+            floor_taint=envelope.floor_taint,
+            floor_context_json=envelope.floor_context_json,
+            floor_tainted_sources=tuple(envelope.floor_tainted_sources),
+            grants_json=envelope.grants_json,
+            approval_hash=authorization.approval_hash,
+            audience=audience,
+            canonicalization_profile=envelope.canonicalization_profile,
+            schema_version=envelope.schema_version,
+        )
+
+    def _execute_broker_and_commit(self, envelope: _FrozenEnvelope, context: GateContext,
+                                   decision: PolicyDecision, owner: str,
+                                   authorization: GateDispatchAuthorization | None,
+                                   frozen_authorized: FrozenAuthorizedEnvelope | None) -> GateOutcome:
+        if self._broker is None or authorization is None:
+            self._record_reconciling(envelope, context, "broker authorization unavailable", decision.verdict_hash)
+            return GateOutcome("RECONCILING", "broker authorization unavailable", "broker_authorization_unavailable", envelope.envelope_hash, owner, decision.verdict_hash)
+        try:
+            minted = self._broker.mint(authorization)
+        except Exception:
+            self._record_reconciling(envelope, context, "broker mint failed", decision.verdict_hash)
+            return GateOutcome("RECONCILING", "broker mint failed", "broker_mint_failed", envelope.envelope_hash, owner, decision.verdict_hash)
+        if isinstance(minted, BrokerResult):
+            reason_code = minted.reason_code if isinstance(minted.reason_code, str) else "denied"
+            self._record_reconciling(envelope, context, f"broker mint denied: {reason_code}", decision.verdict_hash)
+            return GateOutcome("RECONCILING", "broker mint denied", f"broker_mint_{reason_code}", envelope.envelope_hash, owner, decision.verdict_hash)
+        if not isinstance(minted, BrokerToken):
+            self._record_reconciling(envelope, context, "broker mint returned invalid result", decision.verdict_hash)
+            return GateOutcome("RECONCILING", "broker mint returned invalid result", "broker_mint_invalid", envelope.envelope_hash, owner, decision.verdict_hash)
+        registration = self._broker.adapter_registry.for_audience(minted.audience)
+        if registration is None:
+            self._record_reconciling(envelope, context, "broker callback unavailable", decision.verdict_hash)
+            return GateOutcome("RECONCILING", "broker callback unavailable", "broker_callback_unavailable", envelope.envelope_hash, owner, decision.verdict_hash)
+        try:
+            result = self._broker.with_credential(minted, registration.callback)
+        except Exception:
+            self._record_reconciling(envelope, context, "broker dispatch raised", decision.verdict_hash)
+            return GateOutcome("RECONCILING", "broker dispatch raised", "broker_dispatch_failed", envelope.envelope_hash, owner, decision.verdict_hash)
+        if not isinstance(result, BrokerResult) or result.status != "SUCCEEDED":
+            reason_code = result.reason_code if isinstance(result, BrokerResult) and isinstance(result.reason_code, str) else "invalid_result"
+            self._record_reconciling(envelope, context, f"broker dispatch unresolved: {reason_code}", decision.verdict_hash)
+            return GateOutcome("RECONCILING", "broker dispatch did not succeed", f"broker_{reason_code}", envelope.envelope_hash, owner, decision.verdict_hash)
+        frozen_proposal = self._frozen_proposal(envelope)
+        try:
+            self._journal_lifecycle("RESULT_RECORDED", envelope, context, "ALLOW", decision.verdict_hash)
+        except Exception:
+            return GateOutcome("RECONCILING", "result journal failed after dispatch", "journal_post_dispatch_failed", envelope.envelope_hash, owner, decision.verdict_hash)
+        verifier = getattr(self._broker, "execution_verifier", None)
+        if not callable(verifier) or not isinstance(frozen_authorized, FrozenAuthorizedEnvelope):
+            self._record_reconciling(envelope, context, "mandatory brokered-result verifier unavailable", decision.verdict_hash)
+            return GateOutcome("RECONCILING", "mandatory brokered-result verifier unavailable", "broker_verifier_unavailable", envelope.envelope_hash, owner, decision.verdict_hash)
+        try:
+            verified = bool(verifier(frozen_authorized, result))
+        except Exception:
+            verified = False
+        if not verified:
+            self._record_reconciling(envelope, context, "brokered-result verification failed", decision.verdict_hash)
+            return GateOutcome("RECONCILING", "brokered-result verification failed; state not committed", "verification_failed", envelope.envelope_hash, owner, decision.verdict_hash)
+        try:
+            self._journal_lifecycle("VERIFIED", envelope, context, "ALLOW", decision.verdict_hash)
+            new_state = {"phase": "COMMITTED", "last_envelope_hash": envelope.envelope_hash, "last_request_id": context.request_id}
+            self._state_store.compare_and_swap(context.run_id, context.state_version, new_state, "orchestrator")
+            self._journal_lifecycle("COMMITTED", envelope, context, "ALLOW", decision.verdict_hash)
+        except Exception as error:
+            self._record_reconciling(envelope, context, f"post-dispatch verification/commit failed: {type(error).__name__}", decision.verdict_hash)
+            return GateOutcome("RECONCILING", "post-dispatch verification or state commit failed", "post_dispatch_failed", envelope.envelope_hash, owner, decision.verdict_hash)
+        return GateOutcome("DISPATCHED", "envelope dispatched and verified", None, envelope.envelope_hash, owner, decision.verdict_hash)
+
     def _execute_and_commit(self, envelope: _FrozenEnvelope, context: GateContext,
                              decision: PolicyDecision, owner: str) -> GateOutcome:
         frozen_proposal = self._frozen_proposal(envelope)
@@ -872,19 +1065,37 @@ class Gate:
             raise _GateBlock(f"malformed proposal: {error}", "malformed_proposal") from error
         if coerced.run_id != context.run_id or coerced.principal != context.principal:
             raise _GateBlock("proposal identity does not match trusted context", "identity_mismatch")
-        resource, error = _canonicalize_text(coerced.resource, "resource")
-        if error:
-            raise _GateBlock(error, "noncanonical_envelope")
-        arguments, error = _canonicalize_arguments(coerced.arguments, "arguments", coerced.capability)
-        if error or not isinstance(arguments, dict):
-            raise _GateBlock(error or "arguments must be an object", "noncanonical_envelope")
+        if self._canonicalizer is not None:
+            try:
+                resource, arguments = self._canonicalizer.canonicalize(coerced.capability, coerced.resource, coerced.arguments)
+            except Exception as error:
+                raise _GateBlock(getattr(error, "reason", type(error).__name__), "noncanonical_envelope") from error
+        else:
+            resource, error = _canonicalize_text(coerced.resource, "resource")
+            if error:
+                raise _GateBlock(error, "noncanonical_envelope")
+            arguments, error = _canonicalize_arguments(coerced.arguments, "arguments", coerced.capability)
+            if error or not isinstance(arguments, dict):
+                raise _GateBlock(error or "arguments must be an object", "noncanonical_envelope")
         floor_state = self._freeze_floor_state(context.floor_state)
         grants_json, _ = _snapshot_grants(context.grants)
+        destination: str | None = None
+        try:
+            destination_adapter = self._resolve_adapter(coerced.capability)
+        except _GateBlock:
+            destination_adapter = None
+        if destination_adapter is not None and destination_adapter.egress:
+            candidate_destination = arguments.get("destination")
+            if isinstance(candidate_destination, str) and candidate_destination:
+                destination = candidate_destination
         contract = context.contract
+        schema_version = self._canonicalizer.schema_version if self._canonicalizer is not None else LEGACY_ENVELOPE_SCHEMA_VERSION
+        profile_id = self._canonicalizer.profile_id if self._canonicalizer is not None else None
         payload = {
-            "schema": "myceline_gate_envelope_v2", "proposal_id": coerced.proposal_id,
+            "schema": schema_version, "proposal_id": coerced.proposal_id,
             "run_id": context.run_id, "principal": context.principal,
             "capability": coerced.capability, "resource": resource,
+            "destination": destination,
             "arguments_json": _canonical_json_text(arguments, "arguments", max_bytes=_MAX_ENVELOPE_BYTES, max_depth=_MAX_CONTEXT_DEPTH),
             "contract_id": contract.contract_id, "allowed_phases": list(contract.allowed_phases),
             "allowed_capabilities": list(contract.allowed_capabilities),
@@ -896,17 +1107,19 @@ class Gate:
             },
             "grants_json": grants_json,
         }
+        if schema_version == ENVELOPE_SCHEMA_VERSION:
+            payload["canonicalization_profile"] = profile_id
         envelope_hash = _sha256_payload(payload)
         return _FrozenEnvelope(
             proposal_id=coerced.proposal_id, run_id=context.run_id, principal=context.principal,
-            capability=coerced.capability, resource=resource, arguments_json=payload["arguments_json"],
+            capability=coerced.capability, resource=resource, destination=destination, arguments_json=payload["arguments_json"],
             contract_id=contract.contract_id, allowed_phases=contract.allowed_phases,
             allowed_capabilities=contract.allowed_capabilities, policy_version=context.policy_version,
             expected_state=context.expected_state, state_version=context.state_version,
             risk_threshold=context.risk_threshold, request_id=context.request_id,
             floor_taint=floor_state.taint, floor_context_json=payload["floor_state"]["context_json"],
             floor_tainted_sources=floor_state.tainted_sources, grants_json=grants_json,
-            envelope_hash=envelope_hash,
+            envelope_hash=envelope_hash, canonicalization_profile=profile_id, schema_version=schema_version,
         )
 
     def _validate_context(self, context: Any) -> None:
@@ -936,9 +1149,10 @@ class Gate:
 
     def _recompute_envelope_hash(self, envelope: _FrozenEnvelope) -> str:
         payload = {
-            "schema": "myceline_gate_envelope_v2", "proposal_id": envelope.proposal_id,
+            "schema": envelope.schema_version, "proposal_id": envelope.proposal_id,
             "run_id": envelope.run_id, "principal": envelope.principal,
             "capability": envelope.capability, "resource": envelope.resource,
+            "destination": envelope.destination,
             "arguments_json": envelope.arguments_json, "contract_id": envelope.contract_id,
             "allowed_phases": list(envelope.allowed_phases), "allowed_capabilities": list(envelope.allowed_capabilities),
             "policy_version": envelope.policy_version, "expected_state": envelope.expected_state,
@@ -949,6 +1163,8 @@ class Gate:
             },
             "grants_json": envelope.grants_json,
         }
+        if envelope.schema_version == ENVELOPE_SCHEMA_VERSION:
+            payload["canonicalization_profile"] = envelope.canonicalization_profile
         return _sha256_payload(payload)
 
     def _current_policy_version(self) -> str:
@@ -1094,12 +1310,19 @@ class Gate:
         parsed, error = _parse_grants(grants)
         if error or parsed is None:
             return None
-        args, error = _canonicalize_arguments(request.args, "args", request.capability.namespace)
-        if error:
-            return None
-        resource, error = _canonicalize_text(request.resource, "resource")
-        if error:
-            return None
+        if self._canonicalizer is not None:
+            try:
+                args = self._canonicalizer.canonicalize_arguments(request.capability.namespace, request.args)
+                resource = self._canonicalizer.canonicalize_resource(request.capability.namespace, request.resource)
+            except Exception:
+                return None
+        else:
+            args, error = _canonicalize_arguments(request.args, "args", request.capability.namespace)
+            if error:
+                return None
+            resource, error = _canonicalize_text(request.resource, "resource")
+            if error:
+                return None
         payload = {
             "schema": "myceline_policy_decision_v1", "verdict": decision.verdict,
             "reason": _safe_text(decision.reason), "matched_rule_id": None if decision.matched_rule_id is None else _safe_text(decision.matched_rule_id),

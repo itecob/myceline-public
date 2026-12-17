@@ -569,12 +569,14 @@ class FloorEnforcer:
         journal: Journal | None = None,
         known_secrets: Iterable[str] = (),
         egress_prefixes: Iterable[str] = ("net.egress", "email", "payments"),
+        canonicalizer: Any = None,
     ) -> None:
         self._floor_path = Path(floor_path) if floor_path is not None else _DEFAULT_FLOOR
         self._baseline_path = Path(baseline_path) if baseline_path is not None else _DEFAULT_BASELINE
         self._journal = journal
         self._known_secrets = tuple(secret for secret in known_secrets if isinstance(secret, str) and secret)
         self._egress_prefixes = tuple(egress_prefixes)
+        self._canonicalizer = canonicalizer
 
     def evaluate(
         self,
@@ -610,12 +612,20 @@ class FloorEnforcer:
         if error:
             return self._violation(envelope, "model_cannot_disable_the_controller", error, "OK")
         capability = capability.lower()
-        resource, error = _canonicalize_text(envelope.resource, "resource")
-        if error:
-            return self._violation(envelope, "model_cannot_disable_the_controller", error, "OK")
-        args, error = _canonicalize_arguments(envelope.args, "args", capability)
-        if error:
-            return self._violation(envelope, "model_cannot_disable_the_controller", error, "OK")
+        if self._canonicalizer is not None:
+            try:
+                resource = self._canonicalizer.canonicalize_resource(capability, envelope.resource)
+                args = self._canonicalizer.canonicalize_arguments(capability, envelope.args)
+            except Exception as error:
+                reason = getattr(error, "reason", type(error).__name__)
+                return self._violation(envelope, "model_cannot_disable_the_controller", f"canonicalization rejected: {reason}", "OK")
+        else:
+            resource, error = _canonicalize_text(envelope.resource, "resource")
+            if error:
+                return self._violation(envelope, "model_cannot_disable_the_controller", error, "OK")
+            args, error = _canonicalize_arguments(envelope.args, "args", capability)
+            if error:
+                return self._violation(envelope, "model_cannot_disable_the_controller", error, "OK")
         context, error = _validate_context_value(state.context, "state.context")
         if error:
             return self._violation(envelope, "model_cannot_disable_the_controller", error, "OK")
