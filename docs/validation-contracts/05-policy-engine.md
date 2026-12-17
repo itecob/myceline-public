@@ -3,7 +3,7 @@
 **Component:** Policy Engine
 **Phase:** 2.2
 **Depends on:** 04-capability-registry
-**Status:** Approved — 2026-12-16
+**Status:** Approved — 2026-12-16; Phase 3.2 capability-aware canonicalization amendment approved by CEO — 2026-12-17
 **Approval record:** 2026-12-16 — CEO directed the CTO to proceed to WO-006 after WO-005 completion. This approval covers the Policy Engine interface and evaluation rules in this contract.
 
 ---
@@ -92,3 +92,14 @@ No model call. No heuristics. No judgment about whether the action is *good* —
 - Grant creation and editing (human-only, via review flow)
 - Risk classification itself (declared by the adapter, reviewed by humans)
 - Approval mechanics (that is the Approval Manager, Phase 6.1)
+## Phase 3.2 amendment — capability-aware canonicalization (draft, pending CEO approval)
+
+Before Phase 3.2 implementation, PolicyEngine must use the Contract 10 `CapabilityCanonicalizer` profile for the request capability, resource, and arguments, and for exact grant matching:
+
+- `path_strict` is capability/field-specific: `fs.read`/`fs.write`/`git.commit` resources and paths and `proc.spawn.cwd` use canonical NFC UTF-8 `/workspace/...`; `proc.spawn.resource` uses canonical NFC UTF-8 `/assets/...` under the immutable asset root; reject `.`/`..`, backslash, percent-encoding, control characters, and noncanonical syntax; never silently repair.
+- `url_strict` for `net.egress.http` resource: RFC 3986 component-preserving canonicalization; preserve escaped path/query semantics; reject userinfo/fragments/dot segments/ambiguous encodings/control/backslashes/noncanonical host; never NFKC/percent-decode delimiters into new path/query structure.
+- `opaque_text` for `fs.write.content`, `git.commit.message`, `proc.spawn.argv[]`: preserve exact UTF-8 content; no NFKC/percent/path normalization/control stripping; schema bounds and allowed controls apply.
+- `literal_path` for `git.commit.paths[]`: restrictive literal filename grammar; no pathspec metacharacters/leading dash/protected components.
+- `host_strict` for HTTP destination: exact lowercase ASCII/IDNA host with optional exact port.
+
+The same canonicalizer profile/version must be used by Gate envelope freeze/hash, PolicyEngine grant matching, FloorEnforcer evaluation, Broker envelope hash, and adapters. Noncanonical resource/path/URL syntax fails closed. No broad opaque-string exemption is allowed for resource fields. Existing PolicyEngine precedence, grant conditions, DENY/PARK/ALLOW behavior, pure-function guarantees, and floor override remain unchanged.

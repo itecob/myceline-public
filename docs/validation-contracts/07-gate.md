@@ -3,7 +3,7 @@
 **Component:** Gate
 **Phase:** 2.4
 **Depends on:** 01-journal, 02-state-store, 04-registry, 05-policy-engine, 06-floor
-**Status:** WO-001 denial-slice scope approved; 2026-12-16 clarifications approved by CEO; full WO-008 work order still awaiting approval — **this is the security-critical component**
+**Status:** WO-001 denial-slice scope approved; 2026-12-16 clarifications and WO-008 approved by CEO; WO-008 Gate complete with independent GPT review PASS; Phase 2 milestone audit remediation complete; Phase 3.2 canonicalization/brokered-verification amendment approved by CEO — 2026-12-17 — **this is the security-critical component**
 
 ---
 
@@ -141,3 +141,17 @@ WO-008 must prove Gate logic using controlled substitutes for later components: 
 ### RT-G07 / F-071 — Trusted identity, frozen envelope, and context
 
 Run and principal identity are supplied or verified by the trusted controller/run context, never from model-supplied proposal fields. The Gate copies/freezes the canonical envelope so later mutation of the original proposal cannot alter dispatch. Non-finite numbers, oversized/deep structures, and noncanonical values are rejected; envelope identity covers every security-relevant field with explicit input bounds. FloorState.context is treated as untrusted data for secret scanning rather than as filesystem paths: benign `%`, backslash, and newline context text is allowed; non-JSON, cyclic, or over-depth context fails closed. Resource and args path fields retain strict traversal canonicalization.
+## Phase 3.2 amendment — canonicalization and mandatory brokered-result verification (draft, pending CEO approval)
+
+1. **Canonicalization:** Gate `_freeze_envelope`, `_recompute_envelope_hash`, and dispatch checks must use the Contract 10 capability-aware canonicalizer/profile and include the canonicalization profile/version in the frozen envelope hash (v3 or explicit versioned field). Path/URL resource noncanonical syntax is rejected, not repaired; opaque text fields preserve exact UTF-8. The same profile/version is used by Policy, Floor, Broker, and adapters.
+2. **Mandatory brokered-result verifier:** The trusted expected hash/capability source is the accepted frozen envelope created in `_linearize_dispatch` (`_FrozenEnvelope`/`FrozenAuthorizedEnvelope`), not caller input. The brokered path must call a concrete trusted verifier, e.g. `verify_brokered_result(envelope: FrozenAuthorizedEnvelope, broker_result: BrokerResult) -> bool`, with access to the accepted envelope hash/capability and EvidenceStore receipt. It requires:
+   - `BrokerResult.status=SUCCEEDED`;
+   - payload mapping with `status=SUCCEEDED`, `verified is True`;
+   - `payload.effect_key == envelope.envelope_hash`;
+   - `payload.capability == envelope.capability`;
+   - non-empty `evidence_id` resolving to the provisional execution receipt (`execution_provisional:`+effect_key, EvidenceStore `writer_principal="executor"`) **plus** a positive Broker finalization seal (`execution_final:`+effect_key, EvidenceStore `writer_principal="broker"`, source broker/broker_finalize) whose provisional/payload/result hash/bytes/taint/status/verified bindings match and whose required Broker completion audit reference is durable;
+   - `payload_evidence_id` resolving to matching payload lineage (`execution_payload:`+effect_key, payload hash/bytes/taint match); Gate verifies payload_taint binding;
+   - absence of a denial or missing seal never establishes finality; any final validation/scan/finish/USE audit/seal failure yields no final seal and `RECONCILING`;
+   - receipt/payload digests use Contract 10 `myceline_result_hash_v1` codec and recomputed `scope_sha256` matches the accepted envelope; no raw scope text is trusted from evidence, no caller-supplied expected hash/receipt/taint and no legacy postcondition fallback.
+3. Missing/malformed verifier, verifier exception, wrong/missing effect key or capability, invalid status/verified combination, or absent/mismatched evidence yields `RECONCILING` and no state commit. `BrokerResult.SUCCEEDED` alone never authorizes commit.
+4. Legacy non-broker Gate demo path may retain old postcondition behavior only in an explicitly isolated path. Brokered path fails closed without the verifier.

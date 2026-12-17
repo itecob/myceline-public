@@ -1,40 +1,52 @@
 {
-  "captured_at_utc": "2026-12-15T12:33:57Z",
+  "captured_at_utc": "2026-12-17T11:49:39Z",
   "provider": "fireworks",
-  "configured_model": "auto",
-  "requests": 308,
+  "configured_model": "gpt-6-luna",
+  "requests": 2715,
   "current_turn_model": "nexus/auto",
   "model_routes": [
     {
-      "count": 185,
-      "requestedModel": "nexus/auto",
-      "servedModel": "deepseek-v4p1-flash-1017-ultrafast",
+      "count": 1789,
+      "requested_model": "",
+      "served_model": "nexus/auto",
+      "fireworks": false
+    },
+    {
+      "count": 591,
+      "requested_model": "nexus/auto",
+      "served_model": "deepseek-v4p1-flash-1214-ultrafast",
+      "fireworks": false
+    },
+    {
+      "count": 213,
+      "requested_model": "nexus/auto",
+      "served_model": "deepseek-v4p1-flash-1017-ultrafast",
       "fireworks": true
     },
     {
       "count": 118,
-      "requestedModel": "nexus/auto",
-      "servedModel": "glm-5p3-flash",
+      "requested_model": "nexus/auto",
+      "served_model": "glm-5p3-flash",
       "fireworks": true
     },
     {
-      "count": 3,
-      "requestedModel": "",
-      "servedModel": "nexus/auto",
+      "count": 2,
+      "requested_model": "nexus/auto",
+      "served_model": "glm-5p3",
+      "fireworks": true
+    },
+    {
+      "count": 1,
+      "requested_model": "nexus/auto",
+      "served_model": "deepseek-v4p1-flash-1214",
       "fireworks": false
     },
     {
       "count": 1,
-      "requestedModel": "nexus/auto",
-      "servedModel": "kimi-k3p1-pro-ultrafast",
-      "fireworks": true
-    },
-    {
-      "count": 1,
-      "requestedModel": "nexus/auto",
-      "servedModel": "glm-5p3",
+      "requested_model": "nexus/auto",
+      "served_model": "kimi-k3p1-pro-ultrafast",
       "fireworks": true
     }
   ],
-  "note": "Sanitized public summary. Raw session identifiers and request-level evidence remain in the private archive."
+  "note": "Sanitized public summary. Raw session identifiers, local paths, and request-level evidence remain in the private archive. Route flags are preserved from native Nexus telemetry; an empty requested_model is recorded as served nexus/auto with fireworks=false."
 }

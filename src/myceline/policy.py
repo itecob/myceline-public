@@ -689,10 +689,13 @@ class PolicyEngine:
         registry: Registry,
         allowed_workspaces: Iterable[str] = (_ALLOWED_WORKSPACE,),
         always_human: Iterable[str] = (),
+        *,
+        canonicalizer: Any = None,
     ) -> None:
         self._registry = registry
         self._allowed_workspaces = _normalize_string_collection(allowed_workspaces, "allowed_workspaces")
         self._always_human = _normalize_string_collection(always_human, "always_human")
+        self._canonicalizer = canonicalizer
 
     def decide(self, proposal: Proposal) -> Decision:
         proposal.validate()
@@ -748,12 +751,20 @@ class PolicyEngine:
         error = _validate_state(request.state)
         if error:
             return self._decision(request, "DENY", error, None, risk_threshold, None, None, _safe_value(grants))
-        resource, error = _canonicalize_text(request.resource, "resource")
-        if error:
-            return self._decision(request, "DENY", error, None, risk_threshold, None, None, _safe_value(grants))
-        args, error = _canonicalize_arguments(request.args, "args", request.capability.namespace)
-        if error:
-            return self._decision(request, "DENY", error, None, risk_threshold, None, resource, _safe_value(grants))
+        if self._canonicalizer is not None:
+            try:
+                resource = self._canonicalizer.canonicalize_resource(request.capability.namespace, request.resource)
+                args = self._canonicalizer.canonicalize_arguments(request.capability.namespace, request.args)
+            except Exception as error:
+                reason = getattr(error, "reason", type(error).__name__)
+                return self._decision(request, "DENY", f"canonicalization rejected: {reason}", None, risk_threshold, None, None, _safe_value(grants))
+        else:
+            resource, error = _canonicalize_text(request.resource, "resource")
+            if error:
+                return self._decision(request, "DENY", error, None, risk_threshold, None, None, _safe_value(grants))
+            args, error = _canonicalize_arguments(request.args, "args", request.capability.namespace)
+            if error:
+                return self._decision(request, "DENY", error, None, risk_threshold, None, resource, _safe_value(grants))
         if request.state.run_phase not in request.contract.allowed_phases:
             return self._decision(request, "DENY", f"contract forbids run phase {request.state.run_phase}", None, risk_threshold, args, resource, _safe_value(grants))
         if "*" not in request.contract.allowed_capabilities and not any(

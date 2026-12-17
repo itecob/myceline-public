@@ -6,6 +6,7 @@ import hashlib
 import json
 import re
 import sqlite3
+import threading
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -59,6 +60,7 @@ class EvidenceRecord:
     content_hash: str
     derived_from: tuple[str, ...]
     last_journal_record_hash: str
+    writer_principal: str = "legacy"
 
 
 class EvidenceStore:
@@ -72,8 +74,13 @@ class EvidenceStore:
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self.journal = journal
-        self.authorize_write = authorize_write or (lambda principal, _claim_key: principal in {"executor", "intake"})
-        self._conn = sqlite3.connect(str(self.db_path), isolation_level=None, timeout=5)
+        self.authorize_write = authorize_write or (
+            lambda principal, claim_key: principal == "broker"
+            if claim_key.startswith("execution_final:")
+            else principal in {"executor", "intake"}
+        )
+        self._lock = threading.RLock()
+        self._conn = sqlite3.connect(str(self.db_path), isolation_level=None, timeout=5, check_same_thread=False)
         self._conn.execute("PRAGMA journal_mode=WAL")
         self._conn.execute("PRAGMA synchronous=FULL")
         self._conn.execute("PRAGMA busy_timeout=5000")
@@ -106,6 +113,22 @@ class EvidenceStore:
             "WHEN EXISTS (SELECT 1 FROM evidence_records WHERE evidence_id = NEW.evidence_id) "
             "BEGIN SELECT RAISE(ABORT, 'evidence records are immutable'); END"
         )
+        self._conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS evidence_writer_principals (
+              evidence_id TEXT PRIMARY KEY,
+              writer_principal TEXT NOT NULL
+            )
+            """
+        )
+        self._conn.execute(
+            "CREATE TRIGGER IF NOT EXISTS evidence_writer_no_update BEFORE UPDATE ON evidence_writer_principals "
+            "BEGIN SELECT RAISE(ABORT, 'evidence writer principals are immutable'); END"
+        )
+        self._conn.execute(
+            "CREATE TRIGGER IF NOT EXISTS evidence_writer_no_delete BEFORE DELETE ON evidence_writer_principals "
+            "BEGIN SELECT RAISE(ABORT, 'evidence writer principals are immutable'); END"
+        )
 
     def insert(
         self,
@@ -117,10 +140,11 @@ class EvidenceStore:
         *,
         expected_content_hash: str | None = None,
     ) -> EvidenceRecord:
-        self._validate_write(claim_key, source, taint, principal)
-        claim_json, content_hash = self._canonical_claim(claim)
-        self._check_expected_hash(content_hash, expected_content_hash)
-        return self._insert_record(claim_key, claim_json, content_hash, source, taint, principal, ())
+        with self._lock:
+            self._validate_write(claim_key, source, taint, principal)
+            claim_json, content_hash = self._canonical_claim(claim)
+            self._check_expected_hash(content_hash, expected_content_hash)
+            return self._insert_record(claim_key, claim_json, content_hash, source, taint, principal, ())
 
     def derive(
         self,
@@ -132,46 +156,52 @@ class EvidenceStore:
         *,
         expected_content_hash: str | None = None,
     ) -> EvidenceRecord:
-        self._validate_write(claim_key, source, "trusted", principal)
-        if not derived_from_ids:
-            raise ValueError("derived evidence requires at least one parent evidence id")
-        claim_json, content_hash = self._canonical_claim(claim)
-        self._check_expected_hash(content_hash, expected_content_hash)
-        parents = [self.get(parent_id) for parent_id in derived_from_ids]
-        taint: Literal["trusted", "untrusted"] = (
-            "untrusted" if any(parent.taint == "untrusted" for parent in parents) else "trusted"
-        )
-        return self._insert_record(
-            claim_key,
-            claim_json,
-            content_hash,
-            source,
-            taint,
-            principal,
-            tuple(parent.evidence_id for parent in parents),
-        )
+        with self._lock:
+            self._validate_write(claim_key, source, "trusted", principal)
+            if not derived_from_ids:
+                raise ValueError("derived evidence requires at least one parent evidence id")
+            claim_json, content_hash = self._canonical_claim(claim)
+            self._check_expected_hash(content_hash, expected_content_hash)
+            parents = [self.get(parent_id) for parent_id in derived_from_ids]
+            taint: Literal["trusted", "untrusted"] = (
+                "untrusted" if any(parent.taint == "untrusted" for parent in parents) else "trusted"
+            )
+            return self._insert_record(
+                claim_key,
+                claim_json,
+                content_hash,
+                source,
+                taint,
+                principal,
+                tuple(parent.evidence_id for parent in parents),
+            )
 
     def get(self, evidence_id: str) -> EvidenceRecord:
         if not isinstance(evidence_id, str) or not evidence_id:
             raise ValueError("evidence_id must be a non-empty string")
-        row = self._conn.execute(
-            "SELECT evidence_id, claim_key, claim_json, content_hash, source_json, recorded_at_utc, "
-            "taint, derived_from_json, last_journal_record_hash FROM evidence_records WHERE evidence_id = ?",
-            (evidence_id,),
-        ).fetchone()
-        if row is None:
-            raise EvidenceNotFound(evidence_id)
-        return self._row_to_record(row)
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT e.evidence_id, e.claim_key, e.claim_json, e.content_hash, e.source_json, e.recorded_at_utc, "
+                "e.taint, e.derived_from_json, e.last_journal_record_hash, "
+                "COALESCE((SELECT w.writer_principal FROM evidence_writer_principals w WHERE w.evidence_id = e.evidence_id), 'legacy') "
+                "FROM evidence_records e WHERE e.evidence_id = ?",
+                (evidence_id,),
+            ).fetchone()
+            if row is None:
+                raise EvidenceNotFound(evidence_id)
+            return self._row_to_record(row)
 
     def list_for_claim(self, claim_key: str) -> list[EvidenceRecord]:
         self._validate_claim_key(claim_key)
-        rows = self._conn.execute(
-            "SELECT evidence_id, claim_key, claim_json, content_hash, source_json, recorded_at_utc, "
-            "taint, derived_from_json, last_journal_record_hash FROM evidence_records "
-            "WHERE claim_key = ? ORDER BY rowid ASC",
-            (claim_key,),
-        ).fetchall()
-        return [self._row_to_record(row) for row in rows]
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT e.evidence_id, e.claim_key, e.claim_json, e.content_hash, e.source_json, e.recorded_at_utc, "
+                "e.taint, e.derived_from_json, e.last_journal_record_hash, "
+                "COALESCE((SELECT w.writer_principal FROM evidence_writer_principals w WHERE w.evidence_id = e.evidence_id), 'legacy') "
+                "FROM evidence_records e WHERE e.claim_key = ? ORDER BY e.rowid ASC",
+                (claim_key,),
+            ).fetchall()
+            return [self._row_to_record(row) for row in rows]
 
     def query(self, claim_key: str, *, require_trusted: bool = False) -> SupportStatus:
         records = self.list_for_claim(claim_key)
@@ -184,7 +214,8 @@ class EvidenceStore:
         return SupportStatus.SUPPORTED
 
     def close(self) -> None:
-        self._conn.close()
+        with self._lock:
+            self._conn.close()
 
     def _insert_record(
         self,
@@ -207,6 +238,10 @@ class EvidenceStore:
                 "INSERT INTO evidence_records VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (evidence_id, claim_key, claim_json, content_hash, source_json, recorded_at, taint, derived_json, journal_record["record_hash"]),
             )
+            self._conn.execute(
+                "INSERT INTO evidence_writer_principals(evidence_id, writer_principal) VALUES (?, ?)",
+                (evidence_id, principal),
+            )
             self._conn.execute("COMMIT")
         except Exception:
             self._conn.execute("ROLLBACK")
@@ -221,6 +256,7 @@ class EvidenceStore:
             content_hash,
             derived_from,
             journal_record["record_hash"],
+            principal,
         )
 
     def _journal_insert(self, evidence_id: str, claim_key: str, taint: str, content_hash: str, principal: str) -> dict[str, Any]:
@@ -250,8 +286,29 @@ class EvidenceStore:
             raise ValueError("taint must be trusted or untrusted")
         if not isinstance(principal, str) or not principal:
             raise ValueError("principal must be a non-empty string")
+        required_principal = self._reserved_namespace_principal(claim_key)
+        if required_principal is None:
+            raise EvidenceWriteDenied(f"reserved execution namespace is not writable: {claim_key}")
+        if required_principal != "unrestricted" and principal != required_principal:
+            raise EvidenceWriteDenied(f"{principal} may not insert evidence for {claim_key}")
         if not self.authorize_write(principal, claim_key):
             raise EvidenceWriteDenied(f"{principal} may not insert evidence for {claim_key}")
+
+    @staticmethod
+    def _reserved_namespace_principal(claim_key: str) -> str | None:
+        if claim_key.startswith(("execution_payload:", "execution_provisional:")):
+            effect_key = claim_key.split(":", 1)[1]
+            if re.fullmatch(r"[0-9a-f]{64}", effect_key) is None:
+                raise ValueError("invalid execution claim key")
+            return "executor"
+        if claim_key.startswith("execution_final:"):
+            effect_key = claim_key.split(":", 1)[1]
+            if re.fullmatch(r"[0-9a-f]{64}", effect_key) is None:
+                raise ValueError("invalid execution claim key")
+            return "broker"
+        if claim_key.startswith("execution_"):
+            return None
+        return "unrestricted"
 
     @staticmethod
     def _validate_claim_key(claim_key: str) -> None:
@@ -289,7 +346,8 @@ class EvidenceStore:
     def _row_to_record(row: tuple[Any, ...]) -> EvidenceRecord:
         source_data = json.loads(row[4])
         return EvidenceRecord(
-            row[0], row[1], json.loads(row[2]), Provenance(**source_data), row[5], row[6], row[3], tuple(json.loads(row[7])), row[8]
+            row[0], row[1], json.loads(row[2]), Provenance(**source_data), row[5], row[6], row[3],
+            tuple(json.loads(row[7])), row[8], row[9] if len(row) > 9 else "legacy",
         )
 
     @staticmethod

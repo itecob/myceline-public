@@ -20,6 +20,7 @@ from typing import Any
 
 import pytest
 
+from myceline.broker import AdapterRegistry, Broker
 from myceline.floor import FloorEnforcer, FloorResult, FloorState
 from myceline.fs_adapter import FilesystemAdapter, FilesystemExecutor
 from myceline.gate import ApprovalRecord, Gate, GateContext, ValidatorVerdict
@@ -2086,3 +2087,101 @@ def test_audit_reaudit8_registry_with_fs_read_dispatches_and_none_fallback_remai
     legacy_outcome = legacy_gate.enforce(make_proposal(), make_context())
     assert legacy_outcome.status == "DISPATCHED" and len(legacy_calls) == 1
     assert legacy_store.get("run-1").version == 2
+
+
+# --- WO-BROKER-001 Gate/Broker integration boundaries ---
+
+def test_broker_gate_legacy_path_creates_no_broker_authorization_rows(tmp_path: Path) -> None:
+    gate, store, _journal, calls = setup(tmp_path)
+    outcome = gate.enforce(make_proposal(), make_context())
+    assert outcome.status == "DISPATCHED" and len(calls) == 1
+    conn = sqlite3.connect(store.db_path)
+    try:
+        assert conn.execute("SELECT COUNT(*) FROM gate_dispatch_authorizations").fetchone()[0] == 0
+        assert conn.execute("SELECT COUNT(*) FROM gate_dispatch_envelopes").fetchone()[0] == 0
+    finally:
+        conn.close()
+
+
+def test_broker_gate_batch_mode_flushes_dispatched_before_executor_entry(tmp_path: Path) -> None:
+    journal = Journal(tmp_path / "journal", fsync_policy="batch")
+    store = StateStore(tmp_path / "state.sqlite3", journal)
+    store.create("run-1", {"phase": "execute"}, "orchestrator")
+    calls: list[Proposal] = []
+    seen_at_exec: dict[str, Any] = {}
+    original_flush = journal.flush
+    flushed = {"n": 0}
+
+    def counting_flush() -> None:
+        flushed["n"] += 1
+        original_flush()
+
+    journal.flush = counting_flush  # type: ignore[method-assign]
+
+    def executor(proposal: Proposal) -> None:
+        calls.append(proposal)
+        seen_at_exec["dispatched"] = any("stage=DISPATCHED" in r for r in reasons(journal))
+        seen_at_exec["flush_count"] = flushed["n"]
+
+    gate = Gate(
+        PolicyEngine(Registry()), journal, executor,
+        floor_enforcer=FloorEnforcer(journal=journal), registry=registry(),
+        state_store=store, policy_version="v1",
+    )
+    outcome = gate.enforce(make_proposal(), make_context())
+    assert outcome.status == "DISPATCHED" and len(calls) == 1
+    assert seen_at_exec["dispatched"] is True
+    assert seen_at_exec["flush_count"] >= 2
+
+
+def test_broker_gate_dispatched_flush_failure_returns_reconciling_no_executor(tmp_path: Path) -> None:
+    journal = Journal(tmp_path / "journal", fsync_policy="batch")
+    store = StateStore(tmp_path / "state.sqlite3", journal)
+    store.create("run-1", {"phase": "execute"}, "orchestrator")
+    calls: list[Proposal] = []
+    gate = Gate(
+        PolicyEngine(Registry()), journal, calls.append,
+        floor_enforcer=FloorEnforcer(journal=journal), registry=registry(),
+        state_store=store, policy_version="v1",
+    )
+    original_flush = journal.flush
+    flushes = {"n": 0}
+
+    def flaky_flush() -> None:
+        flushes["n"] += 1
+        if flushes["n"] == 2:
+            raise RuntimeError("dispatched flush failed")
+        original_flush()
+
+    journal.flush = flaky_flush  # type: ignore[method-assign]
+    outcome = gate.enforce(make_proposal(), make_context())
+    assert outcome.status == "RECONCILING"
+    assert outcome.invariant_id == "journal_pre_dispatch_failed"
+    assert calls == []
+    assert store.get("run-1").version == 1
+
+
+def test_broker_gate_legacy_dispatch_with_broker_attached_cannot_mint(tmp_path: Path) -> None:
+    gate, store, journal, calls = setup(tmp_path)
+
+    class Provider:
+        def fetch(self, _ref: str) -> Any:
+            raise AssertionError("legacy dispatch must not access credentials")
+
+        def status(self, _ref: str) -> Any:
+            raise AssertionError("legacy dispatch must not access credentials")
+
+    broker = Broker(
+        tmp_path / "broker", gate.gate_authority, AdapterRegistry([]), Provider(), journal,
+    )
+    try:
+        gate.attach_broker(broker)
+        decision = gate.dispatch(make_proposal())
+        assert decision.verdict == "ALLOW" and len(calls) == 1
+        conn = sqlite3.connect(store.db_path)
+        try:
+            assert conn.execute("SELECT COUNT(*) FROM gate_dispatch_authorizations").fetchone()[0] == 0
+        finally:
+            conn.close()
+    finally:
+        broker.close()

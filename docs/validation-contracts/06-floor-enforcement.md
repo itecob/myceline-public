@@ -3,7 +3,7 @@
 **Component:** Floor Enforcement
 **Phase:** 2.3
 **Depends on:** 05-policy-engine
-**Status:** Approved — 2026-12-16
+**Status:** Approved — 2026-12-16; Phase 3.2 canonicalization/protected-inventory amendment approved by CEO — 2026-12-17
 **Approval record:** 2026-12-16 — CEO directed the CTO to proceed with WO-007 after WO-006 completion. This approval covers the Floor Enforcement interface and evaluation rules in this contract.
 
 ---
@@ -83,3 +83,12 @@ Source of truth: `policy/floor.json`.
 - Policy authoring UI
 - Risk scoring (declared, not computed)
 - Cryptographic attestation of the floor file (later, if required)
+## Phase 3.2 amendment — canonicalization and protected-resource inventory (draft, pending CEO approval)
+
+FloorEnforcer must evaluate the same Contract 10 `CapabilityCanonicalizer` profile as Policy/Gate/Broker:
+
+- Path invariants apply to `path_strict`/`url_strict` resource and path/cwd fields; noncanonical paths/URLs are rejected rather than silently repaired.
+- `opaque_text` fields are not path-normalized but remain subject to known-secret, secret-marker, taint, and egress scanning; no secret/exfiltration guarantee is weakened.
+- Protected resource inventory must derive from actual configured controller/policy/journal/state/evidence/broker/audit/secret/approved-code resources, including SQLite WAL/SHM/journal sidecars and lock files. Unsafe overlap with a writable workspace fails startup; adapters also reject protected paths as defense in depth.
+- Inventory classes are operation-specific: controller/audit/secret resources deny read/write/commit/execute; immutable `/assets` executable/dependency/config assets deny read/write/commit/cleanup and may be executed only by exact approved `proc.spawn`; writable `/workspace` is disjoint from all protected/immutable roots; unsafe overlap fails startup. Filesystem race protection assumes the Contract 10 trusted-ancestry deployment prerequisite; no claim is made against a trusted/OS actor reparenting the workspace.
+- Existing floor invariants, unoverridable violations, and `policy/floor.json` remain unchanged. No model input may supply or narrow the inventory.

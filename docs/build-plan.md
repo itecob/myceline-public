@@ -1,8 +1,8 @@
 # Myceline Build Plan
 
 **Version:** 0.1.0
-**Status:** Active build plan — Phase 1/2 contracts written; implementation pending approval
-**Date:** 2026-12-15
+**Status:** Active build plan — Phase 3.2 complete; Phase 3.3 capability adapters next
+**Date:** 2026-12-17
 
 ---
 
@@ -310,7 +310,7 @@ These rules apply to both the generated code (work items) and the framework's ow
 
 ## 7. Build order
 
-**Delivery-order interpretation:** Architecture phases define component dependency order for the full runtime; hackathon M0–M7 milestones define vertical-slice integration order using interfaces or controlled substitutes.
+**Delivery-order interpretation:** Architecture phases define component dependency order for the full runtime; hackathon M0–M7 milestones define vertical-slice integration order using interfaces or controlled substitutes. See `docs/hackathon/milestones.md` for the hackathon milestone reconciliation; exact delivery-order records remain in the private audit archive.
 
 Dependencies flow downward. Each phase must pass its validation contract before the next begins.
 
@@ -338,6 +338,82 @@ Dependencies flow downward. Each phase must pass its validation contract before 
 | 3.1 | Broker (credential hold, token minting, attenuation) | Gate |
 | 3.2 | Executor framework (canonical envelope → idempotent execution) | Broker |
 | 3.3 | First 5 capability adapters (fs.read, fs.write, git.commit, proc.spawn, net.egress.http) | Executor |
+
+#### Phase 3.2 — Executor framework (detailed)
+
+**Goal:** provide the single execution plane beneath Broker. Gate authorizes, Broker admits the credential boundary, and the Executor runs the exact registered adapter for the exact Gate-authorized request. The Executor has no discretion: it cannot permit, choose credentials, select an alternate adapter, retry, or commit workflow state.
+
+**Required authority path:**
+
+```text
+Gate accepted dispatch
+  -> durable GateAuthority authorization + frozen envelope
+  -> Broker.mint / Broker.with_credential
+  -> exact registered Executor callback
+  -> exact capability AdapterBinding
+  -> adapter implementation
+  -> ExecutionResult
+  -> BrokerResult
+  -> Gate mandatory brokered-result verification (accepted envelope hash/capability + evidence)
+  -> Gate state commit
+```
+
+**Non-negotiable executor rules:**
+
+1. The model never receives an Executor, Broker, adapter callback, `CredentialAccess`, or `AuthorizedRequest`; only Gate/Broker trusted code invokes the Executor callback.
+2. `AdapterBinding` lookup is exact-match by capability against a frozen, human-reviewed registry loaded at startup. Missing, duplicate, mismatched, or disabled bindings fail closed; there is no fallback or inferred capability.
+3. `effect_key` is the exact canonical `envelope_hash`. Adapters must be naturally idempotent (read-only) or idempotent for `effect_key`; the Executor does not retry.
+4. `ExecutionRequest` is immutable and derived only from Broker's Gate-owned `AuthorizedRequest`. Caller-supplied request payloads, arguments, timeouts, credentials, or adapter selections are never accepted.
+5. `CredentialAccess` is forwarded only to bindings that declare `requires_credential=True`; other adapters receive `None`. No adapter may retain, log, serialize, or return a secret or token.
+6. `ExecutionResult` is a bounded, finite, secret-free JSON shape with `status` (`SUCCEEDED|FAILED|DENIED|UNRESOLVED`), closed-vocabulary `reason_code`, `verified: bool`, `effect_key`, `capability`, bounded `payload`, required `payload_taint` (`trusted|untrusted`), and `evidence_id`/`payload_evidence_id` (non-null after evidence insertion; both null only for (a) pre-invocation failures, (b) post-invocation `UNRESOLVED`/`evidence_unavailable`/`verified=false`, or (c) post-invocation `UNRESOLVED`/`secret_output_rejected`/`verified=false` when full-claim secret scan prevents persistence). Cases (b)/(c) write no final seal, commit no Gate state, preserve spent admission, and never retry; they must not be relabeled as each other. `verified=True` only when `status=SUCCEEDED` and postconditions pass. Size accounting applies to the complete final wire result including framing/evidence_id.
+7. Gate must not infer effect success from `BrokerResult.status=SUCCEEDED` alone. The brokered path requires a concrete trusted verifier with the accepted frozen envelope hash/capability and EvidenceStore receipt; it must require `ExecutionResult.status=SUCCEEDED`, `verified=True`, exact `effect_key`/capability, and matching evidence. Any other result, missing verifier/evidence, exception, timeout, invalid shape, or failure maps to `RECONCILING` with no workflow commit.
+8. Pre-effect deterministic failures may return `FAILED` or `DENIED` with `verified=False`; adapter exceptions, timeouts after invocation, output-limit kills, and malformed results after invocation are `UNRESOLVED` with `verified=False`, spent admission state preserved, and no automatic retry. M7 owns reconciliation.
+9. Executor enforces configured per-adapter timeout and output limits. In-process Python timeout is cooperative and cannot preempt a blocked call; process/network adapters must use enforceable timeout/kill mechanisms. OS/process/network isolation remains M7 and is not claimed by Phase 3.2.
+10. Executor records a trusted EvidenceStore execution claim after an adapter invocation. If evidence insertion fails after an effect may have occurred, the result is `UNRESOLVED` with `evidence_id=null` and `verified=False`, never success. The existing M1 `FilesystemExecutor` is a controlled demo substitute, not the Phase 3.2 Executor.
+11. **Capability-aware canonicalization:** Gate, Policy, Floor, Broker, and adapters share one trusted canonicalizer/profile (`path_strict`, `url_strict`, `opaque_text`, `literal_path`, `host_strict`) and versioned envelope hash. Noncanonical resource/path/URL syntax is rejected, not repaired; opaque message/argv/content bytes are preserved; encoded URL delimiters never become new path/query structure. Contracts 05/06/07/09 must be amended before implementation.
+12. **Trusted inventories:** startup constructs immutable operation-specific `ProtectedResourceInventory` (controller/audit/secret resources deny all; immutable `/assets` executable/interpreter/dependency/config assets deny read/write/commit/cleanup and are execute-only via exact approved `proc.spawn`; writable `/workspace` is disjoint from all protected/asset roots), `SecretResourceInventory`, and `SecretInventory`/`SecretOutputScanner`. Unsafe overlap fails startup. Adapters reject protected/secret resources even with permissive Gate/Floor. Filesystem race protection uses the explicit reviewed-code trust model: trusted writers are the controller/Gate/Broker/Executor/reviewed adapters and human-approved content-pinned proc.spawn executables; the model and non-approved/untrusted processes have no OS write/rename/delete authority over workspace root, ancestors, or descendant parents used for resolution/cwd/temp/replace/cleanup/Git metadata; startup records actual controller uid/gid/groups and verifies roots/inventories; same-identity controller + approved pinned code is supported, unapproved/mutable executables or untrusted writable parents are rejected/disabled; Phase 3.3 does not claim uid/gid isolation or hostile-process containment (M7).
+13. **Scoped exact grants:** multi-resource adapters require the Contract 09 revision 4 `scoped_exact` provider selection; returned grants remain exact-scope with cumulative budgets/generations/revocation/audience identity, never wildcard or model-selected refs.
+14. **Secret scanning:** SecretInventory covers all loaded secrets and raw tokens for the Broker epoch, including rotated/revoked/previous values; SecretOutputScanner scans every result before success evidence and Broker final scan. Unknown arbitrary secrets are not promised detectable; sensitive-resource restrictions and M7 isolation apply.
+15. **Evidence lineage/finality:** Executor writes a payload-lineage record (taint=`payload_taint`) and a provisional trusted execution receipt referencing `payload_evidence_id`; Broker writes a positive `execution_final:<effect_key>` seal only after final wire validation, final secret scan, durable token finishing, and required USE audit. All three evidence claims carry digest-only `scope_sha256` (no raw resource/destination/authorization_id) and are fully SecretOutputScanner-scanned before persistence. Gate/consumers require the positive seal bound to provisional/payload/result hashes and EvidenceStore trusted `writer_principal`/namespace policy (`executor` for payload/provisional, `broker` for final seal, intake denied reserved namespaces); absence of a denial never establishes finality, and any failed step/seal write leaves no final receipt for every reader. Consumers derive content claims from payload lineage so untrusted file/process/HTTP content stays untrusted. Depth convention is zero-based over the complete final wire result (depth 16 inclusive); complete wire size includes both evidence ids.
+16. **Git no-transport barrier:** git.commit rejects promisor/partial-clone/missing-object repositories before Git effects, installs a verified no-lazy-fetch/protocol-deny barrier before the first Git command, and uses literal plumbing; no implicit fetch/remote helper execution.
+17. **Admission-lock release bound:** Broker holds the global admission/revocation lock only through admission linearization/ADMIT audit/pre-callback authority check, then releases it before callback. Post-callback final validation, secret scan, Broker finishing, USE audit, and seal persistence use per-token/durable state and must not block unrelated admissions/revocations beyond the network deadline+<=250 ms cleanup; slow persistence after socket close is tested with a separate admission/revocation thread and yields spent authority/no late request/no retry/no final seal or Gate commit on failure.
+
+**Required interfaces (implemented under Contract 10):**
+
+- `ExecutionRequest`: immutable fields derived from `AuthorizedRequest`: `proposal_id`, `run_id`, `principal`, `capability`, `resource`, `destination`, `arguments_json`, `envelope_hash`, `effect_key`, `authorization_id`, `policy_version`, `canonicalization_profile`, `schema_version`.
+- `AdapterBinding`: exact `capability`, `adapter_id`, implementation callable/object, `requires_credential`, `egress`, `enabled`, `timeout_seconds`, `max_result_bytes` (`512..65536`), `idempotency_mode` (`natural|effect_key_required`), `payload_taint_default`, inventory/policy references, and metadata matching the frozen `CapabilityRegistry`.
+- `ExecutorAdapterRegistry`: frozen exact-match binding map; rejects duplicates, missing registry metadata, and mismatches.
+- `ExecutionResult`: public structured result described above, including `payload_taint` and legal `evidence_id` rules.
+- `Executor`: exposes exact stable callback(s) for Broker's `AdapterRegistry`; receives `(AuthorizedRequest, CredentialAccess)`; invokes an adapter at most once; returns the final wire result.
+- `verify_brokered_result(envelope: FrozenAuthorizedEnvelope, broker_result: BrokerResult) -> bool`: mandatory Gate verifier with accepted envelope hash/capability and EvidenceStore receipt.
+
+#### Phase 3.3 — First five capability adapters (detailed)
+
+**Goal:** implement the first five reviewed adapters beneath the Phase 3.2 Executor. Each adapter is fixed, narrow, idempotent or effect-key idempotent, and independently contracted. No adapter may call another adapter, the Broker, the Gate, or an external service except through its declared execution mechanism.
+
+| Capability | Contract | Risk | Egress | Credential | Default posture |
+|---|---|---:|---|---|---|
+| `fs.read` | 11 | 0 | false | none | enabled only for configured workspace root |
+| `fs.write` | 11 | 1 | false | none | enabled only for configured workspace root |
+| `git.commit` | 12 | 2 | false | none | enabled only for configured local repo roots; no push |
+| `proc.spawn` | 13 | 4 | false | none | disabled by default; exact `/assets` executable + pinned interpreter/dependency identity required; execute-only immutable asset |
+| `net.egress.http` | 14 | 3 | true | required | enabled only with exact destination + reviewed EndpointPolicy + read-only upstream credential scope; GET/HEAD confinement only |
+
+**Common adapter rules:**
+
+1. Implement `AdapterBinding` for the exact capability and declare preconditions, postconditions, input schema, risk class, reversibility, egress flag, resource pattern, and dry-run metadata consistent with the frozen registry.
+2. Apply the operation-specific `ProtectedResourceInventory`/`SecretResourceInventory` matrix even with permissive Gate/Floor: controller/audit/secret paths deny all; immutable `/assets` executable/interpreter/dependency/config assets deny read/write/commit/cleanup and may be executed only by exact approved `proc.spawn` (identity validation may read asset bytes, never return them); writable `/workspace` is disjoint from all protected/asset roots. Adapter preconditions are defense in depth.
+3. Reject symlinks, hard links, traversal, noncanonical encodings, wrong types, non-UTF-8 where text is required, oversized input/output, and model-supplied credentials/adapter selections. Use root-anchored no-follow file operations and bounded reads.
+4. Return bounded secret-free `ExecutionResult` with required `payload_taint`; scan via SecretOutputScanner before evidence/success; do not claim success if postconditions fail or outcome is ambiguous; complete final wire size accounting applies.
+5. `fs.delete` is not promoted by Phase 3.3; the existing M1 demo adapter remains legacy demo scope until it receives its own approved contract.
+6. `git.commit` must avoid Git porcelain/filters/hooks/pathspec expansion/lazy fetch: use literal object construction through pinned Git plumbing, restrictive literal path grammar, isolated config/attributes, pinned Git executable identity, no-lazy-fetch/protocol-deny barrier, rejection of promisor/partial-clone/missing-object repos, and literal path/index/ref operations. No repository-selected helper or transport may execute.
+7. `proc.spawn` is restricted to exact human-approved `/assets` executable entries under an immutable asset root disjoint from `/workspace`, with pinned executable/interpreter/dependency/config identities protected from fs.write/git.commit, fd-based launch identity validation, `shell=False`, closed argument grammar, no persistence/daemon, no credentials, clean env, total deadline/process-group kill, bounded output. Started-process nonzero/ambiguous outcomes are UNRESOLVED.
+8. `net.egress.http` is GET/HEAD-confined only, HTTPS-default (explicit loopback test mode may allow HTTP), exact destination + reviewed EndpointPolicy, upstream read-only credential-scope assumption (M4 validates real scope), total monotonic deadline across DNS/TLS/connect/headers/body/cleanup, no redirects/proxy/cookies/userinfo/model headers/body, TLS/SSRF pinning, response cap, SecretOutputScanner, and broker credential use without exposure.
+9. Phase 3.3 tests use controlled temp workspaces, temp Git repos with hostile filter/attribute fixtures, local fake process/HTTP substitutes, and no real external network. Real external provider/brokered adapter integration remains M4; OS sandbox/recovery remains M7.
+
+**Phase 3.2 completion gate:** Contract 10 implemented; exact Broker callback/executor/result integration passes; Gate commits only on verified `ExecutionResult`; timeout/ambiguity/evidence/secret/result-boundary adversarial tests pass; independent review PASS.
+
+**Phase 3.3 completion gate:** Contracts 11–14 implemented; each adapter passes its contract's pass/fail and adversarial tests under the real Executor/Broker/Gate path; no adapter bypass or fallback exists; independent review PASS.
 
 ### Phase 4: Coordination
 
@@ -472,6 +548,8 @@ See `policy/floor.json`. The floor is structural: the controller is not a model-
 | Remaining CPU | Inference and agent processes |
 
 Fallback (single GPU): one standard model resident plus one small specialist, both pinned, never evicted. Large model RAM-offloaded. Zero residency churn. Exact hardware specifications remain private.
+
+---
 
 ## 11. Hackathon compliance
 

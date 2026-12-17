@@ -6,7 +6,7 @@ Myceline is being built for the **Fireworks Ultra-fast Buildathon** under the **
 
 **Sanitized public repository:** https://github.com/itecob/myceline-public
 
-> Current status: Phase 2 complete and accepted by independent GPT-Sol high milestone audit re-run 9; M1 vertical-slice demo complete. The controller kernel, persistence, registry, policy, floor, Gate, controlled filesystem adapter, and one-command demo are implemented and reviewed. Phase 3 Broker is ready to start; M2 human authority, M3 real local model, M4 broker, and Nexus Auto runtime integration remain future work.
+> Current status: Phase 3.2 complete and accepted by independent GPT-Sol high review with zero findings. The controller kernel, persistence, registry, policy, floor, Gate, Broker, Executor framework, controlled filesystem adapter, and one-command demos are implemented and reviewed. Phase 3.3 capability adapters are next. M2 human authority, M3 real local model, M4 real-provider integration, and Nexus Auto runtime integration remain future work.
 
 This public repository is a **sanitized mirror** of the working build. Raw Nexus evidence, internal review records, detailed security findings, machine specifications, and local paths remain in a private audit archive. See `docs/public-snapshot.md`.
 
@@ -46,14 +46,16 @@ The model has a mouth, not hands.
 - `scripts/capture_nexus_evidence.py` — sanitized Fireworks Nexus usage evidence capture.
 - `docs/hackathon/` — submission compliance, disclosures, benchmark notes, milestone plan, and sanitized model attribution ledger.
 - `docs/attribution/` — attribution rules and commit-trailer convention.
-- `src/myceline/` — controller kernel plus journal, state store, evidence store, capability registry, policy engine, and floor enforcement.
+- `src/myceline/` — controller kernel plus journal, state store, evidence store, capability registry, policy engine, floor enforcement, Gate, Broker, Executor framework, canonicalization, and trusted inventories.
 - `scripts/demo.sh` — one-command, no-GPU M1 vertical-slice demo.
+- `scripts/demo-interactive.sh` — human-driven early demo over the real controller components.
 - `tests/` — pytest suite run by `./scripts/ci.sh`.
 
 ## What is not implemented yet
 
-- Full M2–M4 minimum viable harness: human approval UI/presets/observe mode, live local model, and broker.
-- Broader executor/adapters, orchestrator, scheduler, and multi-model support.
+- Phase 3.3 capability adapters: `fs.read`, `fs.write`, `git.commit`, `proc.spawn`, and `net.egress.http` under the Phase 3.2 Executor.
+- Full M2–M4 minimum viable harness: human approval UI/presets/observe mode, live local model, and real-provider brokered integration.
+- Orchestrator, scheduler, and multi-model support.
 - Nexus Auto runtime provider adapter (Phase 9, final phase) and demo video.
 
 ## Safety model
@@ -81,6 +83,7 @@ Run the one-command vertical-slice demo:
 
 ```bash
 ./scripts/demo.sh
+./scripts/demo-interactive.sh
 ```
 
 Install the local Git guardrails once per clone:
