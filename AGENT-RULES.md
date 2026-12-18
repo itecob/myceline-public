@@ -24,7 +24,7 @@ When a turn is completed, publishing is part of being done. Both of the followin
 ### 2. Sanitized public publication
 
 1. Export only public-safe files to `itecob/myceline-public`; never push private history or the private remote to the public remote.
-2. Sanitize every public-facing document before commit. Never publish raw session IDs, local absolute paths, personal email addresses, machine specifications or fingerprints, `.private-evidence/`, raw Nexus usage exports, raw screenshots, private review records or worktrees, the private build journal, the findings register, API keys, tokens, private keys, or unfixed exploit details. Public attribution uses opaque run references; GPT reviews are external and are not Nexus Auto activity.
+2. Sanitize every public-facing document before commit. Never publish raw session IDs, local absolute paths, personal email addresses, machine specifications or fingerprints, `.private-evidence/`, raw Nexus usage exports, raw screenshots, private review records or worktrees, the private build journal, the findings register, API keys, tokens, private keys, or unfixed exploit details. Public attribution uses opaque run references. New red-team and independent reviews default to a fresh projectless ChatGPT/Codex app thread with `nexus/auto` selected and High Effort selected; GPT is used only when the CEO explicitly requests it.
 3. From the sanitized public repository, run these checks in this exact order:
    - `./preflight.sh --strict`
    - `./scripts/ci.sh`
@@ -50,7 +50,7 @@ Returning to the CEO with "done" while either the private push or the sanitized 
 8. **Never modify `policy/floor.json`** without an approved contract change.
 9. **Never weaken the public guardrails** or allowlist a file merely to make a scan pass.
 10. **No destructive commands without explicit human approval.**
-11. **No self-review.** The implementer may not be the final reviewer. Under the temporary CEO policy, independent GPT reviews are recorded separately from Nexus Auto implementation.
+11. **No self-review.** The implementer may not be the final reviewer. Under CEO policy 2026-12-17, new red-team and independent reviews default to a fresh projectless ChatGPT/Codex app thread with `nexus/auto` selected and High Effort selected; GPT reviewers are used only when the CEO explicitly requests GPT for that review.
 12. **Do not delegate a review.** A reviewer must perform the review itself; it may use shell commands and tests only.
 13. **Never push from the private archive to the public remote.** Publish only through this sanitized repository.
 

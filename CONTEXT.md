@@ -8,7 +8,7 @@ Myceline is an agentic framework for local and hosted model inference that does 
 
 ## Current state
 
-**Phase 3.2 complete and accepted by independent GPT-Sol high review with zero findings; Phase 3.3 capability adapters are next. `BUILD-STATE.md` is authoritative.**
+**Phase 3.2 complete and accepted by independent review; new red-team or independent reviews default to a fresh projectless ChatGPT/Codex app thread with `nexus/auto` + High Effort. Phase 3.3 capability adapters are next. `BUILD-STATE.md` is authoritative.**
 
 Journal, State Store, Evidence Store, Capability Registry, Policy Engine, Floor Enforcement, Gate, Broker, Executor framework, controlled filesystem adapter, and M1 demos are implemented with passing tests. Phase 3.3 capability adapters are specified and approved but not yet implemented. Nexus Auto runtime integration is planned as the final build phase.
 
@@ -38,6 +38,10 @@ Myceline targets a local workstation with one or more GPUs and sufficient system
 3. Read `policy/floor.json` — non-overridable constraints.
 4. Read `BUILD-STATE.md` — current state and next step.
 5. Read the validation contract for the component being worked on.
+
+## Default reviewer session
+
+Every new red-team or independent review defaults to a fresh projectless ChatGPT/Codex app thread with `nexus/auto` selected and High Effort selected, using only the generated review packet. GPT reviewers are used only when the CEO explicitly requests GPT for that review.
 
 ## Completed-turn publication gate
 
