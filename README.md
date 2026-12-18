@@ -114,14 +114,14 @@ Raw Nexus evidence stays in `.private-evidence/`, which is git-ignored. The publ
 ## Model attribution
 
 - **Primary implementation:** Fireworks Nexus Auto, requested as `nexus/auto`. Served models are recorded only from native Nexus telemetry.
-- **Independent reviews:** GPT via the Codex harness under the temporary CEO policy of 2026-12-16. GPT reviews are external to Nexus Auto, separately attributed, and never counted as Nexus Auto activity.
+- **Independent reviews:** new red-team or independent reviews default to a fresh projectless ChatGPT/Codex app thread with `nexus/auto` selected and High Effort selected. GPT is used only when the CEO explicitly requests GPT for that review; CEO-requested GPT reviews are external to Nexus Auto and separately attributed.
 - **Human:** scope, approvals, and final responsibility.
 
 See `docs/attribution/README.md` and `docs/hackathon/evidence/attribution-ledger.csv`.
 
 ## AI assistance and prior work
 
-Primary implementation is performed through Fireworks Nexus Auto. Independent reviews use GPT via the Codex harness under the temporary policy. Architecture, code, tests, and documentation are directed and approved by the human builder. Full disclosures are in `docs/hackathon/disclosures.md`.
+Primary implementation is performed through Fireworks Nexus Auto. New red-team or independent reviews default to a fresh projectless ChatGPT/Codex app thread with `nexus/auto` + High Effort; GPT is used only when the CEO explicitly requests GPT for that review. Architecture, code, tests, and documentation are directed and approved by the human builder. Full disclosures are in `docs/hackathon/disclosures.md`.
 
 ## License
 

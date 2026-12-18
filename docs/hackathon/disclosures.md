@@ -27,7 +27,7 @@ Observed served models in the captured Nexus Auto session include Fireworks-host
 - `kimi-k3p1-pro-ultrafast`
 - `glm-5p3`
 
-**Independent reviews (external to Nexus Auto):** under a temporary CEO policy dated 2026-12-16, GPT reviewers accessed through the Codex harness perform all new reviews, including routine, Gate, and milestone reviews, to conserve Fireworks/Nexus tokens for implementation and runtime use. Recorded GPT reviewer labels include GPT-6-Luna and GPT-6.1-Sol at the effort stated in each review record. These GPT reviews are not counted as Nexus Auto activity and are attributed separately in the model attribution ledger. Historical reviews performed under the `nexus/auto` label remain recorded as such for the commits they reviewed.
+**Independent reviews:** under CEO policy dated 2026-12-17, every new red-team or independent review defaults to a fresh projectless ChatGPT/Codex app thread with `nexus/auto` selected and High Effort selected. GPT reviewers are used only when the CEO explicitly requests GPT for that review; recorded GPT labels include GPT-6-Luna, GPT-6.1-Sol, and GPT-Terra at the effort stated in the review record. CEO-requested GPT reviews are external to Nexus Auto, are not counted as Nexus Auto activity, and are attributed separately in the model attribution ledger. Historical reviews remain recorded as such for the commits they reviewed.
 
 **Runtime integration:** Nexus Auto runtime integration is planned as the final build phase (Phase 9). Until that phase lands, Nexus Auto is the primary build-time inference surface, not yet a runtime model provider inside the controller.
 
