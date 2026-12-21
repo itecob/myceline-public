@@ -1,128 +1,82 @@
 # Myceline
 
-**A local, controller-governed agentic runtime. The model proposes. The controller permits. Real code executes. The journal remembers.**
+**A local, controller-governed workspace. The model proposes; the controller decides.**
 
-Myceline is being built for the **Fireworks Ultra-fast Buildathon** under the **Indie** track.
+Myceline is an evaluation-stage project for the Fireworks Ultra-fast Buildathon. It has a conversation-first terminal interface, durable projects and sessions, inspectable permission controls, and a local-only model provider for structured proposals. It is **not yet an autonomous coding agent**.
 
-**Sanitized public repository:** https://github.com/itecob/myceline-public
+## Install — one command
 
-> Current status: Phase 3.2 complete and accepted by independent GPT-Sol high review with zero findings. The controller kernel, persistence, registry, policy, floor, Gate, Broker, Executor framework, controlled filesystem adapter, and one-command demos are implemented and reviewed. Phase 3.3 capability adapters are next. M2 human authority, M3 real local model, M4 real-provider integration, and Nexus Auto runtime integration remain future work.
-
-This public repository is a **sanitized mirror** of the working build. Raw Nexus evidence, internal review records, detailed security findings, machine specifications, and local paths remain in a private audit archive. See `docs/public-snapshot.md`.
-
-## The problem
-
-Local coding agents are useful, but they are usually trusted with too much authority:
-
-- They decide what to do.
-- They decide which tool to call.
-- They often execute with the same permissions as the user.
-- Their history can be overwritten or lost.
-
-That is acceptable for a toy. It is not acceptable for an agent that runs unattended on a real machine.
-
-## The idea
-
-Myceline separates **reasoning** from **authority**.
-
-1. A model produces a structured proposal.
-2. A deterministic policy engine evaluates it.
-3. A gate allows, denies, or parks the action.
-4. A fixed executor performs only the approved action.
-5. An append-only journal records what happened.
-6. A human can review, narrow, or revoke authority.
-
-The model has a mouth, not hands.
-
-## What this repository contains
-
-- `docs/build-plan.md` — system architecture and phased build order, including final Phase 9 Nexus Auto runtime integration.
-- `docs/validation-contracts/` — falsifiable pass/fail contracts.
-- `policy/` — non-overridable floor, schemas, preset, observe-mode examples.
-- `AGENT-RULES.md` — behavioral and public-repository guardrail rules.
-- `CONTEXT.md` — cold-start briefing and recovery procedure.
-- `preflight.sh` — mechanical repository and guardrail checks.
-- `scripts/public_safety_check.py` — deterministic public-repository content check.
-- `scripts/capture_nexus_evidence.py` — sanitized Fireworks Nexus usage evidence capture.
-- `docs/hackathon/` — submission compliance, disclosures, benchmark notes, milestone plan, and sanitized model attribution ledger.
-- `docs/attribution/` — attribution rules and commit-trailer convention.
-- `src/myceline/` — controller kernel plus journal, state store, evidence store, capability registry, policy engine, floor enforcement, Gate, Broker, Executor framework, canonicalization, and trusted inventories.
-- `scripts/demo.sh` — one-command, no-GPU M1 vertical-slice demo.
-- `scripts/demo-interactive.sh` — human-driven early demo over the real controller components.
-- `tests/` — pytest suite run by `./scripts/ci.sh`.
-
-## What is not implemented yet
-
-- Phase 3.3 capability adapters: `fs.read`, `fs.write`, `git.commit`, `proc.spawn`, and `net.egress.http` under the Phase 3.2 Executor.
-- Full M2–M4 minimum viable harness: human approval UI/presets/observe mode, live local model, and real-provider brokered integration.
-- Orchestrator, scheduler, and multi-model support.
-- Nexus Auto runtime provider adapter (Phase 9, final phase) and demo video.
-
-## Safety model
-
-The controller is the access-control subsystem:
-
-- Policy engine
-- Gate
-- Broker
-
-The coordination plane decides but cannot act. The execution plane acts but cannot decide. The persistence plane remembers.
-
-Key invariants:
-
-- Model output is a closed-schema proposal. Ambiguity is rejection, not interpretation.
-- Explicit DENY always beats ALLOW.
-- Consent cannot exceed the task contract or the non-overridable floor.
-- The journal is append-only and hash-chained.
-- The controller is not a model-writable resource.
-- Privileged operations fail closed when policy or state is unavailable.
-
-## Quick start
-
-Run the one-command vertical-slice demo:
+Requirements: Linux or macOS, Bash, Git, curl, and Python 3.12 or newer with `venv`.
 
 ```bash
-./scripts/demo.sh
-./scripts/demo-interactive.sh
+curl -fsSL https://raw.githubusercontent.com/itecob/myceline-public/main/install.sh | bash
 ```
 
-Install the local Git guardrails once per clone:
+The installer clones this public repository, creates a per-user virtual environment and installs the TUI dependencies. No sudo, system Python changes, shell-profile edits, model downloads or cloud credentials are required. Review `install.sh` before executing downloaded code if your environment requires it.
+
+## Run — one command
 
 ```bash
+"$HOME/.local/bin/myceline"
+```
+
+If the installer reports that the command is on PATH, `myceline` works too. State is stored outside the checkout in a persistent per-user workspace. Use `myceline --help`, `myceline --version` or `myceline --headless` for the corresponding modes.
+
+## First session
+
+- `/new demo My first project` creates a project and opens a session.
+- Answer the objective and acceptance questions, then use `/accept` to accept the native requirements contract.
+- `/request fs.read /workspace/example.txt` evaluates a real controller decision without reading a file. Denial without a grant is expected.
+- Ctrl+P opens permission inspection and confirmation. A grant never overrides the floor, and ALLOW is not proof of execution.
+- Enter sends; Shift+Enter inserts a newline. Long text wraps inside the multiline composer.
+- Ctrl+1…4 selects Conversation, Controller, Project or Context. Ctrl+I toggles the minimal read-only Inspector. Ctrl+Q quits.
+- `/sessions demo` and `/open demo <session-id>` support explicit recovery of durable state.
+
+The native clarification workflow is deterministic. It must not be mistaken for live model conversation.
+
+## Use a live local model
+
+**Models and inference servers are not bundled.** Without one, the interface works but truthfully reports that proposals are unavailable.
+
+Configure a llama.cpp-compatible backend on loopback and a validated manifest pointing to your own model file. Set `MYCELINE_MODEL_MANIFEST` to that manifest, or put `model-manifest.json` in your Myceline workspace, then run the same launch command. See [installation and model setup](docs/install.md) and [the provider manifest guide](docs/wave42-local-provider.md).
+
+Inside an open project:
+
+```text
+/provider
+/propose Prepare a read-only proposal for /workspace/hello.txt. Set capability to fs.read and resource to the complete path /workspace/hello.txt. Do not execute anything.
+```
+
+The result is **MODEL PROPOSAL — NOT AUTHORITY**. The model does not read the file, grant permissions or execute its proposal. Local provider identity, availability and inference state are reported from the actual backend. Cloud endpoints and redirects are rejected.
+
+## Current scope and limits
+
+Implemented components include the controller kernel, append-only journal, state/evidence storage, registry, policy/floor, Gate, Broker and Executor framework; native session/project persistence; permission evaluation and confirmation; local model manifests/proposals; headless CLI; and the incremental Phosphor interface and installation workflow.
+
+Not claimed complete:
+
+- tokenizer-aware context accounting and admission (shown as unavailable);
+- full amber interruption animation and advanced Inspector;
+- autonomous task decomposition, coding, verification/repair and continuation;
+- production execution isolation, trusted exact-envelope approvals and interruption recovery;
+- Fireworks Nexus as a runtime provider.
+
+The isolated legacy demos are not production isolation or autonomous execution.
+
+## Checks and contribution
+
+```bash
+python3 -m pip install -e '.[dev,tui]'
 ./scripts/install_guardrails.sh
-```
-
-Run the repository checks:
-
-```bash
 ./preflight.sh --strict
 ./scripts/ci.sh
 python3 scripts/public_safety_check.py --all
 ```
 
-Capture native Nexus evidence for the current session:
+The public repository uses safety hooks, full-history secret scans and a protected PR workflow with the required `validate` check. Full private audit records, raw usage evidence, review records, personal identifiers and machine configuration are intentionally excluded. See [the public snapshot boundary](docs/public-snapshot.md).
 
-```bash
-./scripts/capture_nexus_evidence.py \
-  --feature "What you worked on" \
-  --artifact "What was produced" \
-  --commit "$(git rev-parse --short HEAD)"
-```
-
-Raw Nexus evidence stays in `.private-evidence/`, which is git-ignored. The public ledger uses opaque run references only.
-
-## Model attribution
-
-- **Primary implementation:** Fireworks Nexus Auto, requested as `nexus/auto`. Served models are recorded only from native Nexus telemetry.
-- **Independent reviews:** new red-team or independent reviews default to a fresh projectless ChatGPT/Codex app thread with `nexus/auto` selected and High Effort selected. GPT is used only when the CEO explicitly requests GPT for that review; CEO-requested GPT reviews are external to Nexus Auto and separately attributed.
-- **Human:** scope, approvals, and final responsibility.
-
-See `docs/attribution/README.md` and `docs/hackathon/evidence/attribution-ledger.csv`.
-
-## AI assistance and prior work
-
-Primary implementation is performed through Fireworks Nexus Auto. New red-team or independent reviews default to a fresh projectless ChatGPT/Codex app thread with `nexus/auto` + High Effort; GPT is used only when the CEO explicitly requests GPT for that review. Architecture, code, tests, and documentation are directed and approved by the human builder. Full disclosures are in `docs/hackathon/disclosures.md`.
+Historical development used Fireworks Nexus Auto, with additional explicitly selected DeepSeek Flash implementation and Kimi K3.1 Pro Ultra-fast independent reviews. Historical attribution is preserved; session aggregates are not per-file served-model proof. See `docs/hackathon/disclosures.md` and the public attribution records.
 
 ## License
 
-This repository is publicly visible for hackathon judging and evaluation only. It is **not open source**. See `LICENSE`.
+Publicly visible for hackathon judging and evaluation. **Not open source**; see [LICENSE](LICENSE).

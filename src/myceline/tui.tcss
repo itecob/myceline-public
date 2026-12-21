@@ -1,0 +1,260 @@
+/* Myceline Phosphor — green phosphor on near-black, angular character borders. */
+
+Screen {
+    background: #050705;
+    color: #9dffb0;
+}
+
+Header {
+    background: #08120b;
+    color: #b9ffcb;
+}
+
+Footer {
+    background: #08120b;
+    color: #7fe39a;
+}
+
+Footer .footer--key {
+    background: #10251a;
+    color: #b9ffcb;
+}
+
+/* -------------------------------------------------------------- workspaces */
+
+#workspace-row {
+    height: 1fr;
+}
+
+#primary-column {
+    width: 1fr;
+}
+
+#workspaces {
+    height: 1fr;
+    border: double #2f7d4d;
+    background: #040604;
+}
+
+Tabs {
+    background: #050a06;
+    border-bottom: double #2f7d4d;
+}
+
+Tab {
+    color: #6fce8c;
+    background: #050a06;
+    padding: 0 2;
+}
+
+Tab.-active {
+    color: #061006;
+    background: #47e07f;
+    text-style: bold;
+}
+
+TabPane {
+    background: #040604;
+    padding: 0 1;
+}
+
+#identity {
+    height: auto;
+    min-height: 3;
+    padding: 1 1 0 1;
+    color: #7fe39a;
+    background: #061007;
+    border-bottom: double #245c39;
+    text-style: bold;
+}
+
+#conversation {
+    height: 1fr;
+    background: #040604;
+    color: #b9ffcb;
+}
+
+#controller-events {
+    height: 1fr;
+    background: #040604;
+    color: #b9ffcb;
+}
+
+#provider-status {
+    height: auto;
+    min-height: 3;
+    padding: 0 1;
+    color: #ffb347;
+    background: #061007;
+    border-bottom: double #245c39;
+}
+
+#event-details-collapsible {
+    height: auto;
+    max-height: 10;
+    border: double #2f7d4d;
+    background: #050a06;
+}
+
+#event-details {
+    height: auto;
+    padding: 1;
+    color: #b9ffcb;
+}
+
+#project-state {
+    height: 1fr;
+    overflow-y: auto;
+    color: #b9ffcb;
+}
+
+#permissions-summary,
+#later-wave-placeholders {
+    height: auto;
+    max-height: 6;
+    color: #6fce8c;
+    overflow-y: auto;
+}
+
+#context-detail {
+    height: auto;
+    color: #ffb347;
+    padding: 1 1 0 1;
+    text-style: bold;
+}
+
+#context-note {
+    height: auto;
+    color: #6fce8c;
+    padding: 0 1;
+}
+
+/* ---------------------------------------------------------------- composer */
+
+#composer-help {
+    height: 1;
+    padding: 0 1;
+    color: #5fbf7d;
+    background: #050a06;
+}
+
+#message-input {
+    height: auto;
+    max-height: 6;
+    min-height: 3;
+    border: double #2f7d4d;
+    background: #030503;
+    color: #b9ffcb;
+    padding: 0 1;
+}
+
+#message-input:focus {
+    border: double #47e07f;
+}
+
+/* ------------------------------------------------------------ status strip */
+
+#status-strip {
+    height: auto;
+    min-height: 1;
+    background: #050a06;
+    padding: 0 1;
+}
+
+/* Responsive status LEDs.
+   Each indicator shares the strip width (1fr) so all seven stay inside the
+   viewport at 80 and 40 columns and remain mouse- and keyboard-reachable.
+   Narrow cells clip the in-place label; the full, truthful label is exposed
+   in the widget tooltip and in that indicator's own workspace. No value is
+   invented here: unknown/unavailable states are reported as such. */
+.led {
+    width: 1fr;
+    min-width: 3;
+    height: 1;
+    padding: 0 1;
+    color: #47e07f;
+    overflow: hidden hidden;
+}
+
+.led:hover {
+    background: #10251a;
+    color: #eafff0;
+}
+
+.led:focus {
+    background: #10251a;
+    color: #eafff0;
+    text-style: bold;
+}
+
+/* --------------------------------------------------------------- inspector */
+
+#inspector {
+    display: none;
+    width: 42;
+    border: double #2f7d4d;
+    background: #040604;
+    padding: 1;
+}
+
+#inspector-title {
+    height: auto;
+    color: #47e07f;
+    text-style: bold;
+}
+
+#inspector-body {
+    height: auto;
+    color: #9dffb0;
+}
+
+/* ------------------------------------------------------------ controlled UI */
+
+#controlled-banner {
+    height: 2;
+    background: #3a2a00;
+    color: #ffd27f;
+    text-style: bold;
+    content-align: center middle;
+}
+
+/* ------------------------------------------------------------------ modals */
+
+#permission-screen,
+#parameter-screen {
+    align: center middle;
+    padding: 2;
+}
+
+#permission-screen ListView,
+#parameter-screen {
+    width: 84;
+    height: auto;
+    max-height: 80%;
+    border: thick #47e07f;
+    background: #050a06;
+    padding: 1;
+}
+
+.modal-title {
+    text-style: bold;
+    color: #ffb347;
+    padding-bottom: 1;
+}
+
+.modal-description {
+    padding-bottom: 1;
+    color: #9dffb0;
+}
+
+#parameter-preview {
+    height: auto;
+    min-height: 3;
+    border: thick #2f7d4d;
+    padding: 1;
+    color: #b9ffcb;
+}
+
+Button {
+    margin-top: 1;
+}

@@ -357,7 +357,7 @@ def test_canonicalization_profiles() -> None:
     url = "https://api.example.test/a%2Fb?x=a%2Fb"
     assert canon.canonicalize_resource("net.egress.http", url) == url
     for bad in (
-        "https://user@example.com/a", "https://api.example.test/a#frag",
+        "https://user@example.test/a", "https://api.example.test/a#frag",
         "https://api.example.test/a/../b", "https://API.example.test/a",
         "https://api.example.test:443/a", "http://api.example.test/a",
     ):

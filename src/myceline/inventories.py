@@ -174,7 +174,7 @@ class ApprovedExecutableInventory:
 
 
 _DEFAULT_SECRET_MARKERS = (
-    re.compile(r"-----BEGIN " + "PRIVATE KEY-----", re.IGNORECASE),
+    re.compile(r"-----BEGIN[ ]PRIVATE[ ]KEY-----", re.IGNORECASE),
     re.compile(r"BEGIN RSA PRIVATE KEY", re.IGNORECASE),
     re.compile(r"AKIA", re.IGNORECASE),
     re.compile(r"(?<![A-Za-z0-9])sk-[A-Za-z0-9_-]{8,}", re.IGNORECASE),

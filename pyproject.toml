@@ -10,10 +10,23 @@ requires-python = ">=3.12"
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "jsonschema[format]>=4"]
+dev = ["pytest>=8", "jsonschema[format]>=4", "setuptools>=68"]
+tui = ["textual>=0.80"]
+
+[project.scripts]
+myceline = "myceline.launch:main"
+myceline-headless = "myceline.terminal:main"
+myceline-tui = "myceline.tui:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+myceline = ["tui.tcss"]
+
+[tool.setuptools.data-files]
+policy = ["policy/floor.json"]
+"." = [".floor-baseline"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

@@ -39,6 +39,7 @@ from myceline.broker import (
     compute_envelope_hash,
 )
 from myceline.floor import FloorEnforcer, FloorState
+from myceline.demo_seam import isolated_demo_gate
 from myceline.gate import ApprovalRecord, Gate, GateContext
 from myceline.journal import Journal
 from myceline.policy import Grant, PolicyEngine, TaskContract
@@ -360,17 +361,75 @@ def test_p1_p12_gate_broker_end_to_end_no_secret_or_token_leak(tmp_path: Path) -
         conn.close()
 
 
-def test_p2_legacy_gate_path_cannot_mint(tmp_path: Path) -> None:
+def test_p2_strict_brokerless_gate_enforce_fails_closed_without_authority(tmp_path: Path) -> None:
     h = make_harness(tmp_path)
     h.gate._broker = None
     outcome = h.gate.enforce(h.proposal, h.context)
-    assert outcome.status == "DISPATCHED"
-    assert len(h.legacy_calls) == 1
+    assert outcome.status == "BLOCKED"
+    assert outcome.invariant_id == "broker_required"
+    assert h.legacy_calls == []
+    assert h.callback_calls == []
+    assert h.store.get("run-1").version == 1
+    conn = sqlite3.connect(h.store.db_path)
+    try:
+        assert conn.execute("SELECT COUNT(*) FROM gate_dispatch_authorizations").fetchone()[0] == 0
+        assert conn.execute("SELECT COUNT(*) FROM gate_dispatch_envelopes").fetchone()[0] == 0
+    finally:
+        conn.close()
+    reasons_text = [r.get("reason", "") for r in h.journal.records()]
+    assert any("stage=BLOCKED" in r and "attached Broker" in r for r in reasons_text)
+    assert not any("stage=DISPATCHED" in r for r in reasons_text)
+
+
+def test_p2_strict_gate_direct_dispatch_is_denied_even_with_broker_attached(tmp_path: Path) -> None:
+    h = make_harness(tmp_path)
+    decision = h.gate.dispatch(h.proposal)
+    assert decision.verdict == "DENY"
+    assert "legacy Gate.dispatch is disabled" in decision.reason
+    assert h.legacy_calls == []
     assert h.callback_calls == []
     conn = sqlite3.connect(h.store.db_path)
     try:
         assert conn.execute("SELECT COUNT(*) FROM gate_dispatch_authorizations").fetchone()[0] == 0
         assert conn.execute("SELECT COUNT(*) FROM gate_dispatch_envelopes").fetchone()[0] == 0
+    finally:
+        conn.close()
+
+
+def test_p2_isolated_demo_seam_dispatches_without_gate_or_broker_authority(tmp_path: Path) -> None:
+    journal = Journal(tmp_path / "demo-journal", fsync_policy="always")
+    store = StateStore(tmp_path / "demo-state.sqlite3", journal)
+    store.create("run-1", {"phase": "execute"}, "orchestrator")
+    calls: list[Proposal] = []
+    gate = isolated_demo_gate(
+        PolicyEngine(Registry()), journal, calls.append,
+        floor_enforcer=FloorEnforcer(journal=journal),
+        registry=CapabilityRegistry([_adapter("fs.read")]),
+        state_store=store, policy_version="v1",
+    )
+    assert gate._isolated_demo_seam is True
+    assert gate.gate_authority is None
+    grant = Grant(
+        "g-demo", "agent", "ALLOW", "fs", resource_pattern="/workspace/**",
+        issued_by="human", issued_at="2026-12-15T00:00:00Z",
+    )
+    context = GateContext(
+        run_id="run-1", principal="agent", contract=TaskContract("contract-1"),
+        policy_version="v1", expected_state="execute", state_version=1,
+        risk_threshold=4, grants=(grant,), floor_state=FloorState(), request_id="req-demo",
+    )
+    proposal = Proposal(
+        proposal_id="prop-demo", run_id="run-1", principal="agent",
+        capability="fs.read", resource="/workspace/file.txt", arguments={},
+    )
+    outcome = gate.enforce(proposal, context)
+    assert outcome.status == "DISPATCHED" and len(calls) == 1
+    assert store.get("run-1").version == 2
+    conn = sqlite3.connect(store.db_path)
+    try:
+        tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        assert "gate_dispatch_authorizations" not in tables
+        assert "gate_dispatch_envelopes" not in tables
     finally:
         conn.close()
 

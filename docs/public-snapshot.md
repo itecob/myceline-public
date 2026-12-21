@@ -1,14 +1,7 @@
 # Public snapshot boundary
 
-This repository is the sanitized public mirror of Myceline. It contains the product code, tests, policy, validation contracts, and public attribution records needed for hackathon judging.
+This repository contains public-safe Myceline product code, tests, policy, installation/launch tooling and evaluation documentation. The canonical full audit archive remains private.
 
-It intentionally excludes:
+Excluded: private Git history, private build journal/reviews/findings, raw Nexus usage exports, account/session identifiers, local machine paths, workstation fingerprints, private screenshots and credentials. Model weights and private local model manifests are not shipped.
 
-- Raw Nexus usage exports and raw session identifiers
-- Local absolute paths and private review worktrees
-- Exact workstation specifications and hardware fingerprints
-- Personal email addresses
-- Detailed internal review records and unfixed vulnerability details
-- The private build journal and findings register
-
-The canonical full-audit repository is private. Model attribution is recorded in `docs/hackathon/evidence/attribution-ledger.csv`. Primary implementation is credited to Fireworks Nexus Auto (`nexus/auto`); GPT/Codex reviews are recorded separately as external review activity.
+Meaningful historical development used Fireworks Nexus Auto; later bounded implementation may use explicitly selected DeepSeek Flash, and current independent review policy selects Kimi K3.1 Pro Ultra-fast High Effort. Historical attribution is preserved; no per-file served-model identity is inferred from session aggregates. Public safety checks, full-history secret scans and the protected-PR validate check remain mandatory.

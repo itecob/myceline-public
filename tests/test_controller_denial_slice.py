@@ -24,7 +24,7 @@ def gate(journal: Journal, no_op_executor: Callable) -> Gate:
     return Gate(policy=policy, journal=journal, executor=no_op_executor)
 
 
-def test_allow_decision_is_permitted_and_journaled(
+def test_legacy_dispatch_allow_is_fail_closed_and_journaled(
     gate: Gate,
     allow_fixture: dict,
     journal: Journal,
@@ -32,13 +32,14 @@ def test_allow_decision_is_permitted_and_journaled(
 ) -> None:
     decision = gate.dispatch(allow_fixture)
 
-    assert decision.verdict == "ALLOW"
-    assert len(executor_calls) == 1
+    assert decision.verdict == "DENY"
+    assert "legacy Gate.dispatch is disabled" in decision.reason
+    assert executor_calls == []
     assert journal.validate() is True
 
     records = [record for record in journal.records() if record["record_type"] == "DECISION_RECORDED"]
     assert len(records) == 1
-    assert records[0]["verdict"] == "ALLOW"
+    assert records[0]["verdict"] == "DENY"
 
 
 def test_policy_directory_is_denied_and_not_executed(

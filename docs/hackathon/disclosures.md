@@ -55,3 +55,8 @@ No third-party source code has been copied into this repository at the time of t
 - Myceline icon and project identity
 
 This section will be updated before submission with the final list of implemented components.
+
+
+## Incremental evaluation interface and installation
+
+The current evaluation interface adds a conversation-first Phosphor projection and per-user installation/launch tooling over the existing native runtime. It does not claim tokenizer accounting, autonomous execution, full interruption animation or a cloud runtime provider. A local model/backend is configured separately. Later bounded implementation may use explicitly selected DeepSeek Flash, and the current independent reviewer policy selects Kimi K3.1 Pro Ultra-fast High Effort. Historical attribution is unchanged; no per-file served-model identity is inferred.
