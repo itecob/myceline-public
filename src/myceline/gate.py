@@ -1,4 +1,4 @@
-"""Full Gate enforcement for Phase 2.4, preserving WO-001 legacy dispatch."""
+"""Full Gate enforcement for Phase 2.4 with strict Gate-to-Broker authority."""
 
 from __future__ import annotations
 
@@ -539,6 +539,8 @@ class StructuralValidator:
 
 
 class Gate:
+    _ISOLATED_DEMO_SEAM = False
+
     def __init__(
         self,
         policy: PolicyEngine,
@@ -569,10 +571,13 @@ class Gate:
                 self._policy._canonicalizer = canonicalizer
             if getattr(self._floor, "_canonicalizer", None) is None:
                 self._floor._canonicalizer = canonicalizer
+        self._isolated_demo_seam = bool(getattr(type(self), "_ISOLATED_DEMO_SEAM", False))
+        if self._isolated_demo_seam and broker is not None:
+            raise ValueError("isolated demo seam cannot be combined with a Broker")
         self._broker: Broker | None = None
         db_path = getattr(state_store, "db_path", None) if state_store is not None else None
         self._gate_authority: GateAuthority | None = None
-        if db_path is not None:
+        if db_path is not None and not self._isolated_demo_seam:
             self._gate_authority = GateAuthority(
                 db_path,
                 policy_version_provider=lambda: self._current_policy_version(),
@@ -587,6 +592,8 @@ class Gate:
         return self._gate_authority
 
     def attach_broker(self, broker: Broker) -> None:
+        if self._isolated_demo_seam:
+            raise ValueError("isolated demo seam cannot attach a Broker")
         if not isinstance(broker, Broker):
             raise TypeError("broker must be a Broker")
         if self._state_store is None:
@@ -602,19 +609,42 @@ class Gate:
         self._broker = broker
 
     def dispatch(self, proposal: Proposal | dict[str, Any]) -> Decision:
+        """Legacy Phase 2 dispatch is fail-closed and never executes directly.
+
+        Policy denials remain journaled for compatibility, but any ALLOW (or other
+        non-DENY) result is converted to DENY before recording. The executor is
+        never invoked and no GateAuthority or Broker authority is minted.
+        """
         try:
             proposal = self._coerce_proposal(proposal)
         except MalformedProposal as error:
             self._journal.append(self._malformed_rejection(proposal, error))
             raise
-        decision = self._policy.decide(proposal)
+        try:
+            policy_decision = self._policy.decide(proposal)
+            if policy_decision.verdict == "DENY":
+                decision = policy_decision
+            else:
+                decision = Decision(
+                    proposal_id=policy_decision.proposal_id,
+                    run_id=policy_decision.run_id,
+                    verdict="DENY",
+                    reason="legacy Gate.dispatch is disabled; use Gate.enforce with an attached Broker",
+                    envelope_hash=policy_decision.envelope_hash,
+                )
+        except Exception as error:
+            decision = Decision(
+                proposal_id=proposal.proposal_id,
+                run_id=proposal.run_id,
+                verdict="DENY",
+                reason=f"legacy Gate.dispatch is disabled; policy evaluation failed closed: {type(error).__name__}",
+                envelope_hash=PolicyEngine.envelope_hash(proposal),
+            )
         self._journal.append({
             "proposal_id": decision.proposal_id, "run_id": decision.run_id,
             "verdict": decision.verdict, "reason": decision.reason,
             "envelope_hash": decision.envelope_hash,
         })
-        if decision.verdict == "ALLOW":
-            self._executor(proposal)
         return decision
 
     def enforce(self, proposal: Proposal | dict[str, Any], context: GateContext,
@@ -634,6 +664,14 @@ class Gate:
 
     def _enforce_frozen(self, envelope: _FrozenEnvelope, context: GateContext,
                         approval: ApprovalRecord | None) -> GateOutcome:
+        if self._isolated_demo_seam and self._broker is not None:
+            return self._block(envelope, context, "isolated demo seam cannot mint Broker authority", "demo_seam_broker_conflict", None)
+        if not self._isolated_demo_seam and self._broker is None:
+            return self._block(
+                envelope, context,
+                "strict Gate enforcement requires an attached Broker; broker-less execution is confined to the isolated demo seam",
+                "broker_required", None,
+            )
         if context.policy_version != self._current_policy_version():
             return self._block(envelope, context, "policy version mismatch", "policy_version_mismatch")
         if self._is_dispatch_claimed(envelope):
@@ -662,6 +700,15 @@ class Gate:
                                   decision: PolicyDecision, approval: ApprovalRecord | None) -> GateOutcome:
         if self._state_store is None:
             return self._block(envelope, context, "state store unavailable", "state_store_unavailable", decision.verdict_hash)
+        if self._isolated_demo_seam:
+            if self._broker is not None:
+                return self._block(envelope, context, "isolated demo seam cannot mint Broker authority", "demo_seam_broker_conflict", decision.verdict_hash)
+        elif self._broker is None:
+            return self._block(
+                envelope, context,
+                "strict Gate enforcement requires an attached Broker; broker-less execution is confined to the isolated demo seam",
+                "broker_required", decision.verdict_hash,
+            )
         owner = f"{context.run_id}:{context.request_id}"
         if self._is_dispatch_claimed(envelope):
             return self._block(envelope, context, "dispatch already claimed for envelope", "duplicate_dispatch", decision.verdict_hash)
@@ -734,6 +781,10 @@ class Gate:
 
     def _linearize_dispatch(self, envelope: _FrozenEnvelope, context: GateContext,
                             approval: ApprovalRecord | None, owner: str) -> tuple[PolicyDecision, GateDispatchAuthorization | None, FrozenAuthorizedEnvelope | None]:
+        if self._isolated_demo_seam and self._broker is not None:
+            raise _GateBlock("isolated demo seam cannot mint Broker authority", "demo_seam_broker_conflict")
+        if not self._isolated_demo_seam and self._broker is None:
+            raise _GateBlock("strict Gate enforcement requires an attached Broker", "broker_required")
         conn = sqlite3.connect(self._state_db_path(), timeout=5, isolation_level=None)
         try:
             conn.execute("PRAGMA busy_timeout=5000")
@@ -842,9 +893,9 @@ class Gate:
         if row is not None:
             raise _GateBlock("dispatch already claimed by legacy owner", "duplicate_dispatch")
 
-    @staticmethod
-    def _ensure_claim_tables(conn: sqlite3.Connection) -> None:
-        GateAuthority.ensure_schema(conn)
+    def _ensure_claim_tables(self, conn: sqlite3.Connection) -> None:
+        if not self._isolated_demo_seam:
+            GateAuthority.ensure_schema(conn)
         conn.execute("CREATE TABLE IF NOT EXISTS gate_dispatch_claims (envelope_hash TEXT PRIMARY KEY, owner TEXT NOT NULL, request_id TEXT NOT NULL, state_version INTEGER NOT NULL, expected_state TEXT NOT NULL, policy_version TEXT NOT NULL, approval_hash TEXT, created_at TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'RESERVED')")
         try:
             conn.execute("ALTER TABLE gate_dispatch_claims ADD COLUMN status TEXT NOT NULL DEFAULT 'RESERVED'")
@@ -1034,6 +1085,12 @@ class Gate:
 
     def _execute_and_commit(self, envelope: _FrozenEnvelope, context: GateContext,
                              decision: PolicyDecision, owner: str) -> GateOutcome:
+        if not self._isolated_demo_seam or self._broker is not None:
+            return self._block(
+                envelope, context,
+                "legacy execution path is confined to the isolated demo seam",
+                "broker_required", decision.verdict_hash,
+            )
         frozen_proposal = self._frozen_proposal(envelope)
         try:
             result = self._executor(frozen_proposal)

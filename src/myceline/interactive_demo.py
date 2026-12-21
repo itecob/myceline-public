@@ -17,6 +17,7 @@ from .evidence_store import EvidenceStore, Provenance, SupportStatus
 from .floor import FloorEnforcer, FloorState
 from .fs_adapter import FilesystemAdapter, FilesystemExecutor
 from .gate import ApprovalRecord, Gate, GateContext, GateOutcome
+from .demo_seam import isolated_demo_gate
 from .journal import Journal
 from .policy import Grant, PolicyEngine, Registry, TaskContract, _parse_utc
 from .registry import CapabilityRegistry
@@ -554,7 +555,7 @@ Only implemented controls are exposed. No Broker, live model, approval manager, 
 
     def _make_gate(self) -> Gate:
         policy = PolicyEngine(Registry(), always_human=self._always_human)
-        return Gate(
+        return isolated_demo_gate(
             policy,
             self._journal,
             self._execute,

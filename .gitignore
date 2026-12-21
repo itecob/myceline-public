@@ -22,3 +22,7 @@ models/
 
 # Private hackathon proof
 .private-evidence/
+
+# Python build output
+build/
+*.egg-info/

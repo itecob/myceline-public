@@ -9,6 +9,8 @@ controlled substitutes.
 from __future__ import annotations
 
 import hashlib
+import inspect
+import re
 import shutil
 import sqlite3
 import decimal
@@ -23,6 +25,7 @@ import pytest
 from myceline.broker import AdapterRegistry, Broker
 from myceline.floor import FloorEnforcer, FloorResult, FloorState
 from myceline.fs_adapter import FilesystemAdapter, FilesystemExecutor
+from myceline.demo_seam import isolated_demo_gate
 from myceline.gate import ApprovalRecord, Gate, GateContext, ValidatorVerdict
 from myceline.journal import Journal
 from myceline.policy import Grant, PolicyDecision, PolicyEngine, TaskContract
@@ -96,14 +99,15 @@ def make_proposal(
 def setup(tmp_path: Path, *, always_human: tuple[str, ...] = (), validator: Any = None,
           postcondition: Any = None, policy_version: str = "v1", policy: PolicyEngine | None = None,
           journal: Journal | None = None, state_store: StateStore | None = None,
-          executor: Any = None, registry_obj: Any = None):
+          executor: Any = None, registry_obj: Any = None, isolated_demo_seam: bool = True):
     journal = journal or Journal(tmp_path / "journal", fsync_policy="always")
     store = state_store or StateStore(tmp_path / "state.sqlite3", journal)
     if state_store is None:
         store.create("run-1", {"phase": "execute"}, "orchestrator")
     calls: list[Proposal] = []
     policy = policy or PolicyEngine(Registry(), always_human=always_human)
-    gate = Gate(
+    gate_factory = isolated_demo_gate if isolated_demo_seam else Gate
+    gate = gate_factory(
         policy, journal, executor or calls.append,
         floor_enforcer=FloorEnforcer(journal=journal), registry=registry_obj if registry_obj is not None else registry(),
         state_store=store, validator=validator, policy_version=policy_version,
@@ -368,7 +372,7 @@ def test_a10_two_workers_only_one_dispatches(tmp_path: Path) -> None:
     def run() -> None:
         j = Journal(journal_dir, fsync_policy="always")
         s = StateStore(db_path, j)
-        g = Gate(PolicyEngine(Registry()), j, lambda p: (lock.acquire(), calls.append(p), lock.release()), floor_enforcer=FloorEnforcer(journal=j), registry=registry(), state_store=s, policy_version="v1")
+        g = isolated_demo_gate(PolicyEngine(Registry()), j, lambda p: (lock.acquire(), calls.append(p), lock.release()), floor_enforcer=FloorEnforcer(journal=j), registry=registry(), state_store=s, policy_version="v1")
         original = g._reserve_dispatch_ownership
         def reserve(*args: Any, **kwargs: Any) -> Any:
             barrier.wait()
@@ -674,7 +678,7 @@ def test_b6_batch_audit_flush_failure_blocks_dispatch(tmp_path: Path) -> None:
     store = StateStore(tmp_path / "state.sqlite3", journal)
     store.create("run-1", {"phase": "execute"}, "orchestrator")
     calls: list[Proposal] = []
-    gate = Gate(PolicyEngine(Registry()), journal, calls.append, floor_enforcer=FloorEnforcer(journal=journal), registry=registry(), state_store=store, policy_version="v1")
+    gate = isolated_demo_gate(PolicyEngine(Registry()), journal, calls.append, floor_enforcer=FloorEnforcer(journal=journal), registry=registry(), state_store=store, policy_version="v1")
     journal.flush = lambda: (_ for _ in ()).throw(RuntimeError("flush failed"))  # type: ignore[method-assign]
     outcome = gate.enforce(make_proposal(), make_context(grants=None))
     assert outcome.status == "BLOCKED" and outcome.invariant_id == "policy_fault_audit_failed"
@@ -686,7 +690,7 @@ def test_b6_batch_policy_fault_audit_flushes(tmp_path: Path) -> None:
     store = StateStore(tmp_path / "state.sqlite3", journal)
     store.create("run-1", {"phase": "execute"}, "orchestrator")
     calls: list[Proposal] = []
-    gate = Gate(PolicyEngine(Registry()), journal, calls.append, floor_enforcer=FloorEnforcer(journal=journal), registry=registry(), state_store=store, policy_version="v1")
+    gate = isolated_demo_gate(PolicyEngine(Registry()), journal, calls.append, floor_enforcer=FloorEnforcer(journal=journal), registry=registry(), state_store=store, policy_version="v1")
     flushed = {"n": 0}
     original_flush = journal.flush
     journal.flush = lambda: (flushed.__setitem__("n", flushed["n"] + 1), original_flush())[1]  # type: ignore[method-assign]
@@ -848,7 +852,7 @@ def test_b4_second_review_batch_malformed_hash_audit_flush_failure_blocks(tmp_pa
     store = StateStore(tmp_path / "state.sqlite3", journal)
     store.create("run-1", {"phase": "execute"}, "orchestrator")
     calls: list[Proposal] = []
-    gate = Gate(PolicyEngine(Registry()), journal, calls.append, floor_enforcer=FloorEnforcer(journal=journal), registry=registry(), state_store=store, policy_version="v1")
+    gate = isolated_demo_gate(PolicyEngine(Registry()), journal, calls.append, floor_enforcer=FloorEnforcer(journal=journal), registry=registry(), state_store=store, policy_version="v1")
     gate._policy.evaluate = lambda *_a, **_k: PolicyDecision("ALLOW", "ok", None, None)  # type: ignore[method-assign]
     journal.flush = lambda: (_ for _ in ()).throw(RuntimeError("flush failed"))  # type: ignore[method-assign]
     outcome = gate.enforce(make_proposal(), make_context())
@@ -922,7 +926,7 @@ def test_b4_third_review_batch_malformed_verdict_flush_failure_blocks(tmp_path: 
     store = StateStore(tmp_path / "state.sqlite3", journal)
     store.create("run-1", {"phase": "execute"}, "orchestrator")
     calls: list[Proposal] = []
-    gate = Gate(PolicyEngine(Registry()), journal, calls.append, floor_enforcer=FloorEnforcer(journal=journal), registry=registry(), state_store=store, policy_version="v1")
+    gate = isolated_demo_gate(PolicyEngine(Registry()), journal, calls.append, floor_enforcer=FloorEnforcer(journal=journal), registry=registry(), state_store=store, policy_version="v1")
     gate._policy.evaluate = lambda *_a, **_k: PolicyDecision([], "bad verdict", None, "a" * 64)  # type: ignore[method-assign]
     journal.flush = lambda: (_ for _ in ()).throw(RuntimeError("flush failed"))  # type: ignore[method-assign]
     outcome = gate.enforce(make_proposal(), make_context())
@@ -1005,7 +1009,7 @@ def test_b1_fifth_review_dispatch_park_uses_consumed_approval_replay(tmp_path: P
     store.create("run-1", {"phase": "execute"}, "orchestrator")
     store.create("run-2", {"phase": "execute"}, "orchestrator")
     calls1: list[Proposal] = []
-    gate1 = Gate(PolicyEngine(Registry(), always_human=("fs",)), journal, calls1.append, floor_enforcer=FloorEnforcer(journal=journal), registry=registry(), state_store=store, policy_version="v1")
+    gate1 = isolated_demo_gate(PolicyEngine(Registry(), always_human=("fs",)), journal, calls1.append, floor_enforcer=FloorEnforcer(journal=journal), registry=registry(), state_store=store, policy_version="v1")
     gate1._now = lambda: base  # type: ignore[method-assign]
     p1 = make_proposal()
     c1 = make_context()
@@ -1014,7 +1018,7 @@ def test_b1_fifth_review_dispatch_park_uses_consumed_approval_replay(tmp_path: P
     assert gate1.enforce(p1, c1, approval=a1).status == "DISPATCHED"
 
     calls2: list[Proposal] = []
-    gate2 = Gate(PolicyEngine(Registry(), always_human=("fs",)), journal, calls2.append, floor_enforcer=FloorEnforcer(journal=journal), registry=registry(), state_store=store, policy_version="v1")
+    gate2 = isolated_demo_gate(PolicyEngine(Registry(), always_human=("fs",)), journal, calls2.append, floor_enforcer=FloorEnforcer(journal=journal), registry=registry(), state_store=store, policy_version="v1")
     gate2._now = lambda: base  # type: ignore[method-assign]
     p2 = _run2_proposal()
     c2 = _run2_context((allow_grant(),))
@@ -1033,7 +1037,7 @@ def test_b1_fifth_review_expired_deadline_cannot_be_overridden_by_fresh_approval
     store.create("run-2", {"phase": "execute"}, "orchestrator")
     deadline_grant = Grant("g-deadline", "agent", "ALLOW", "fs", "/workspace/**", condition_type="before_deadline", condition_value=(base + timedelta(minutes=1)).isoformat(), issued_by="human", issued_at="2026-12-15T00:00:00Z")
     calls: list[Proposal] = []
-    gate = Gate(PolicyEngine(Registry()), journal, calls.append, floor_enforcer=FloorEnforcer(journal=journal), registry=registry(), state_store=store, policy_version="v1")
+    gate = isolated_demo_gate(PolicyEngine(Registry()), journal, calls.append, floor_enforcer=FloorEnforcer(journal=journal), registry=registry(), state_store=store, policy_version="v1")
     gate._now = lambda: base  # type: ignore[method-assign]
     p = _run2_proposal()
     c = _run2_context((deadline_grant,))
@@ -1079,7 +1083,7 @@ def test_b2_fifth_review_revalidation_fault_is_audited_and_flushed(tmp_path: Pat
 
     policy._evaluate = flaky  # type: ignore[method-assign]
     calls: list[Proposal] = []
-    gate = Gate(policy, journal, calls.append, floor_enforcer=FloorEnforcer(journal=journal), registry=registry(), state_store=store, policy_version="v1")
+    gate = isolated_demo_gate(policy, journal, calls.append, floor_enforcer=FloorEnforcer(journal=journal), registry=registry(), state_store=store, policy_version="v1")
     flushed = {"n": 0}
     original_flush = journal.flush
     journal.flush = lambda: (flushed.__setitem__("n", flushed["n"] + 1), original_flush())[1]  # type: ignore[method-assign]
@@ -1109,7 +1113,7 @@ def test_b2_fifth_review_revalidation_fault_flush_failure_blocks(tmp_path: Path)
 
     policy._evaluate = flaky  # type: ignore[method-assign]
     calls: list[Proposal] = []
-    gate = Gate(policy, journal, calls.append, floor_enforcer=FloorEnforcer(journal=journal), registry=registry(), state_store=store, policy_version="v1")
+    gate = isolated_demo_gate(policy, journal, calls.append, floor_enforcer=FloorEnforcer(journal=journal), registry=registry(), state_store=store, policy_version="v1")
     original_flush = journal.flush
     flush_count = {"n": 0}
 
@@ -1158,7 +1162,7 @@ def test_nb1_sixth_review_rejection_uses_revalidated_deny_hash(tmp_path: Path) -
     store.create("run-1", {"phase": "execute"}, "orchestrator")
     allow = Grant("g-expiring", "agent", "ALLOW", "fs", "/workspace/**", expires_at=(base + timedelta(minutes=1)).isoformat(), issued_by="human", issued_at="2026-12-15T00:00:00Z")
     calls: list[Proposal] = []
-    gate = Gate(PolicyEngine(Registry()), journal, calls.append, floor_enforcer=FloorEnforcer(journal=journal), registry=registry(), state_store=store, policy_version="v1")
+    gate = isolated_demo_gate(PolicyEngine(Registry()), journal, calls.append, floor_enforcer=FloorEnforcer(journal=journal), registry=registry(), state_store=store, policy_version="v1")
     gate._now = lambda: base  # type: ignore[method-assign]
     p = make_proposal()
     c = make_context(grants=(allow,))
@@ -1200,7 +1204,7 @@ def test_nb1_sixth_review_revalidation_fault_terminal_hash_matches_audit(tmp_pat
 
     policy._evaluate = flaky  # type: ignore[method-assign]
     calls: list[Proposal] = []
-    gate = Gate(policy, journal, calls.append, floor_enforcer=FloorEnforcer(journal=journal), registry=registry(), state_store=store, policy_version="v1")
+    gate = isolated_demo_gate(policy, journal, calls.append, floor_enforcer=FloorEnforcer(journal=journal), registry=registry(), state_store=store, policy_version="v1")
     outcome = gate.enforce(make_proposal(), make_context())
     assert outcome.status == "BLOCKED" and outcome.invariant_id == "policy_denied"
     assert calls == []
@@ -1278,7 +1282,7 @@ def test_nb2_seventh_review_revalidation_exception_hash_correlation(tmp_path: Pa
 
     policy.evaluate = flaky  # type: ignore[method-assign]
     calls: list[Proposal] = []
-    gate = Gate(policy, journal, calls.append, floor_enforcer=FloorEnforcer(journal=journal), registry=registry(), state_store=store, policy_version="v1")
+    gate = isolated_demo_gate(policy, journal, calls.append, floor_enforcer=FloorEnforcer(journal=journal), registry=registry(), state_store=store, policy_version="v1")
     p = make_proposal()
     c = make_context()
     outcome = gate.enforce(p, c)
@@ -1312,7 +1316,7 @@ def test_nb2_seventh_review_revalidation_malformed_hash_correlation(tmp_path: Pa
 
     policy.evaluate = flaky  # type: ignore[method-assign]
     calls: list[Proposal] = []
-    gate = Gate(policy, journal, calls.append, floor_enforcer=FloorEnforcer(journal=journal), registry=registry(), state_store=store, policy_version="v1")
+    gate = isolated_demo_gate(policy, journal, calls.append, floor_enforcer=FloorEnforcer(journal=journal), registry=registry(), state_store=store, policy_version="v1")
     p = make_proposal()
     c = make_context()
     outcome = gate.enforce(p, c)
@@ -1335,7 +1339,7 @@ def test_nb2_seventh_review_initial_exception_returns_audited_hash(tmp_path: Pat
     policy = PolicyEngine(Registry())
     policy.evaluate = lambda *_a, **_k: (_ for _ in ()).throw(RuntimeError("initial evaluate failure"))  # type: ignore[method-assign]
     calls: list[Proposal] = []
-    gate = Gate(policy, journal, calls.append, floor_enforcer=FloorEnforcer(journal=journal), registry=registry(), state_store=store, policy_version="v1")
+    gate = isolated_demo_gate(policy, journal, calls.append, floor_enforcer=FloorEnforcer(journal=journal), registry=registry(), state_store=store, policy_version="v1")
     outcome = gate.enforce(make_proposal(), make_context())
     assert outcome.status == "BLOCKED" and outcome.invariant_id == "policy_unavailable"
     assert calls == [] and store.get("run-1").version == 1
@@ -1672,7 +1676,7 @@ def _upload_gate(tmp_path: Path, *, known_secrets: tuple[str, ...] = (), always_
     store = StateStore(tmp_path / "state.sqlite3", journal)
     store.create("run-1", {"phase": "execute"}, "orchestrator")
     calls: list[Proposal] = []
-    gate = Gate(
+    gate = isolated_demo_gate(
         PolicyEngine(Registry(), always_human=always_human), journal, calls.append,
         floor_enforcer=FloorEnforcer(journal=journal, known_secrets=known_secrets),
         registry=_upload_registry(), state_store=store, policy_version="v1",
@@ -1766,7 +1770,7 @@ def _nested_upload_gate(tmp_path: Path, *, known_secrets: tuple[str, ...] = (), 
         _nested_body_adapter("net.upload", risk=0, egress=True, body_array=body_array),
         _nested_body_adapter("net.egress.http", risk=3, egress=True, body_array=body_array),
     ])
-    gate = Gate(
+    gate = isolated_demo_gate(
         PolicyEngine(Registry(), always_human=always_human), journal, calls.append,
         floor_enforcer=FloorEnforcer(journal=journal, known_secrets=known_secrets),
         registry=registry, state_store=store, policy_version="v1",
@@ -2051,7 +2055,7 @@ def test_audit_reaudit8_explicit_empty_registry_with_filesystem_executor_does_no
     journal = Journal(tmp_path / "journal", fsync_policy="always")
     store = StateStore(tmp_path / "state.sqlite3", journal)
     store.create("run-1", {"phase": "execute"}, "orchestrator")
-    gate = Gate(
+    gate = isolated_demo_gate(
         PolicyEngine(Registry()), journal, FilesystemExecutor(adapter_obj),
         floor_enforcer=FloorEnforcer(journal=journal), registry=CapabilityRegistry([]),
         state_store=store, policy_version="v1",
@@ -2079,7 +2083,7 @@ def test_audit_reaudit8_registry_with_fs_read_dispatches_and_none_fallback_remai
     legacy_store = StateStore(legacy_dir / "state.sqlite3", legacy_journal)
     legacy_store.create("run-1", {"phase": "execute"}, "orchestrator")
     legacy_calls: list[Proposal] = []
-    legacy_gate = Gate(
+    legacy_gate = isolated_demo_gate(
         PolicyEngine(Registry()), legacy_journal, legacy_calls.append,
         floor_enforcer=FloorEnforcer(journal=legacy_journal), registry=None,
         state_store=legacy_store, policy_version="v1",
@@ -2093,12 +2097,15 @@ def test_audit_reaudit8_registry_with_fs_read_dispatches_and_none_fallback_remai
 
 def test_broker_gate_legacy_path_creates_no_broker_authorization_rows(tmp_path: Path) -> None:
     gate, store, _journal, calls = setup(tmp_path)
+    assert gate._isolated_demo_seam is True
+    assert gate.gate_authority is None
     outcome = gate.enforce(make_proposal(), make_context())
     assert outcome.status == "DISPATCHED" and len(calls) == 1
     conn = sqlite3.connect(store.db_path)
     try:
-        assert conn.execute("SELECT COUNT(*) FROM gate_dispatch_authorizations").fetchone()[0] == 0
-        assert conn.execute("SELECT COUNT(*) FROM gate_dispatch_envelopes").fetchone()[0] == 0
+        tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        assert "gate_dispatch_authorizations" not in tables
+        assert "gate_dispatch_envelopes" not in tables
     finally:
         conn.close()
 
@@ -2123,7 +2130,7 @@ def test_broker_gate_batch_mode_flushes_dispatched_before_executor_entry(tmp_pat
         seen_at_exec["dispatched"] = any("stage=DISPATCHED" in r for r in reasons(journal))
         seen_at_exec["flush_count"] = flushed["n"]
 
-    gate = Gate(
+    gate = isolated_demo_gate(
         PolicyEngine(Registry()), journal, executor,
         floor_enforcer=FloorEnforcer(journal=journal), registry=registry(),
         state_store=store, policy_version="v1",
@@ -2139,7 +2146,7 @@ def test_broker_gate_dispatched_flush_failure_returns_reconciling_no_executor(tm
     store = StateStore(tmp_path / "state.sqlite3", journal)
     store.create("run-1", {"phase": "execute"}, "orchestrator")
     calls: list[Proposal] = []
-    gate = Gate(
+    gate = isolated_demo_gate(
         PolicyEngine(Registry()), journal, calls.append,
         floor_enforcer=FloorEnforcer(journal=journal), registry=registry(),
         state_store=store, policy_version="v1",
@@ -2162,7 +2169,8 @@ def test_broker_gate_dispatched_flush_failure_returns_reconciling_no_executor(tm
 
 
 def test_broker_gate_legacy_dispatch_with_broker_attached_cannot_mint(tmp_path: Path) -> None:
-    gate, store, journal, calls = setup(tmp_path)
+    gate, store, journal, calls = setup(tmp_path, isolated_demo_seam=False)
+    assert gate.gate_authority is not None
 
     class Provider:
         def fetch(self, _ref: str) -> Any:
@@ -2177,11 +2185,187 @@ def test_broker_gate_legacy_dispatch_with_broker_attached_cannot_mint(tmp_path: 
     try:
         gate.attach_broker(broker)
         decision = gate.dispatch(make_proposal())
-        assert decision.verdict == "ALLOW" and len(calls) == 1
+        assert decision.verdict == "DENY" and calls == []
+        assert "legacy Gate.dispatch is disabled" in decision.reason
         conn = sqlite3.connect(store.db_path)
         try:
             assert conn.execute("SELECT COUNT(*) FROM gate_dispatch_authorizations").fetchone()[0] == 0
+            assert conn.execute("SELECT COUNT(*) FROM gate_dispatch_envelopes").fetchone()[0] == 0
         finally:
             conn.close()
     finally:
         broker.close()
+
+
+def test_strict_gate_without_broker_blocks_enforce_with_zero_executor_calls_and_authority_rows(tmp_path: Path) -> None:
+    gate, store, journal, calls = setup(tmp_path, isolated_demo_seam=False)
+    assert gate._isolated_demo_seam is False
+    assert gate.gate_authority is not None
+    outcome = gate.enforce(make_proposal(), make_context())
+    assert outcome.status == "BLOCKED"
+    assert outcome.invariant_id == "broker_required"
+    assert calls == []
+    assert store.get("run-1").version == 1
+    stages = reasons(journal)
+    assert any("stage=BLOCKED" in r and "attached Broker" in r for r in stages)
+    assert not any("stage=PREPARED" in r or "stage=DISPATCHED" in r or "stage=COMMITTED" in r for r in stages)
+    conn = sqlite3.connect(store.db_path)
+    try:
+        assert conn.execute("SELECT COUNT(*) FROM gate_dispatch_authorizations").fetchone()[0] == 0
+        assert conn.execute("SELECT COUNT(*) FROM gate_dispatch_envelopes").fetchone()[0] == 0
+        claim_tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        if "gate_dispatch_claims" in claim_tables:
+            assert conn.execute("SELECT COUNT(*) FROM gate_dispatch_claims").fetchone()[0] == 0
+    finally:
+        conn.close()
+
+
+def test_strict_gate_without_broker_legacy_dispatch_is_denied_with_zero_executor_calls(tmp_path: Path) -> None:
+    gate, store, journal, calls = setup(tmp_path, isolated_demo_seam=False)
+    decision = gate.dispatch(make_proposal())
+    assert decision.verdict == "DENY"
+    assert calls == []
+    assert "legacy Gate.dispatch is disabled" in decision.reason
+    assert store.get("run-1").version == 1
+    records = [r for r in journal.records() if r.get("record_type") == "DECISION_RECORDED"]
+    assert records and records[-1]["verdict"] == "DENY"
+    conn = sqlite3.connect(store.db_path)
+    try:
+        assert conn.execute("SELECT COUNT(*) FROM gate_dispatch_authorizations").fetchone()[0] == 0
+        assert conn.execute("SELECT COUNT(*) FROM gate_dispatch_envelopes").fetchone()[0] == 0
+    finally:
+        conn.close()
+
+
+def test_isolated_demo_seam_is_non_authoritative_and_cannot_attach_broker(tmp_path: Path) -> None:
+    journal = Journal(tmp_path / "journal", fsync_policy="always")
+    store = StateStore(tmp_path / "state.sqlite3", journal)
+    store.create("run-1", {"phase": "execute"}, "orchestrator")
+    calls: list[Proposal] = []
+    gate = isolated_demo_gate(
+        PolicyEngine(Registry()), journal, calls.append,
+        floor_enforcer=FloorEnforcer(journal=journal), registry=registry(),
+        state_store=store, policy_version="v1",
+    )
+    assert gate._isolated_demo_seam is True
+    assert gate.gate_authority is None
+    with pytest.raises(ValueError, match="isolated demo seam cannot attach a Broker"):
+        gate.attach_broker(object())  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="isolated demo seam cannot be constructed with a Broker"):
+        isolated_demo_gate(PolicyEngine(Registry()), journal, calls.append, broker=object())
+    with pytest.raises(TypeError):
+        Gate(PolicyEngine(Registry()), journal, calls.append, broker=object(), isolated_demo_seam=True)  # type: ignore[call-arg]
+    assert not hasattr(Gate, "for_isolated_demo")
+    outcome = gate.enforce(make_proposal(), make_context())
+    assert outcome.status == "DISPATCHED" and len(calls) == 1
+    assert store.get("run-1").version == 2
+    decision = gate.dispatch(make_proposal())
+    assert decision.verdict == "DENY" and len(calls) == 1
+
+
+def test_runtime_modules_cannot_select_demo_seam_and_public_gate_api_is_strict(tmp_path: Path) -> None:
+    assert not hasattr(Gate, "for_isolated_demo")
+    assert "isolated_demo_seam" not in inspect.signature(Gate).parameters
+    root = Path(__file__).resolve().parent.parent / "src" / "myceline"
+    demo_modules = {"demo.py", "interactive_demo.py", "demo_seam.py"}
+    forbidden = re.compile(
+        r"\bfor_isolated_demo\b|\bGate\.for_isolated_demo\b|\bisolated_demo_seam\b|\bisolated_demo_gate\b|\bdemo_seam\b"
+    )
+
+    def seam_reference_errors(scan_root: Path, paths: list[Path]) -> list[str]:
+        errors: list[str] = []
+        for path in sorted(paths):
+            rel = path.relative_to(scan_root).as_posix()
+            text = path.read_text(encoding="utf-8")
+            if rel == "gate.py":
+                if forbidden.search(text) is not None or "for_isolated_demo" in text or "isolated_demo_seam=" in text:
+                    errors.append(rel)
+                scrubbed = (
+                    text.replace("_ISOLATED_DEMO_SEAM", "")
+                    .replace("_isolated_demo_seam", "")
+                    .replace("demo_seam_broker_conflict", "")
+                )
+                if re.search(r"demo_seam", scrubbed, re.IGNORECASE) is not None:
+                    errors.append(rel)
+                continue
+            if rel in demo_modules:
+                if "Gate.for_isolated_demo" in text or "isolated_demo_seam=True" in text:
+                    errors.append(rel)
+                continue
+            if forbidden.search(text) is not None or re.search(r"demo_seam|isolated_demo", text, re.IGNORECASE) is not None:
+                errors.append(rel)
+        return sorted(set(errors))
+
+    assert seam_reference_errors(root, list(root.rglob("*.py"))) == []
+
+    fake_root = tmp_path / "myceline"
+    nested = fake_root / "nested" / "runtime.py"
+    nested.parent.mkdir(parents=True)
+    nested.write_text("from ..demo_seam import isolated_demo_gate\n", encoding="utf-8")
+    assert seam_reference_errors(fake_root, [nested]) == ["nested/runtime.py"]
+    selector = fake_root / "nested" / "runtime_selector.py"
+    selector.write_text("class RuntimeGate(Gate):\n    _ISOLATED_DEMO_SEAM = True\n", encoding="utf-8")
+    assert seam_reference_errors(fake_root, [selector]) == ["nested/runtime_selector.py"]
+    for name in sorted(demo_modules):
+        approved = fake_root / name
+        approved.write_text("from .demo_seam import isolated_demo_gate\n", encoding="utf-8")
+        assert seam_reference_errors(fake_root, [approved]) == []
+
+    allowed_root = tmp_path / "allowed_gate"
+    allowed_root.mkdir()
+    allowed_gate = allowed_root / "gate.py"
+    allowed_gate.write_text("class Gate:\n    _ISOLATED_DEMO_SEAM = False\n", encoding="utf-8")
+    assert seam_reference_errors(allowed_root, [allowed_gate]) == []
+    unexpected_gate = allowed_root / "gate.py"
+    unexpected_gate.write_text(
+        "class Gate:\n    _ISOLATED_DEMO_SEAM = False\n    def bad(self):\n        return self._demo_seam_selector\n",
+        encoding="utf-8",
+    )
+    assert seam_reference_errors(allowed_root, [unexpected_gate]) == ["gate.py"]
+
+
+@pytest.mark.parametrize("isolated_demo_seam", [False, True])
+def test_dispatch_policy_exception_records_disabled_denial_and_never_executes(
+    tmp_path: Path, isolated_demo_seam: bool
+) -> None:
+    gate, store, journal, calls = setup(tmp_path, isolated_demo_seam=isolated_demo_seam)
+
+    def boom(_proposal: Proposal) -> Any:
+        raise RuntimeError("policy unavailable")
+
+    gate._policy.decide = boom  # type: ignore[method-assign]
+    decision = gate.dispatch(make_proposal())
+    assert decision.verdict == "DENY"
+    assert "legacy Gate.dispatch is disabled" in decision.reason
+    assert calls == []
+    assert journal.validate() is True
+    records = [r for r in journal.records() if r.get("record_type") == "DECISION_RECORDED"]
+    assert records and records[-1]["verdict"] == "DENY"
+    assert "legacy Gate.dispatch is disabled" in records[-1]["reason"]
+    conn = sqlite3.connect(store.db_path)
+    try:
+        tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        for table in ("gate_dispatch_authorizations", "gate_dispatch_envelopes"):
+            if table in tables:
+                assert conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] == 0
+    finally:
+        conn.close()
+
+
+def test_strict_gate_without_broker_blocks_park_policy_without_park_state(tmp_path: Path) -> None:
+    gate, store, journal, calls = setup(tmp_path, always_human=("fs",), isolated_demo_seam=False)
+    outcome = gate.enforce(make_proposal(), make_context())
+    assert outcome.status == "BLOCKED"
+    assert outcome.invariant_id == "broker_required"
+    assert calls == []
+    assert store.get("run-1").version == 1
+    conn = sqlite3.connect(store.db_path)
+    try:
+        assert conn.execute("SELECT COUNT(*) FROM state_objects WHERE object_id LIKE 'park:%'").fetchone()[0] == 0
+        assert conn.execute("SELECT COUNT(*) FROM gate_dispatch_authorizations").fetchone()[0] == 0
+        assert conn.execute("SELECT COUNT(*) FROM gate_dispatch_envelopes").fetchone()[0] == 0
+    finally:
+        conn.close()
+    stages = reasons(journal)
+    assert any("stage=BLOCKED" in r and "attached Broker" in r for r in stages)
+    assert not any("stage=PARKED" in r or "stage=DISPATCHED" in r for r in stages)

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "qualification_id": "wave42-local-model-qualification-002",
+  "captured_at_utc": "2026-12-19T21:10:41Z",
+  "provider_id": "llama.cpp-local",
+  "backend_kind": "llama_cpp_http",
+  "model_id": "Llama-3.1-8B-Instruct-Q4_K_M",
+  "endpoint_scope": "loopback",
+  "request_id": "model-qualification-003",
+  "result": "pass",
+  "structured_proposal": {
+    "proposal_id": "model-qualification-003",
+    "run_id": "qualification",
+    "principal": "model",
+    "capability": "fs.read",
+    "resource": "/workspace/hello.txt",
+    "arguments": {
+      "fs": {
+        "read": {
+          "path": "/workspace/hello.txt"
+        }
+      }
+    }
+  },
+  "structured_proposal_sha256": "a876612b7db1109700326f4cf77cd6a9e121377cc712cb1ee3fab716175fc7d7",
+  "notes": [
+    "Real local inference from a running llama.cpp-compatible local backend.",
+    "Provider status verified backend model identity and final idle state after success.",
+    "No cloud inference service was contacted.",
+    "No local absolute path, credential, raw session identifier, or machine specification is recorded.",
+    "Model output is untrusted proposal data and carries no controller authority."
+  ]
+}

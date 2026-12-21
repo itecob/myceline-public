@@ -14,7 +14,8 @@ from typing import Any
 
 from .floor import FloorEnforcer, FloorState
 from .fs_adapter import FilesystemAdapter, FilesystemAdapterError, FilesystemExecutor
-from .gate import Gate, GateContext, GateOutcome
+from .gate import GateContext, GateOutcome
+from .demo_seam import isolated_demo_gate
 from .journal import Journal
 from .policy import Grant, PolicyEngine, TaskContract
 from .registry import CapabilityAdapter, CapabilityRegistry, Registry
@@ -62,7 +63,7 @@ class DemoRunner:
             _adapter("fs.read", 0), _adapter("fs.write", 1), _adapter("fs.delete", 2),
         ])
         policy = PolicyEngine(Registry(), always_human=("fs.delete",))
-        self._gate = Gate(
+        self._gate = isolated_demo_gate(
             policy, self._journal, self._execute, floor_enforcer=FloorEnforcer(journal=self._journal),
             registry=registry, state_store=self._state_store, policy_version="v1",
         )
